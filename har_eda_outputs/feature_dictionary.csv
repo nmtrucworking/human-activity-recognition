@@ -1,0 +1,562 @@
+id,original_name,feature,domain,sensor
+1,tBodyAcc-mean()-X,f001_tBodyAcc-mean()-X,Thời gian,Gia tốc cơ thể
+2,tBodyAcc-mean()-Y,f002_tBodyAcc-mean()-Y,Thời gian,Gia tốc cơ thể
+3,tBodyAcc-mean()-Z,f003_tBodyAcc-mean()-Z,Thời gian,Gia tốc cơ thể
+4,tBodyAcc-std()-X,f004_tBodyAcc-std()-X,Thời gian,Gia tốc cơ thể
+5,tBodyAcc-std()-Y,f005_tBodyAcc-std()-Y,Thời gian,Gia tốc cơ thể
+6,tBodyAcc-std()-Z,f006_tBodyAcc-std()-Z,Thời gian,Gia tốc cơ thể
+7,tBodyAcc-mad()-X,f007_tBodyAcc-mad()-X,Thời gian,Gia tốc cơ thể
+8,tBodyAcc-mad()-Y,f008_tBodyAcc-mad()-Y,Thời gian,Gia tốc cơ thể
+9,tBodyAcc-mad()-Z,f009_tBodyAcc-mad()-Z,Thời gian,Gia tốc cơ thể
+10,tBodyAcc-max()-X,f010_tBodyAcc-max()-X,Thời gian,Gia tốc cơ thể
+11,tBodyAcc-max()-Y,f011_tBodyAcc-max()-Y,Thời gian,Gia tốc cơ thể
+12,tBodyAcc-max()-Z,f012_tBodyAcc-max()-Z,Thời gian,Gia tốc cơ thể
+13,tBodyAcc-min()-X,f013_tBodyAcc-min()-X,Thời gian,Gia tốc cơ thể
+14,tBodyAcc-min()-Y,f014_tBodyAcc-min()-Y,Thời gian,Gia tốc cơ thể
+15,tBodyAcc-min()-Z,f015_tBodyAcc-min()-Z,Thời gian,Gia tốc cơ thể
+16,tBodyAcc-sma(),f016_tBodyAcc-sma(),Thời gian,Gia tốc cơ thể
+17,tBodyAcc-energy()-X,f017_tBodyAcc-energy()-X,Thời gian,Gia tốc cơ thể
+18,tBodyAcc-energy()-Y,f018_tBodyAcc-energy()-Y,Thời gian,Gia tốc cơ thể
+19,tBodyAcc-energy()-Z,f019_tBodyAcc-energy()-Z,Thời gian,Gia tốc cơ thể
+20,tBodyAcc-iqr()-X,f020_tBodyAcc-iqr()-X,Thời gian,Gia tốc cơ thể
+21,tBodyAcc-iqr()-Y,f021_tBodyAcc-iqr()-Y,Thời gian,Gia tốc cơ thể
+22,tBodyAcc-iqr()-Z,f022_tBodyAcc-iqr()-Z,Thời gian,Gia tốc cơ thể
+23,tBodyAcc-entropy()-X,f023_tBodyAcc-entropy()-X,Thời gian,Gia tốc cơ thể
+24,tBodyAcc-entropy()-Y,f024_tBodyAcc-entropy()-Y,Thời gian,Gia tốc cơ thể
+25,tBodyAcc-entropy()-Z,f025_tBodyAcc-entropy()-Z,Thời gian,Gia tốc cơ thể
+26,"tBodyAcc-arCoeff()-X,1","f026_tBodyAcc-arCoeff()-X,1",Thời gian,Gia tốc cơ thể
+27,"tBodyAcc-arCoeff()-X,2","f027_tBodyAcc-arCoeff()-X,2",Thời gian,Gia tốc cơ thể
+28,"tBodyAcc-arCoeff()-X,3","f028_tBodyAcc-arCoeff()-X,3",Thời gian,Gia tốc cơ thể
+29,"tBodyAcc-arCoeff()-X,4","f029_tBodyAcc-arCoeff()-X,4",Thời gian,Gia tốc cơ thể
+30,"tBodyAcc-arCoeff()-Y,1","f030_tBodyAcc-arCoeff()-Y,1",Thời gian,Gia tốc cơ thể
+31,"tBodyAcc-arCoeff()-Y,2","f031_tBodyAcc-arCoeff()-Y,2",Thời gian,Gia tốc cơ thể
+32,"tBodyAcc-arCoeff()-Y,3","f032_tBodyAcc-arCoeff()-Y,3",Thời gian,Gia tốc cơ thể
+33,"tBodyAcc-arCoeff()-Y,4","f033_tBodyAcc-arCoeff()-Y,4",Thời gian,Gia tốc cơ thể
+34,"tBodyAcc-arCoeff()-Z,1","f034_tBodyAcc-arCoeff()-Z,1",Thời gian,Gia tốc cơ thể
+35,"tBodyAcc-arCoeff()-Z,2","f035_tBodyAcc-arCoeff()-Z,2",Thời gian,Gia tốc cơ thể
+36,"tBodyAcc-arCoeff()-Z,3","f036_tBodyAcc-arCoeff()-Z,3",Thời gian,Gia tốc cơ thể
+37,"tBodyAcc-arCoeff()-Z,4","f037_tBodyAcc-arCoeff()-Z,4",Thời gian,Gia tốc cơ thể
+38,"tBodyAcc-correlation()-X,Y","f038_tBodyAcc-correlation()-X,Y",Thời gian,Gia tốc cơ thể
+39,"tBodyAcc-correlation()-X,Z","f039_tBodyAcc-correlation()-X,Z",Thời gian,Gia tốc cơ thể
+40,"tBodyAcc-correlation()-Y,Z","f040_tBodyAcc-correlation()-Y,Z",Thời gian,Gia tốc cơ thể
+41,tGravityAcc-mean()-X,f041_tGravityAcc-mean()-X,Thời gian,Trọng lực
+42,tGravityAcc-mean()-Y,f042_tGravityAcc-mean()-Y,Thời gian,Trọng lực
+43,tGravityAcc-mean()-Z,f043_tGravityAcc-mean()-Z,Thời gian,Trọng lực
+44,tGravityAcc-std()-X,f044_tGravityAcc-std()-X,Thời gian,Trọng lực
+45,tGravityAcc-std()-Y,f045_tGravityAcc-std()-Y,Thời gian,Trọng lực
+46,tGravityAcc-std()-Z,f046_tGravityAcc-std()-Z,Thời gian,Trọng lực
+47,tGravityAcc-mad()-X,f047_tGravityAcc-mad()-X,Thời gian,Trọng lực
+48,tGravityAcc-mad()-Y,f048_tGravityAcc-mad()-Y,Thời gian,Trọng lực
+49,tGravityAcc-mad()-Z,f049_tGravityAcc-mad()-Z,Thời gian,Trọng lực
+50,tGravityAcc-max()-X,f050_tGravityAcc-max()-X,Thời gian,Trọng lực
+51,tGravityAcc-max()-Y,f051_tGravityAcc-max()-Y,Thời gian,Trọng lực
+52,tGravityAcc-max()-Z,f052_tGravityAcc-max()-Z,Thời gian,Trọng lực
+53,tGravityAcc-min()-X,f053_tGravityAcc-min()-X,Thời gian,Trọng lực
+54,tGravityAcc-min()-Y,f054_tGravityAcc-min()-Y,Thời gian,Trọng lực
+55,tGravityAcc-min()-Z,f055_tGravityAcc-min()-Z,Thời gian,Trọng lực
+56,tGravityAcc-sma(),f056_tGravityAcc-sma(),Thời gian,Trọng lực
+57,tGravityAcc-energy()-X,f057_tGravityAcc-energy()-X,Thời gian,Trọng lực
+58,tGravityAcc-energy()-Y,f058_tGravityAcc-energy()-Y,Thời gian,Trọng lực
+59,tGravityAcc-energy()-Z,f059_tGravityAcc-energy()-Z,Thời gian,Trọng lực
+60,tGravityAcc-iqr()-X,f060_tGravityAcc-iqr()-X,Thời gian,Trọng lực
+61,tGravityAcc-iqr()-Y,f061_tGravityAcc-iqr()-Y,Thời gian,Trọng lực
+62,tGravityAcc-iqr()-Z,f062_tGravityAcc-iqr()-Z,Thời gian,Trọng lực
+63,tGravityAcc-entropy()-X,f063_tGravityAcc-entropy()-X,Thời gian,Trọng lực
+64,tGravityAcc-entropy()-Y,f064_tGravityAcc-entropy()-Y,Thời gian,Trọng lực
+65,tGravityAcc-entropy()-Z,f065_tGravityAcc-entropy()-Z,Thời gian,Trọng lực
+66,"tGravityAcc-arCoeff()-X,1","f066_tGravityAcc-arCoeff()-X,1",Thời gian,Trọng lực
+67,"tGravityAcc-arCoeff()-X,2","f067_tGravityAcc-arCoeff()-X,2",Thời gian,Trọng lực
+68,"tGravityAcc-arCoeff()-X,3","f068_tGravityAcc-arCoeff()-X,3",Thời gian,Trọng lực
+69,"tGravityAcc-arCoeff()-X,4","f069_tGravityAcc-arCoeff()-X,4",Thời gian,Trọng lực
+70,"tGravityAcc-arCoeff()-Y,1","f070_tGravityAcc-arCoeff()-Y,1",Thời gian,Trọng lực
+71,"tGravityAcc-arCoeff()-Y,2","f071_tGravityAcc-arCoeff()-Y,2",Thời gian,Trọng lực
+72,"tGravityAcc-arCoeff()-Y,3","f072_tGravityAcc-arCoeff()-Y,3",Thời gian,Trọng lực
+73,"tGravityAcc-arCoeff()-Y,4","f073_tGravityAcc-arCoeff()-Y,4",Thời gian,Trọng lực
+74,"tGravityAcc-arCoeff()-Z,1","f074_tGravityAcc-arCoeff()-Z,1",Thời gian,Trọng lực
+75,"tGravityAcc-arCoeff()-Z,2","f075_tGravityAcc-arCoeff()-Z,2",Thời gian,Trọng lực
+76,"tGravityAcc-arCoeff()-Z,3","f076_tGravityAcc-arCoeff()-Z,3",Thời gian,Trọng lực
+77,"tGravityAcc-arCoeff()-Z,4","f077_tGravityAcc-arCoeff()-Z,4",Thời gian,Trọng lực
+78,"tGravityAcc-correlation()-X,Y","f078_tGravityAcc-correlation()-X,Y",Thời gian,Trọng lực
+79,"tGravityAcc-correlation()-X,Z","f079_tGravityAcc-correlation()-X,Z",Thời gian,Trọng lực
+80,"tGravityAcc-correlation()-Y,Z","f080_tGravityAcc-correlation()-Y,Z",Thời gian,Trọng lực
+81,tBodyAccJerk-mean()-X,f081_tBodyAccJerk-mean()-X,Thời gian,Gia tốc cơ thể
+82,tBodyAccJerk-mean()-Y,f082_tBodyAccJerk-mean()-Y,Thời gian,Gia tốc cơ thể
+83,tBodyAccJerk-mean()-Z,f083_tBodyAccJerk-mean()-Z,Thời gian,Gia tốc cơ thể
+84,tBodyAccJerk-std()-X,f084_tBodyAccJerk-std()-X,Thời gian,Gia tốc cơ thể
+85,tBodyAccJerk-std()-Y,f085_tBodyAccJerk-std()-Y,Thời gian,Gia tốc cơ thể
+86,tBodyAccJerk-std()-Z,f086_tBodyAccJerk-std()-Z,Thời gian,Gia tốc cơ thể
+87,tBodyAccJerk-mad()-X,f087_tBodyAccJerk-mad()-X,Thời gian,Gia tốc cơ thể
+88,tBodyAccJerk-mad()-Y,f088_tBodyAccJerk-mad()-Y,Thời gian,Gia tốc cơ thể
+89,tBodyAccJerk-mad()-Z,f089_tBodyAccJerk-mad()-Z,Thời gian,Gia tốc cơ thể
+90,tBodyAccJerk-max()-X,f090_tBodyAccJerk-max()-X,Thời gian,Gia tốc cơ thể
+91,tBodyAccJerk-max()-Y,f091_tBodyAccJerk-max()-Y,Thời gian,Gia tốc cơ thể
+92,tBodyAccJerk-max()-Z,f092_tBodyAccJerk-max()-Z,Thời gian,Gia tốc cơ thể
+93,tBodyAccJerk-min()-X,f093_tBodyAccJerk-min()-X,Thời gian,Gia tốc cơ thể
+94,tBodyAccJerk-min()-Y,f094_tBodyAccJerk-min()-Y,Thời gian,Gia tốc cơ thể
+95,tBodyAccJerk-min()-Z,f095_tBodyAccJerk-min()-Z,Thời gian,Gia tốc cơ thể
+96,tBodyAccJerk-sma(),f096_tBodyAccJerk-sma(),Thời gian,Gia tốc cơ thể
+97,tBodyAccJerk-energy()-X,f097_tBodyAccJerk-energy()-X,Thời gian,Gia tốc cơ thể
+98,tBodyAccJerk-energy()-Y,f098_tBodyAccJerk-energy()-Y,Thời gian,Gia tốc cơ thể
+99,tBodyAccJerk-energy()-Z,f099_tBodyAccJerk-energy()-Z,Thời gian,Gia tốc cơ thể
+100,tBodyAccJerk-iqr()-X,f100_tBodyAccJerk-iqr()-X,Thời gian,Gia tốc cơ thể
+101,tBodyAccJerk-iqr()-Y,f101_tBodyAccJerk-iqr()-Y,Thời gian,Gia tốc cơ thể
+102,tBodyAccJerk-iqr()-Z,f102_tBodyAccJerk-iqr()-Z,Thời gian,Gia tốc cơ thể
+103,tBodyAccJerk-entropy()-X,f103_tBodyAccJerk-entropy()-X,Thời gian,Gia tốc cơ thể
+104,tBodyAccJerk-entropy()-Y,f104_tBodyAccJerk-entropy()-Y,Thời gian,Gia tốc cơ thể
+105,tBodyAccJerk-entropy()-Z,f105_tBodyAccJerk-entropy()-Z,Thời gian,Gia tốc cơ thể
+106,"tBodyAccJerk-arCoeff()-X,1","f106_tBodyAccJerk-arCoeff()-X,1",Thời gian,Gia tốc cơ thể
+107,"tBodyAccJerk-arCoeff()-X,2","f107_tBodyAccJerk-arCoeff()-X,2",Thời gian,Gia tốc cơ thể
+108,"tBodyAccJerk-arCoeff()-X,3","f108_tBodyAccJerk-arCoeff()-X,3",Thời gian,Gia tốc cơ thể
+109,"tBodyAccJerk-arCoeff()-X,4","f109_tBodyAccJerk-arCoeff()-X,4",Thời gian,Gia tốc cơ thể
+110,"tBodyAccJerk-arCoeff()-Y,1","f110_tBodyAccJerk-arCoeff()-Y,1",Thời gian,Gia tốc cơ thể
+111,"tBodyAccJerk-arCoeff()-Y,2","f111_tBodyAccJerk-arCoeff()-Y,2",Thời gian,Gia tốc cơ thể
+112,"tBodyAccJerk-arCoeff()-Y,3","f112_tBodyAccJerk-arCoeff()-Y,3",Thời gian,Gia tốc cơ thể
+113,"tBodyAccJerk-arCoeff()-Y,4","f113_tBodyAccJerk-arCoeff()-Y,4",Thời gian,Gia tốc cơ thể
+114,"tBodyAccJerk-arCoeff()-Z,1","f114_tBodyAccJerk-arCoeff()-Z,1",Thời gian,Gia tốc cơ thể
+115,"tBodyAccJerk-arCoeff()-Z,2","f115_tBodyAccJerk-arCoeff()-Z,2",Thời gian,Gia tốc cơ thể
+116,"tBodyAccJerk-arCoeff()-Z,3","f116_tBodyAccJerk-arCoeff()-Z,3",Thời gian,Gia tốc cơ thể
+117,"tBodyAccJerk-arCoeff()-Z,4","f117_tBodyAccJerk-arCoeff()-Z,4",Thời gian,Gia tốc cơ thể
+118,"tBodyAccJerk-correlation()-X,Y","f118_tBodyAccJerk-correlation()-X,Y",Thời gian,Gia tốc cơ thể
+119,"tBodyAccJerk-correlation()-X,Z","f119_tBodyAccJerk-correlation()-X,Z",Thời gian,Gia tốc cơ thể
+120,"tBodyAccJerk-correlation()-Y,Z","f120_tBodyAccJerk-correlation()-Y,Z",Thời gian,Gia tốc cơ thể
+121,tBodyGyro-mean()-X,f121_tBodyGyro-mean()-X,Thời gian,Con quay hồi chuyển
+122,tBodyGyro-mean()-Y,f122_tBodyGyro-mean()-Y,Thời gian,Con quay hồi chuyển
+123,tBodyGyro-mean()-Z,f123_tBodyGyro-mean()-Z,Thời gian,Con quay hồi chuyển
+124,tBodyGyro-std()-X,f124_tBodyGyro-std()-X,Thời gian,Con quay hồi chuyển
+125,tBodyGyro-std()-Y,f125_tBodyGyro-std()-Y,Thời gian,Con quay hồi chuyển
+126,tBodyGyro-std()-Z,f126_tBodyGyro-std()-Z,Thời gian,Con quay hồi chuyển
+127,tBodyGyro-mad()-X,f127_tBodyGyro-mad()-X,Thời gian,Con quay hồi chuyển
+128,tBodyGyro-mad()-Y,f128_tBodyGyro-mad()-Y,Thời gian,Con quay hồi chuyển
+129,tBodyGyro-mad()-Z,f129_tBodyGyro-mad()-Z,Thời gian,Con quay hồi chuyển
+130,tBodyGyro-max()-X,f130_tBodyGyro-max()-X,Thời gian,Con quay hồi chuyển
+131,tBodyGyro-max()-Y,f131_tBodyGyro-max()-Y,Thời gian,Con quay hồi chuyển
+132,tBodyGyro-max()-Z,f132_tBodyGyro-max()-Z,Thời gian,Con quay hồi chuyển
+133,tBodyGyro-min()-X,f133_tBodyGyro-min()-X,Thời gian,Con quay hồi chuyển
+134,tBodyGyro-min()-Y,f134_tBodyGyro-min()-Y,Thời gian,Con quay hồi chuyển
+135,tBodyGyro-min()-Z,f135_tBodyGyro-min()-Z,Thời gian,Con quay hồi chuyển
+136,tBodyGyro-sma(),f136_tBodyGyro-sma(),Thời gian,Con quay hồi chuyển
+137,tBodyGyro-energy()-X,f137_tBodyGyro-energy()-X,Thời gian,Con quay hồi chuyển
+138,tBodyGyro-energy()-Y,f138_tBodyGyro-energy()-Y,Thời gian,Con quay hồi chuyển
+139,tBodyGyro-energy()-Z,f139_tBodyGyro-energy()-Z,Thời gian,Con quay hồi chuyển
+140,tBodyGyro-iqr()-X,f140_tBodyGyro-iqr()-X,Thời gian,Con quay hồi chuyển
+141,tBodyGyro-iqr()-Y,f141_tBodyGyro-iqr()-Y,Thời gian,Con quay hồi chuyển
+142,tBodyGyro-iqr()-Z,f142_tBodyGyro-iqr()-Z,Thời gian,Con quay hồi chuyển
+143,tBodyGyro-entropy()-X,f143_tBodyGyro-entropy()-X,Thời gian,Con quay hồi chuyển
+144,tBodyGyro-entropy()-Y,f144_tBodyGyro-entropy()-Y,Thời gian,Con quay hồi chuyển
+145,tBodyGyro-entropy()-Z,f145_tBodyGyro-entropy()-Z,Thời gian,Con quay hồi chuyển
+146,"tBodyGyro-arCoeff()-X,1","f146_tBodyGyro-arCoeff()-X,1",Thời gian,Con quay hồi chuyển
+147,"tBodyGyro-arCoeff()-X,2","f147_tBodyGyro-arCoeff()-X,2",Thời gian,Con quay hồi chuyển
+148,"tBodyGyro-arCoeff()-X,3","f148_tBodyGyro-arCoeff()-X,3",Thời gian,Con quay hồi chuyển
+149,"tBodyGyro-arCoeff()-X,4","f149_tBodyGyro-arCoeff()-X,4",Thời gian,Con quay hồi chuyển
+150,"tBodyGyro-arCoeff()-Y,1","f150_tBodyGyro-arCoeff()-Y,1",Thời gian,Con quay hồi chuyển
+151,"tBodyGyro-arCoeff()-Y,2","f151_tBodyGyro-arCoeff()-Y,2",Thời gian,Con quay hồi chuyển
+152,"tBodyGyro-arCoeff()-Y,3","f152_tBodyGyro-arCoeff()-Y,3",Thời gian,Con quay hồi chuyển
+153,"tBodyGyro-arCoeff()-Y,4","f153_tBodyGyro-arCoeff()-Y,4",Thời gian,Con quay hồi chuyển
+154,"tBodyGyro-arCoeff()-Z,1","f154_tBodyGyro-arCoeff()-Z,1",Thời gian,Con quay hồi chuyển
+155,"tBodyGyro-arCoeff()-Z,2","f155_tBodyGyro-arCoeff()-Z,2",Thời gian,Con quay hồi chuyển
+156,"tBodyGyro-arCoeff()-Z,3","f156_tBodyGyro-arCoeff()-Z,3",Thời gian,Con quay hồi chuyển
+157,"tBodyGyro-arCoeff()-Z,4","f157_tBodyGyro-arCoeff()-Z,4",Thời gian,Con quay hồi chuyển
+158,"tBodyGyro-correlation()-X,Y","f158_tBodyGyro-correlation()-X,Y",Thời gian,Con quay hồi chuyển
+159,"tBodyGyro-correlation()-X,Z","f159_tBodyGyro-correlation()-X,Z",Thời gian,Con quay hồi chuyển
+160,"tBodyGyro-correlation()-Y,Z","f160_tBodyGyro-correlation()-Y,Z",Thời gian,Con quay hồi chuyển
+161,tBodyGyroJerk-mean()-X,f161_tBodyGyroJerk-mean()-X,Thời gian,Con quay hồi chuyển
+162,tBodyGyroJerk-mean()-Y,f162_tBodyGyroJerk-mean()-Y,Thời gian,Con quay hồi chuyển
+163,tBodyGyroJerk-mean()-Z,f163_tBodyGyroJerk-mean()-Z,Thời gian,Con quay hồi chuyển
+164,tBodyGyroJerk-std()-X,f164_tBodyGyroJerk-std()-X,Thời gian,Con quay hồi chuyển
+165,tBodyGyroJerk-std()-Y,f165_tBodyGyroJerk-std()-Y,Thời gian,Con quay hồi chuyển
+166,tBodyGyroJerk-std()-Z,f166_tBodyGyroJerk-std()-Z,Thời gian,Con quay hồi chuyển
+167,tBodyGyroJerk-mad()-X,f167_tBodyGyroJerk-mad()-X,Thời gian,Con quay hồi chuyển
+168,tBodyGyroJerk-mad()-Y,f168_tBodyGyroJerk-mad()-Y,Thời gian,Con quay hồi chuyển
+169,tBodyGyroJerk-mad()-Z,f169_tBodyGyroJerk-mad()-Z,Thời gian,Con quay hồi chuyển
+170,tBodyGyroJerk-max()-X,f170_tBodyGyroJerk-max()-X,Thời gian,Con quay hồi chuyển
+171,tBodyGyroJerk-max()-Y,f171_tBodyGyroJerk-max()-Y,Thời gian,Con quay hồi chuyển
+172,tBodyGyroJerk-max()-Z,f172_tBodyGyroJerk-max()-Z,Thời gian,Con quay hồi chuyển
+173,tBodyGyroJerk-min()-X,f173_tBodyGyroJerk-min()-X,Thời gian,Con quay hồi chuyển
+174,tBodyGyroJerk-min()-Y,f174_tBodyGyroJerk-min()-Y,Thời gian,Con quay hồi chuyển
+175,tBodyGyroJerk-min()-Z,f175_tBodyGyroJerk-min()-Z,Thời gian,Con quay hồi chuyển
+176,tBodyGyroJerk-sma(),f176_tBodyGyroJerk-sma(),Thời gian,Con quay hồi chuyển
+177,tBodyGyroJerk-energy()-X,f177_tBodyGyroJerk-energy()-X,Thời gian,Con quay hồi chuyển
+178,tBodyGyroJerk-energy()-Y,f178_tBodyGyroJerk-energy()-Y,Thời gian,Con quay hồi chuyển
+179,tBodyGyroJerk-energy()-Z,f179_tBodyGyroJerk-energy()-Z,Thời gian,Con quay hồi chuyển
+180,tBodyGyroJerk-iqr()-X,f180_tBodyGyroJerk-iqr()-X,Thời gian,Con quay hồi chuyển
+181,tBodyGyroJerk-iqr()-Y,f181_tBodyGyroJerk-iqr()-Y,Thời gian,Con quay hồi chuyển
+182,tBodyGyroJerk-iqr()-Z,f182_tBodyGyroJerk-iqr()-Z,Thời gian,Con quay hồi chuyển
+183,tBodyGyroJerk-entropy()-X,f183_tBodyGyroJerk-entropy()-X,Thời gian,Con quay hồi chuyển
+184,tBodyGyroJerk-entropy()-Y,f184_tBodyGyroJerk-entropy()-Y,Thời gian,Con quay hồi chuyển
+185,tBodyGyroJerk-entropy()-Z,f185_tBodyGyroJerk-entropy()-Z,Thời gian,Con quay hồi chuyển
+186,"tBodyGyroJerk-arCoeff()-X,1","f186_tBodyGyroJerk-arCoeff()-X,1",Thời gian,Con quay hồi chuyển
+187,"tBodyGyroJerk-arCoeff()-X,2","f187_tBodyGyroJerk-arCoeff()-X,2",Thời gian,Con quay hồi chuyển
+188,"tBodyGyroJerk-arCoeff()-X,3","f188_tBodyGyroJerk-arCoeff()-X,3",Thời gian,Con quay hồi chuyển
+189,"tBodyGyroJerk-arCoeff()-X,4","f189_tBodyGyroJerk-arCoeff()-X,4",Thời gian,Con quay hồi chuyển
+190,"tBodyGyroJerk-arCoeff()-Y,1","f190_tBodyGyroJerk-arCoeff()-Y,1",Thời gian,Con quay hồi chuyển
+191,"tBodyGyroJerk-arCoeff()-Y,2","f191_tBodyGyroJerk-arCoeff()-Y,2",Thời gian,Con quay hồi chuyển
+192,"tBodyGyroJerk-arCoeff()-Y,3","f192_tBodyGyroJerk-arCoeff()-Y,3",Thời gian,Con quay hồi chuyển
+193,"tBodyGyroJerk-arCoeff()-Y,4","f193_tBodyGyroJerk-arCoeff()-Y,4",Thời gian,Con quay hồi chuyển
+194,"tBodyGyroJerk-arCoeff()-Z,1","f194_tBodyGyroJerk-arCoeff()-Z,1",Thời gian,Con quay hồi chuyển
+195,"tBodyGyroJerk-arCoeff()-Z,2","f195_tBodyGyroJerk-arCoeff()-Z,2",Thời gian,Con quay hồi chuyển
+196,"tBodyGyroJerk-arCoeff()-Z,3","f196_tBodyGyroJerk-arCoeff()-Z,3",Thời gian,Con quay hồi chuyển
+197,"tBodyGyroJerk-arCoeff()-Z,4","f197_tBodyGyroJerk-arCoeff()-Z,4",Thời gian,Con quay hồi chuyển
+198,"tBodyGyroJerk-correlation()-X,Y","f198_tBodyGyroJerk-correlation()-X,Y",Thời gian,Con quay hồi chuyển
+199,"tBodyGyroJerk-correlation()-X,Z","f199_tBodyGyroJerk-correlation()-X,Z",Thời gian,Con quay hồi chuyển
+200,"tBodyGyroJerk-correlation()-Y,Z","f200_tBodyGyroJerk-correlation()-Y,Z",Thời gian,Con quay hồi chuyển
+201,tBodyAccMag-mean(),f201_tBodyAccMag-mean(),Thời gian,Gia tốc cơ thể
+202,tBodyAccMag-std(),f202_tBodyAccMag-std(),Thời gian,Gia tốc cơ thể
+203,tBodyAccMag-mad(),f203_tBodyAccMag-mad(),Thời gian,Gia tốc cơ thể
+204,tBodyAccMag-max(),f204_tBodyAccMag-max(),Thời gian,Gia tốc cơ thể
+205,tBodyAccMag-min(),f205_tBodyAccMag-min(),Thời gian,Gia tốc cơ thể
+206,tBodyAccMag-sma(),f206_tBodyAccMag-sma(),Thời gian,Gia tốc cơ thể
+207,tBodyAccMag-energy(),f207_tBodyAccMag-energy(),Thời gian,Gia tốc cơ thể
+208,tBodyAccMag-iqr(),f208_tBodyAccMag-iqr(),Thời gian,Gia tốc cơ thể
+209,tBodyAccMag-entropy(),f209_tBodyAccMag-entropy(),Thời gian,Gia tốc cơ thể
+210,tBodyAccMag-arCoeff()1,f210_tBodyAccMag-arCoeff()1,Thời gian,Gia tốc cơ thể
+211,tBodyAccMag-arCoeff()2,f211_tBodyAccMag-arCoeff()2,Thời gian,Gia tốc cơ thể
+212,tBodyAccMag-arCoeff()3,f212_tBodyAccMag-arCoeff()3,Thời gian,Gia tốc cơ thể
+213,tBodyAccMag-arCoeff()4,f213_tBodyAccMag-arCoeff()4,Thời gian,Gia tốc cơ thể
+214,tGravityAccMag-mean(),f214_tGravityAccMag-mean(),Thời gian,Trọng lực
+215,tGravityAccMag-std(),f215_tGravityAccMag-std(),Thời gian,Trọng lực
+216,tGravityAccMag-mad(),f216_tGravityAccMag-mad(),Thời gian,Trọng lực
+217,tGravityAccMag-max(),f217_tGravityAccMag-max(),Thời gian,Trọng lực
+218,tGravityAccMag-min(),f218_tGravityAccMag-min(),Thời gian,Trọng lực
+219,tGravityAccMag-sma(),f219_tGravityAccMag-sma(),Thời gian,Trọng lực
+220,tGravityAccMag-energy(),f220_tGravityAccMag-energy(),Thời gian,Trọng lực
+221,tGravityAccMag-iqr(),f221_tGravityAccMag-iqr(),Thời gian,Trọng lực
+222,tGravityAccMag-entropy(),f222_tGravityAccMag-entropy(),Thời gian,Trọng lực
+223,tGravityAccMag-arCoeff()1,f223_tGravityAccMag-arCoeff()1,Thời gian,Trọng lực
+224,tGravityAccMag-arCoeff()2,f224_tGravityAccMag-arCoeff()2,Thời gian,Trọng lực
+225,tGravityAccMag-arCoeff()3,f225_tGravityAccMag-arCoeff()3,Thời gian,Trọng lực
+226,tGravityAccMag-arCoeff()4,f226_tGravityAccMag-arCoeff()4,Thời gian,Trọng lực
+227,tBodyAccJerkMag-mean(),f227_tBodyAccJerkMag-mean(),Thời gian,Gia tốc cơ thể
+228,tBodyAccJerkMag-std(),f228_tBodyAccJerkMag-std(),Thời gian,Gia tốc cơ thể
+229,tBodyAccJerkMag-mad(),f229_tBodyAccJerkMag-mad(),Thời gian,Gia tốc cơ thể
+230,tBodyAccJerkMag-max(),f230_tBodyAccJerkMag-max(),Thời gian,Gia tốc cơ thể
+231,tBodyAccJerkMag-min(),f231_tBodyAccJerkMag-min(),Thời gian,Gia tốc cơ thể
+232,tBodyAccJerkMag-sma(),f232_tBodyAccJerkMag-sma(),Thời gian,Gia tốc cơ thể
+233,tBodyAccJerkMag-energy(),f233_tBodyAccJerkMag-energy(),Thời gian,Gia tốc cơ thể
+234,tBodyAccJerkMag-iqr(),f234_tBodyAccJerkMag-iqr(),Thời gian,Gia tốc cơ thể
+235,tBodyAccJerkMag-entropy(),f235_tBodyAccJerkMag-entropy(),Thời gian,Gia tốc cơ thể
+236,tBodyAccJerkMag-arCoeff()1,f236_tBodyAccJerkMag-arCoeff()1,Thời gian,Gia tốc cơ thể
+237,tBodyAccJerkMag-arCoeff()2,f237_tBodyAccJerkMag-arCoeff()2,Thời gian,Gia tốc cơ thể
+238,tBodyAccJerkMag-arCoeff()3,f238_tBodyAccJerkMag-arCoeff()3,Thời gian,Gia tốc cơ thể
+239,tBodyAccJerkMag-arCoeff()4,f239_tBodyAccJerkMag-arCoeff()4,Thời gian,Gia tốc cơ thể
+240,tBodyGyroMag-mean(),f240_tBodyGyroMag-mean(),Thời gian,Con quay hồi chuyển
+241,tBodyGyroMag-std(),f241_tBodyGyroMag-std(),Thời gian,Con quay hồi chuyển
+242,tBodyGyroMag-mad(),f242_tBodyGyroMag-mad(),Thời gian,Con quay hồi chuyển
+243,tBodyGyroMag-max(),f243_tBodyGyroMag-max(),Thời gian,Con quay hồi chuyển
+244,tBodyGyroMag-min(),f244_tBodyGyroMag-min(),Thời gian,Con quay hồi chuyển
+245,tBodyGyroMag-sma(),f245_tBodyGyroMag-sma(),Thời gian,Con quay hồi chuyển
+246,tBodyGyroMag-energy(),f246_tBodyGyroMag-energy(),Thời gian,Con quay hồi chuyển
+247,tBodyGyroMag-iqr(),f247_tBodyGyroMag-iqr(),Thời gian,Con quay hồi chuyển
+248,tBodyGyroMag-entropy(),f248_tBodyGyroMag-entropy(),Thời gian,Con quay hồi chuyển
+249,tBodyGyroMag-arCoeff()1,f249_tBodyGyroMag-arCoeff()1,Thời gian,Con quay hồi chuyển
+250,tBodyGyroMag-arCoeff()2,f250_tBodyGyroMag-arCoeff()2,Thời gian,Con quay hồi chuyển
+251,tBodyGyroMag-arCoeff()3,f251_tBodyGyroMag-arCoeff()3,Thời gian,Con quay hồi chuyển
+252,tBodyGyroMag-arCoeff()4,f252_tBodyGyroMag-arCoeff()4,Thời gian,Con quay hồi chuyển
+253,tBodyGyroJerkMag-mean(),f253_tBodyGyroJerkMag-mean(),Thời gian,Con quay hồi chuyển
+254,tBodyGyroJerkMag-std(),f254_tBodyGyroJerkMag-std(),Thời gian,Con quay hồi chuyển
+255,tBodyGyroJerkMag-mad(),f255_tBodyGyroJerkMag-mad(),Thời gian,Con quay hồi chuyển
+256,tBodyGyroJerkMag-max(),f256_tBodyGyroJerkMag-max(),Thời gian,Con quay hồi chuyển
+257,tBodyGyroJerkMag-min(),f257_tBodyGyroJerkMag-min(),Thời gian,Con quay hồi chuyển
+258,tBodyGyroJerkMag-sma(),f258_tBodyGyroJerkMag-sma(),Thời gian,Con quay hồi chuyển
+259,tBodyGyroJerkMag-energy(),f259_tBodyGyroJerkMag-energy(),Thời gian,Con quay hồi chuyển
+260,tBodyGyroJerkMag-iqr(),f260_tBodyGyroJerkMag-iqr(),Thời gian,Con quay hồi chuyển
+261,tBodyGyroJerkMag-entropy(),f261_tBodyGyroJerkMag-entropy(),Thời gian,Con quay hồi chuyển
+262,tBodyGyroJerkMag-arCoeff()1,f262_tBodyGyroJerkMag-arCoeff()1,Thời gian,Con quay hồi chuyển
+263,tBodyGyroJerkMag-arCoeff()2,f263_tBodyGyroJerkMag-arCoeff()2,Thời gian,Con quay hồi chuyển
+264,tBodyGyroJerkMag-arCoeff()3,f264_tBodyGyroJerkMag-arCoeff()3,Thời gian,Con quay hồi chuyển
+265,tBodyGyroJerkMag-arCoeff()4,f265_tBodyGyroJerkMag-arCoeff()4,Thời gian,Con quay hồi chuyển
+266,fBodyAcc-mean()-X,f266_fBodyAcc-mean()-X,Tần số,Gia tốc cơ thể
+267,fBodyAcc-mean()-Y,f267_fBodyAcc-mean()-Y,Tần số,Gia tốc cơ thể
+268,fBodyAcc-mean()-Z,f268_fBodyAcc-mean()-Z,Tần số,Gia tốc cơ thể
+269,fBodyAcc-std()-X,f269_fBodyAcc-std()-X,Tần số,Gia tốc cơ thể
+270,fBodyAcc-std()-Y,f270_fBodyAcc-std()-Y,Tần số,Gia tốc cơ thể
+271,fBodyAcc-std()-Z,f271_fBodyAcc-std()-Z,Tần số,Gia tốc cơ thể
+272,fBodyAcc-mad()-X,f272_fBodyAcc-mad()-X,Tần số,Gia tốc cơ thể
+273,fBodyAcc-mad()-Y,f273_fBodyAcc-mad()-Y,Tần số,Gia tốc cơ thể
+274,fBodyAcc-mad()-Z,f274_fBodyAcc-mad()-Z,Tần số,Gia tốc cơ thể
+275,fBodyAcc-max()-X,f275_fBodyAcc-max()-X,Tần số,Gia tốc cơ thể
+276,fBodyAcc-max()-Y,f276_fBodyAcc-max()-Y,Tần số,Gia tốc cơ thể
+277,fBodyAcc-max()-Z,f277_fBodyAcc-max()-Z,Tần số,Gia tốc cơ thể
+278,fBodyAcc-min()-X,f278_fBodyAcc-min()-X,Tần số,Gia tốc cơ thể
+279,fBodyAcc-min()-Y,f279_fBodyAcc-min()-Y,Tần số,Gia tốc cơ thể
+280,fBodyAcc-min()-Z,f280_fBodyAcc-min()-Z,Tần số,Gia tốc cơ thể
+281,fBodyAcc-sma(),f281_fBodyAcc-sma(),Tần số,Gia tốc cơ thể
+282,fBodyAcc-energy()-X,f282_fBodyAcc-energy()-X,Tần số,Gia tốc cơ thể
+283,fBodyAcc-energy()-Y,f283_fBodyAcc-energy()-Y,Tần số,Gia tốc cơ thể
+284,fBodyAcc-energy()-Z,f284_fBodyAcc-energy()-Z,Tần số,Gia tốc cơ thể
+285,fBodyAcc-iqr()-X,f285_fBodyAcc-iqr()-X,Tần số,Gia tốc cơ thể
+286,fBodyAcc-iqr()-Y,f286_fBodyAcc-iqr()-Y,Tần số,Gia tốc cơ thể
+287,fBodyAcc-iqr()-Z,f287_fBodyAcc-iqr()-Z,Tần số,Gia tốc cơ thể
+288,fBodyAcc-entropy()-X,f288_fBodyAcc-entropy()-X,Tần số,Gia tốc cơ thể
+289,fBodyAcc-entropy()-Y,f289_fBodyAcc-entropy()-Y,Tần số,Gia tốc cơ thể
+290,fBodyAcc-entropy()-Z,f290_fBodyAcc-entropy()-Z,Tần số,Gia tốc cơ thể
+291,fBodyAcc-maxInds-X,f291_fBodyAcc-maxInds-X,Tần số,Gia tốc cơ thể
+292,fBodyAcc-maxInds-Y,f292_fBodyAcc-maxInds-Y,Tần số,Gia tốc cơ thể
+293,fBodyAcc-maxInds-Z,f293_fBodyAcc-maxInds-Z,Tần số,Gia tốc cơ thể
+294,fBodyAcc-meanFreq()-X,f294_fBodyAcc-meanFreq()-X,Tần số,Gia tốc cơ thể
+295,fBodyAcc-meanFreq()-Y,f295_fBodyAcc-meanFreq()-Y,Tần số,Gia tốc cơ thể
+296,fBodyAcc-meanFreq()-Z,f296_fBodyAcc-meanFreq()-Z,Tần số,Gia tốc cơ thể
+297,fBodyAcc-skewness()-X,f297_fBodyAcc-skewness()-X,Tần số,Gia tốc cơ thể
+298,fBodyAcc-kurtosis()-X,f298_fBodyAcc-kurtosis()-X,Tần số,Gia tốc cơ thể
+299,fBodyAcc-skewness()-Y,f299_fBodyAcc-skewness()-Y,Tần số,Gia tốc cơ thể
+300,fBodyAcc-kurtosis()-Y,f300_fBodyAcc-kurtosis()-Y,Tần số,Gia tốc cơ thể
+301,fBodyAcc-skewness()-Z,f301_fBodyAcc-skewness()-Z,Tần số,Gia tốc cơ thể
+302,fBodyAcc-kurtosis()-Z,f302_fBodyAcc-kurtosis()-Z,Tần số,Gia tốc cơ thể
+303,"fBodyAcc-bandsEnergy()-1,8","f303_fBodyAcc-bandsEnergy()-1,8",Tần số,Gia tốc cơ thể
+304,"fBodyAcc-bandsEnergy()-9,16","f304_fBodyAcc-bandsEnergy()-9,16",Tần số,Gia tốc cơ thể
+305,"fBodyAcc-bandsEnergy()-17,24","f305_fBodyAcc-bandsEnergy()-17,24",Tần số,Gia tốc cơ thể
+306,"fBodyAcc-bandsEnergy()-25,32","f306_fBodyAcc-bandsEnergy()-25,32",Tần số,Gia tốc cơ thể
+307,"fBodyAcc-bandsEnergy()-33,40","f307_fBodyAcc-bandsEnergy()-33,40",Tần số,Gia tốc cơ thể
+308,"fBodyAcc-bandsEnergy()-41,48","f308_fBodyAcc-bandsEnergy()-41,48",Tần số,Gia tốc cơ thể
+309,"fBodyAcc-bandsEnergy()-49,56","f309_fBodyAcc-bandsEnergy()-49,56",Tần số,Gia tốc cơ thể
+310,"fBodyAcc-bandsEnergy()-57,64","f310_fBodyAcc-bandsEnergy()-57,64",Tần số,Gia tốc cơ thể
+311,"fBodyAcc-bandsEnergy()-1,16","f311_fBodyAcc-bandsEnergy()-1,16",Tần số,Gia tốc cơ thể
+312,"fBodyAcc-bandsEnergy()-17,32","f312_fBodyAcc-bandsEnergy()-17,32",Tần số,Gia tốc cơ thể
+313,"fBodyAcc-bandsEnergy()-33,48","f313_fBodyAcc-bandsEnergy()-33,48",Tần số,Gia tốc cơ thể
+314,"fBodyAcc-bandsEnergy()-49,64","f314_fBodyAcc-bandsEnergy()-49,64",Tần số,Gia tốc cơ thể
+315,"fBodyAcc-bandsEnergy()-1,24","f315_fBodyAcc-bandsEnergy()-1,24",Tần số,Gia tốc cơ thể
+316,"fBodyAcc-bandsEnergy()-25,48","f316_fBodyAcc-bandsEnergy()-25,48",Tần số,Gia tốc cơ thể
+317,"fBodyAcc-bandsEnergy()-1,8","f317_fBodyAcc-bandsEnergy()-1,8",Tần số,Gia tốc cơ thể
+318,"fBodyAcc-bandsEnergy()-9,16","f318_fBodyAcc-bandsEnergy()-9,16",Tần số,Gia tốc cơ thể
+319,"fBodyAcc-bandsEnergy()-17,24","f319_fBodyAcc-bandsEnergy()-17,24",Tần số,Gia tốc cơ thể
+320,"fBodyAcc-bandsEnergy()-25,32","f320_fBodyAcc-bandsEnergy()-25,32",Tần số,Gia tốc cơ thể
+321,"fBodyAcc-bandsEnergy()-33,40","f321_fBodyAcc-bandsEnergy()-33,40",Tần số,Gia tốc cơ thể
+322,"fBodyAcc-bandsEnergy()-41,48","f322_fBodyAcc-bandsEnergy()-41,48",Tần số,Gia tốc cơ thể
+323,"fBodyAcc-bandsEnergy()-49,56","f323_fBodyAcc-bandsEnergy()-49,56",Tần số,Gia tốc cơ thể
+324,"fBodyAcc-bandsEnergy()-57,64","f324_fBodyAcc-bandsEnergy()-57,64",Tần số,Gia tốc cơ thể
+325,"fBodyAcc-bandsEnergy()-1,16","f325_fBodyAcc-bandsEnergy()-1,16",Tần số,Gia tốc cơ thể
+326,"fBodyAcc-bandsEnergy()-17,32","f326_fBodyAcc-bandsEnergy()-17,32",Tần số,Gia tốc cơ thể
+327,"fBodyAcc-bandsEnergy()-33,48","f327_fBodyAcc-bandsEnergy()-33,48",Tần số,Gia tốc cơ thể
+328,"fBodyAcc-bandsEnergy()-49,64","f328_fBodyAcc-bandsEnergy()-49,64",Tần số,Gia tốc cơ thể
+329,"fBodyAcc-bandsEnergy()-1,24","f329_fBodyAcc-bandsEnergy()-1,24",Tần số,Gia tốc cơ thể
+330,"fBodyAcc-bandsEnergy()-25,48","f330_fBodyAcc-bandsEnergy()-25,48",Tần số,Gia tốc cơ thể
+331,"fBodyAcc-bandsEnergy()-1,8","f331_fBodyAcc-bandsEnergy()-1,8",Tần số,Gia tốc cơ thể
+332,"fBodyAcc-bandsEnergy()-9,16","f332_fBodyAcc-bandsEnergy()-9,16",Tần số,Gia tốc cơ thể
+333,"fBodyAcc-bandsEnergy()-17,24","f333_fBodyAcc-bandsEnergy()-17,24",Tần số,Gia tốc cơ thể
+334,"fBodyAcc-bandsEnergy()-25,32","f334_fBodyAcc-bandsEnergy()-25,32",Tần số,Gia tốc cơ thể
+335,"fBodyAcc-bandsEnergy()-33,40","f335_fBodyAcc-bandsEnergy()-33,40",Tần số,Gia tốc cơ thể
+336,"fBodyAcc-bandsEnergy()-41,48","f336_fBodyAcc-bandsEnergy()-41,48",Tần số,Gia tốc cơ thể
+337,"fBodyAcc-bandsEnergy()-49,56","f337_fBodyAcc-bandsEnergy()-49,56",Tần số,Gia tốc cơ thể
+338,"fBodyAcc-bandsEnergy()-57,64","f338_fBodyAcc-bandsEnergy()-57,64",Tần số,Gia tốc cơ thể
+339,"fBodyAcc-bandsEnergy()-1,16","f339_fBodyAcc-bandsEnergy()-1,16",Tần số,Gia tốc cơ thể
+340,"fBodyAcc-bandsEnergy()-17,32","f340_fBodyAcc-bandsEnergy()-17,32",Tần số,Gia tốc cơ thể
+341,"fBodyAcc-bandsEnergy()-33,48","f341_fBodyAcc-bandsEnergy()-33,48",Tần số,Gia tốc cơ thể
+342,"fBodyAcc-bandsEnergy()-49,64","f342_fBodyAcc-bandsEnergy()-49,64",Tần số,Gia tốc cơ thể
+343,"fBodyAcc-bandsEnergy()-1,24","f343_fBodyAcc-bandsEnergy()-1,24",Tần số,Gia tốc cơ thể
+344,"fBodyAcc-bandsEnergy()-25,48","f344_fBodyAcc-bandsEnergy()-25,48",Tần số,Gia tốc cơ thể
+345,fBodyAccJerk-mean()-X,f345_fBodyAccJerk-mean()-X,Tần số,Gia tốc cơ thể
+346,fBodyAccJerk-mean()-Y,f346_fBodyAccJerk-mean()-Y,Tần số,Gia tốc cơ thể
+347,fBodyAccJerk-mean()-Z,f347_fBodyAccJerk-mean()-Z,Tần số,Gia tốc cơ thể
+348,fBodyAccJerk-std()-X,f348_fBodyAccJerk-std()-X,Tần số,Gia tốc cơ thể
+349,fBodyAccJerk-std()-Y,f349_fBodyAccJerk-std()-Y,Tần số,Gia tốc cơ thể
+350,fBodyAccJerk-std()-Z,f350_fBodyAccJerk-std()-Z,Tần số,Gia tốc cơ thể
+351,fBodyAccJerk-mad()-X,f351_fBodyAccJerk-mad()-X,Tần số,Gia tốc cơ thể
+352,fBodyAccJerk-mad()-Y,f352_fBodyAccJerk-mad()-Y,Tần số,Gia tốc cơ thể
+353,fBodyAccJerk-mad()-Z,f353_fBodyAccJerk-mad()-Z,Tần số,Gia tốc cơ thể
+354,fBodyAccJerk-max()-X,f354_fBodyAccJerk-max()-X,Tần số,Gia tốc cơ thể
+355,fBodyAccJerk-max()-Y,f355_fBodyAccJerk-max()-Y,Tần số,Gia tốc cơ thể
+356,fBodyAccJerk-max()-Z,f356_fBodyAccJerk-max()-Z,Tần số,Gia tốc cơ thể
+357,fBodyAccJerk-min()-X,f357_fBodyAccJerk-min()-X,Tần số,Gia tốc cơ thể
+358,fBodyAccJerk-min()-Y,f358_fBodyAccJerk-min()-Y,Tần số,Gia tốc cơ thể
+359,fBodyAccJerk-min()-Z,f359_fBodyAccJerk-min()-Z,Tần số,Gia tốc cơ thể
+360,fBodyAccJerk-sma(),f360_fBodyAccJerk-sma(),Tần số,Gia tốc cơ thể
+361,fBodyAccJerk-energy()-X,f361_fBodyAccJerk-energy()-X,Tần số,Gia tốc cơ thể
+362,fBodyAccJerk-energy()-Y,f362_fBodyAccJerk-energy()-Y,Tần số,Gia tốc cơ thể
+363,fBodyAccJerk-energy()-Z,f363_fBodyAccJerk-energy()-Z,Tần số,Gia tốc cơ thể
+364,fBodyAccJerk-iqr()-X,f364_fBodyAccJerk-iqr()-X,Tần số,Gia tốc cơ thể
+365,fBodyAccJerk-iqr()-Y,f365_fBodyAccJerk-iqr()-Y,Tần số,Gia tốc cơ thể
+366,fBodyAccJerk-iqr()-Z,f366_fBodyAccJerk-iqr()-Z,Tần số,Gia tốc cơ thể
+367,fBodyAccJerk-entropy()-X,f367_fBodyAccJerk-entropy()-X,Tần số,Gia tốc cơ thể
+368,fBodyAccJerk-entropy()-Y,f368_fBodyAccJerk-entropy()-Y,Tần số,Gia tốc cơ thể
+369,fBodyAccJerk-entropy()-Z,f369_fBodyAccJerk-entropy()-Z,Tần số,Gia tốc cơ thể
+370,fBodyAccJerk-maxInds-X,f370_fBodyAccJerk-maxInds-X,Tần số,Gia tốc cơ thể
+371,fBodyAccJerk-maxInds-Y,f371_fBodyAccJerk-maxInds-Y,Tần số,Gia tốc cơ thể
+372,fBodyAccJerk-maxInds-Z,f372_fBodyAccJerk-maxInds-Z,Tần số,Gia tốc cơ thể
+373,fBodyAccJerk-meanFreq()-X,f373_fBodyAccJerk-meanFreq()-X,Tần số,Gia tốc cơ thể
+374,fBodyAccJerk-meanFreq()-Y,f374_fBodyAccJerk-meanFreq()-Y,Tần số,Gia tốc cơ thể
+375,fBodyAccJerk-meanFreq()-Z,f375_fBodyAccJerk-meanFreq()-Z,Tần số,Gia tốc cơ thể
+376,fBodyAccJerk-skewness()-X,f376_fBodyAccJerk-skewness()-X,Tần số,Gia tốc cơ thể
+377,fBodyAccJerk-kurtosis()-X,f377_fBodyAccJerk-kurtosis()-X,Tần số,Gia tốc cơ thể
+378,fBodyAccJerk-skewness()-Y,f378_fBodyAccJerk-skewness()-Y,Tần số,Gia tốc cơ thể
+379,fBodyAccJerk-kurtosis()-Y,f379_fBodyAccJerk-kurtosis()-Y,Tần số,Gia tốc cơ thể
+380,fBodyAccJerk-skewness()-Z,f380_fBodyAccJerk-skewness()-Z,Tần số,Gia tốc cơ thể
+381,fBodyAccJerk-kurtosis()-Z,f381_fBodyAccJerk-kurtosis()-Z,Tần số,Gia tốc cơ thể
+382,"fBodyAccJerk-bandsEnergy()-1,8","f382_fBodyAccJerk-bandsEnergy()-1,8",Tần số,Gia tốc cơ thể
+383,"fBodyAccJerk-bandsEnergy()-9,16","f383_fBodyAccJerk-bandsEnergy()-9,16",Tần số,Gia tốc cơ thể
+384,"fBodyAccJerk-bandsEnergy()-17,24","f384_fBodyAccJerk-bandsEnergy()-17,24",Tần số,Gia tốc cơ thể
+385,"fBodyAccJerk-bandsEnergy()-25,32","f385_fBodyAccJerk-bandsEnergy()-25,32",Tần số,Gia tốc cơ thể
+386,"fBodyAccJerk-bandsEnergy()-33,40","f386_fBodyAccJerk-bandsEnergy()-33,40",Tần số,Gia tốc cơ thể
+387,"fBodyAccJerk-bandsEnergy()-41,48","f387_fBodyAccJerk-bandsEnergy()-41,48",Tần số,Gia tốc cơ thể
+388,"fBodyAccJerk-bandsEnergy()-49,56","f388_fBodyAccJerk-bandsEnergy()-49,56",Tần số,Gia tốc cơ thể
+389,"fBodyAccJerk-bandsEnergy()-57,64","f389_fBodyAccJerk-bandsEnergy()-57,64",Tần số,Gia tốc cơ thể
+390,"fBodyAccJerk-bandsEnergy()-1,16","f390_fBodyAccJerk-bandsEnergy()-1,16",Tần số,Gia tốc cơ thể
+391,"fBodyAccJerk-bandsEnergy()-17,32","f391_fBodyAccJerk-bandsEnergy()-17,32",Tần số,Gia tốc cơ thể
+392,"fBodyAccJerk-bandsEnergy()-33,48","f392_fBodyAccJerk-bandsEnergy()-33,48",Tần số,Gia tốc cơ thể
+393,"fBodyAccJerk-bandsEnergy()-49,64","f393_fBodyAccJerk-bandsEnergy()-49,64",Tần số,Gia tốc cơ thể
+394,"fBodyAccJerk-bandsEnergy()-1,24","f394_fBodyAccJerk-bandsEnergy()-1,24",Tần số,Gia tốc cơ thể
+395,"fBodyAccJerk-bandsEnergy()-25,48","f395_fBodyAccJerk-bandsEnergy()-25,48",Tần số,Gia tốc cơ thể
+396,"fBodyAccJerk-bandsEnergy()-1,8","f396_fBodyAccJerk-bandsEnergy()-1,8",Tần số,Gia tốc cơ thể
+397,"fBodyAccJerk-bandsEnergy()-9,16","f397_fBodyAccJerk-bandsEnergy()-9,16",Tần số,Gia tốc cơ thể
+398,"fBodyAccJerk-bandsEnergy()-17,24","f398_fBodyAccJerk-bandsEnergy()-17,24",Tần số,Gia tốc cơ thể
+399,"fBodyAccJerk-bandsEnergy()-25,32","f399_fBodyAccJerk-bandsEnergy()-25,32",Tần số,Gia tốc cơ thể
+400,"fBodyAccJerk-bandsEnergy()-33,40","f400_fBodyAccJerk-bandsEnergy()-33,40",Tần số,Gia tốc cơ thể
+401,"fBodyAccJerk-bandsEnergy()-41,48","f401_fBodyAccJerk-bandsEnergy()-41,48",Tần số,Gia tốc cơ thể
+402,"fBodyAccJerk-bandsEnergy()-49,56","f402_fBodyAccJerk-bandsEnergy()-49,56",Tần số,Gia tốc cơ thể
+403,"fBodyAccJerk-bandsEnergy()-57,64","f403_fBodyAccJerk-bandsEnergy()-57,64",Tần số,Gia tốc cơ thể
+404,"fBodyAccJerk-bandsEnergy()-1,16","f404_fBodyAccJerk-bandsEnergy()-1,16",Tần số,Gia tốc cơ thể
+405,"fBodyAccJerk-bandsEnergy()-17,32","f405_fBodyAccJerk-bandsEnergy()-17,32",Tần số,Gia tốc cơ thể
+406,"fBodyAccJerk-bandsEnergy()-33,48","f406_fBodyAccJerk-bandsEnergy()-33,48",Tần số,Gia tốc cơ thể
+407,"fBodyAccJerk-bandsEnergy()-49,64","f407_fBodyAccJerk-bandsEnergy()-49,64",Tần số,Gia tốc cơ thể
+408,"fBodyAccJerk-bandsEnergy()-1,24","f408_fBodyAccJerk-bandsEnergy()-1,24",Tần số,Gia tốc cơ thể
+409,"fBodyAccJerk-bandsEnergy()-25,48","f409_fBodyAccJerk-bandsEnergy()-25,48",Tần số,Gia tốc cơ thể
+410,"fBodyAccJerk-bandsEnergy()-1,8","f410_fBodyAccJerk-bandsEnergy()-1,8",Tần số,Gia tốc cơ thể
+411,"fBodyAccJerk-bandsEnergy()-9,16","f411_fBodyAccJerk-bandsEnergy()-9,16",Tần số,Gia tốc cơ thể
+412,"fBodyAccJerk-bandsEnergy()-17,24","f412_fBodyAccJerk-bandsEnergy()-17,24",Tần số,Gia tốc cơ thể
+413,"fBodyAccJerk-bandsEnergy()-25,32","f413_fBodyAccJerk-bandsEnergy()-25,32",Tần số,Gia tốc cơ thể
+414,"fBodyAccJerk-bandsEnergy()-33,40","f414_fBodyAccJerk-bandsEnergy()-33,40",Tần số,Gia tốc cơ thể
+415,"fBodyAccJerk-bandsEnergy()-41,48","f415_fBodyAccJerk-bandsEnergy()-41,48",Tần số,Gia tốc cơ thể
+416,"fBodyAccJerk-bandsEnergy()-49,56","f416_fBodyAccJerk-bandsEnergy()-49,56",Tần số,Gia tốc cơ thể
+417,"fBodyAccJerk-bandsEnergy()-57,64","f417_fBodyAccJerk-bandsEnergy()-57,64",Tần số,Gia tốc cơ thể
+418,"fBodyAccJerk-bandsEnergy()-1,16","f418_fBodyAccJerk-bandsEnergy()-1,16",Tần số,Gia tốc cơ thể
+419,"fBodyAccJerk-bandsEnergy()-17,32","f419_fBodyAccJerk-bandsEnergy()-17,32",Tần số,Gia tốc cơ thể
+420,"fBodyAccJerk-bandsEnergy()-33,48","f420_fBodyAccJerk-bandsEnergy()-33,48",Tần số,Gia tốc cơ thể
+421,"fBodyAccJerk-bandsEnergy()-49,64","f421_fBodyAccJerk-bandsEnergy()-49,64",Tần số,Gia tốc cơ thể
+422,"fBodyAccJerk-bandsEnergy()-1,24","f422_fBodyAccJerk-bandsEnergy()-1,24",Tần số,Gia tốc cơ thể
+423,"fBodyAccJerk-bandsEnergy()-25,48","f423_fBodyAccJerk-bandsEnergy()-25,48",Tần số,Gia tốc cơ thể
+424,fBodyGyro-mean()-X,f424_fBodyGyro-mean()-X,Tần số,Con quay hồi chuyển
+425,fBodyGyro-mean()-Y,f425_fBodyGyro-mean()-Y,Tần số,Con quay hồi chuyển
+426,fBodyGyro-mean()-Z,f426_fBodyGyro-mean()-Z,Tần số,Con quay hồi chuyển
+427,fBodyGyro-std()-X,f427_fBodyGyro-std()-X,Tần số,Con quay hồi chuyển
+428,fBodyGyro-std()-Y,f428_fBodyGyro-std()-Y,Tần số,Con quay hồi chuyển
+429,fBodyGyro-std()-Z,f429_fBodyGyro-std()-Z,Tần số,Con quay hồi chuyển
+430,fBodyGyro-mad()-X,f430_fBodyGyro-mad()-X,Tần số,Con quay hồi chuyển
+431,fBodyGyro-mad()-Y,f431_fBodyGyro-mad()-Y,Tần số,Con quay hồi chuyển
+432,fBodyGyro-mad()-Z,f432_fBodyGyro-mad()-Z,Tần số,Con quay hồi chuyển
+433,fBodyGyro-max()-X,f433_fBodyGyro-max()-X,Tần số,Con quay hồi chuyển
+434,fBodyGyro-max()-Y,f434_fBodyGyro-max()-Y,Tần số,Con quay hồi chuyển
+435,fBodyGyro-max()-Z,f435_fBodyGyro-max()-Z,Tần số,Con quay hồi chuyển
+436,fBodyGyro-min()-X,f436_fBodyGyro-min()-X,Tần số,Con quay hồi chuyển
+437,fBodyGyro-min()-Y,f437_fBodyGyro-min()-Y,Tần số,Con quay hồi chuyển
+438,fBodyGyro-min()-Z,f438_fBodyGyro-min()-Z,Tần số,Con quay hồi chuyển
+439,fBodyGyro-sma(),f439_fBodyGyro-sma(),Tần số,Con quay hồi chuyển
+440,fBodyGyro-energy()-X,f440_fBodyGyro-energy()-X,Tần số,Con quay hồi chuyển
+441,fBodyGyro-energy()-Y,f441_fBodyGyro-energy()-Y,Tần số,Con quay hồi chuyển
+442,fBodyGyro-energy()-Z,f442_fBodyGyro-energy()-Z,Tần số,Con quay hồi chuyển
+443,fBodyGyro-iqr()-X,f443_fBodyGyro-iqr()-X,Tần số,Con quay hồi chuyển
+444,fBodyGyro-iqr()-Y,f444_fBodyGyro-iqr()-Y,Tần số,Con quay hồi chuyển
+445,fBodyGyro-iqr()-Z,f445_fBodyGyro-iqr()-Z,Tần số,Con quay hồi chuyển
+446,fBodyGyro-entropy()-X,f446_fBodyGyro-entropy()-X,Tần số,Con quay hồi chuyển
+447,fBodyGyro-entropy()-Y,f447_fBodyGyro-entropy()-Y,Tần số,Con quay hồi chuyển
+448,fBodyGyro-entropy()-Z,f448_fBodyGyro-entropy()-Z,Tần số,Con quay hồi chuyển
+449,fBodyGyro-maxInds-X,f449_fBodyGyro-maxInds-X,Tần số,Con quay hồi chuyển
+450,fBodyGyro-maxInds-Y,f450_fBodyGyro-maxInds-Y,Tần số,Con quay hồi chuyển
+451,fBodyGyro-maxInds-Z,f451_fBodyGyro-maxInds-Z,Tần số,Con quay hồi chuyển
+452,fBodyGyro-meanFreq()-X,f452_fBodyGyro-meanFreq()-X,Tần số,Con quay hồi chuyển
+453,fBodyGyro-meanFreq()-Y,f453_fBodyGyro-meanFreq()-Y,Tần số,Con quay hồi chuyển
+454,fBodyGyro-meanFreq()-Z,f454_fBodyGyro-meanFreq()-Z,Tần số,Con quay hồi chuyển
+455,fBodyGyro-skewness()-X,f455_fBodyGyro-skewness()-X,Tần số,Con quay hồi chuyển
+456,fBodyGyro-kurtosis()-X,f456_fBodyGyro-kurtosis()-X,Tần số,Con quay hồi chuyển
+457,fBodyGyro-skewness()-Y,f457_fBodyGyro-skewness()-Y,Tần số,Con quay hồi chuyển
+458,fBodyGyro-kurtosis()-Y,f458_fBodyGyro-kurtosis()-Y,Tần số,Con quay hồi chuyển
+459,fBodyGyro-skewness()-Z,f459_fBodyGyro-skewness()-Z,Tần số,Con quay hồi chuyển
+460,fBodyGyro-kurtosis()-Z,f460_fBodyGyro-kurtosis()-Z,Tần số,Con quay hồi chuyển
+461,"fBodyGyro-bandsEnergy()-1,8","f461_fBodyGyro-bandsEnergy()-1,8",Tần số,Con quay hồi chuyển
+462,"fBodyGyro-bandsEnergy()-9,16","f462_fBodyGyro-bandsEnergy()-9,16",Tần số,Con quay hồi chuyển
+463,"fBodyGyro-bandsEnergy()-17,24","f463_fBodyGyro-bandsEnergy()-17,24",Tần số,Con quay hồi chuyển
+464,"fBodyGyro-bandsEnergy()-25,32","f464_fBodyGyro-bandsEnergy()-25,32",Tần số,Con quay hồi chuyển
+465,"fBodyGyro-bandsEnergy()-33,40","f465_fBodyGyro-bandsEnergy()-33,40",Tần số,Con quay hồi chuyển
+466,"fBodyGyro-bandsEnergy()-41,48","f466_fBodyGyro-bandsEnergy()-41,48",Tần số,Con quay hồi chuyển
+467,"fBodyGyro-bandsEnergy()-49,56","f467_fBodyGyro-bandsEnergy()-49,56",Tần số,Con quay hồi chuyển
+468,"fBodyGyro-bandsEnergy()-57,64","f468_fBodyGyro-bandsEnergy()-57,64",Tần số,Con quay hồi chuyển
+469,"fBodyGyro-bandsEnergy()-1,16","f469_fBodyGyro-bandsEnergy()-1,16",Tần số,Con quay hồi chuyển
+470,"fBodyGyro-bandsEnergy()-17,32","f470_fBodyGyro-bandsEnergy()-17,32",Tần số,Con quay hồi chuyển
+471,"fBodyGyro-bandsEnergy()-33,48","f471_fBodyGyro-bandsEnergy()-33,48",Tần số,Con quay hồi chuyển
+472,"fBodyGyro-bandsEnergy()-49,64","f472_fBodyGyro-bandsEnergy()-49,64",Tần số,Con quay hồi chuyển
+473,"fBodyGyro-bandsEnergy()-1,24","f473_fBodyGyro-bandsEnergy()-1,24",Tần số,Con quay hồi chuyển
+474,"fBodyGyro-bandsEnergy()-25,48","f474_fBodyGyro-bandsEnergy()-25,48",Tần số,Con quay hồi chuyển
+475,"fBodyGyro-bandsEnergy()-1,8","f475_fBodyGyro-bandsEnergy()-1,8",Tần số,Con quay hồi chuyển
+476,"fBodyGyro-bandsEnergy()-9,16","f476_fBodyGyro-bandsEnergy()-9,16",Tần số,Con quay hồi chuyển
+477,"fBodyGyro-bandsEnergy()-17,24","f477_fBodyGyro-bandsEnergy()-17,24",Tần số,Con quay hồi chuyển
+478,"fBodyGyro-bandsEnergy()-25,32","f478_fBodyGyro-bandsEnergy()-25,32",Tần số,Con quay hồi chuyển
+479,"fBodyGyro-bandsEnergy()-33,40","f479_fBodyGyro-bandsEnergy()-33,40",Tần số,Con quay hồi chuyển
+480,"fBodyGyro-bandsEnergy()-41,48","f480_fBodyGyro-bandsEnergy()-41,48",Tần số,Con quay hồi chuyển
+481,"fBodyGyro-bandsEnergy()-49,56","f481_fBodyGyro-bandsEnergy()-49,56",Tần số,Con quay hồi chuyển
+482,"fBodyGyro-bandsEnergy()-57,64","f482_fBodyGyro-bandsEnergy()-57,64",Tần số,Con quay hồi chuyển
+483,"fBodyGyro-bandsEnergy()-1,16","f483_fBodyGyro-bandsEnergy()-1,16",Tần số,Con quay hồi chuyển
+484,"fBodyGyro-bandsEnergy()-17,32","f484_fBodyGyro-bandsEnergy()-17,32",Tần số,Con quay hồi chuyển
+485,"fBodyGyro-bandsEnergy()-33,48","f485_fBodyGyro-bandsEnergy()-33,48",Tần số,Con quay hồi chuyển
+486,"fBodyGyro-bandsEnergy()-49,64","f486_fBodyGyro-bandsEnergy()-49,64",Tần số,Con quay hồi chuyển
+487,"fBodyGyro-bandsEnergy()-1,24","f487_fBodyGyro-bandsEnergy()-1,24",Tần số,Con quay hồi chuyển
+488,"fBodyGyro-bandsEnergy()-25,48","f488_fBodyGyro-bandsEnergy()-25,48",Tần số,Con quay hồi chuyển
+489,"fBodyGyro-bandsEnergy()-1,8","f489_fBodyGyro-bandsEnergy()-1,8",Tần số,Con quay hồi chuyển
+490,"fBodyGyro-bandsEnergy()-9,16","f490_fBodyGyro-bandsEnergy()-9,16",Tần số,Con quay hồi chuyển
+491,"fBodyGyro-bandsEnergy()-17,24","f491_fBodyGyro-bandsEnergy()-17,24",Tần số,Con quay hồi chuyển
+492,"fBodyGyro-bandsEnergy()-25,32","f492_fBodyGyro-bandsEnergy()-25,32",Tần số,Con quay hồi chuyển
+493,"fBodyGyro-bandsEnergy()-33,40","f493_fBodyGyro-bandsEnergy()-33,40",Tần số,Con quay hồi chuyển
+494,"fBodyGyro-bandsEnergy()-41,48","f494_fBodyGyro-bandsEnergy()-41,48",Tần số,Con quay hồi chuyển
+495,"fBodyGyro-bandsEnergy()-49,56","f495_fBodyGyro-bandsEnergy()-49,56",Tần số,Con quay hồi chuyển
+496,"fBodyGyro-bandsEnergy()-57,64","f496_fBodyGyro-bandsEnergy()-57,64",Tần số,Con quay hồi chuyển
+497,"fBodyGyro-bandsEnergy()-1,16","f497_fBodyGyro-bandsEnergy()-1,16",Tần số,Con quay hồi chuyển
+498,"fBodyGyro-bandsEnergy()-17,32","f498_fBodyGyro-bandsEnergy()-17,32",Tần số,Con quay hồi chuyển
+499,"fBodyGyro-bandsEnergy()-33,48","f499_fBodyGyro-bandsEnergy()-33,48",Tần số,Con quay hồi chuyển
+500,"fBodyGyro-bandsEnergy()-49,64","f500_fBodyGyro-bandsEnergy()-49,64",Tần số,Con quay hồi chuyển
+501,"fBodyGyro-bandsEnergy()-1,24","f501_fBodyGyro-bandsEnergy()-1,24",Tần số,Con quay hồi chuyển
+502,"fBodyGyro-bandsEnergy()-25,48","f502_fBodyGyro-bandsEnergy()-25,48",Tần số,Con quay hồi chuyển
+503,fBodyAccMag-mean(),f503_fBodyAccMag-mean(),Tần số,Gia tốc cơ thể
+504,fBodyAccMag-std(),f504_fBodyAccMag-std(),Tần số,Gia tốc cơ thể
+505,fBodyAccMag-mad(),f505_fBodyAccMag-mad(),Tần số,Gia tốc cơ thể
+506,fBodyAccMag-max(),f506_fBodyAccMag-max(),Tần số,Gia tốc cơ thể
+507,fBodyAccMag-min(),f507_fBodyAccMag-min(),Tần số,Gia tốc cơ thể
+508,fBodyAccMag-sma(),f508_fBodyAccMag-sma(),Tần số,Gia tốc cơ thể
+509,fBodyAccMag-energy(),f509_fBodyAccMag-energy(),Tần số,Gia tốc cơ thể
+510,fBodyAccMag-iqr(),f510_fBodyAccMag-iqr(),Tần số,Gia tốc cơ thể
+511,fBodyAccMag-entropy(),f511_fBodyAccMag-entropy(),Tần số,Gia tốc cơ thể
+512,fBodyAccMag-maxInds,f512_fBodyAccMag-maxInds,Tần số,Gia tốc cơ thể
+513,fBodyAccMag-meanFreq(),f513_fBodyAccMag-meanFreq(),Tần số,Gia tốc cơ thể
+514,fBodyAccMag-skewness(),f514_fBodyAccMag-skewness(),Tần số,Gia tốc cơ thể
+515,fBodyAccMag-kurtosis(),f515_fBodyAccMag-kurtosis(),Tần số,Gia tốc cơ thể
+516,fBodyBodyAccJerkMag-mean(),f516_fBodyBodyAccJerkMag-mean(),Tần số,Gia tốc cơ thể
+517,fBodyBodyAccJerkMag-std(),f517_fBodyBodyAccJerkMag-std(),Tần số,Gia tốc cơ thể
+518,fBodyBodyAccJerkMag-mad(),f518_fBodyBodyAccJerkMag-mad(),Tần số,Gia tốc cơ thể
+519,fBodyBodyAccJerkMag-max(),f519_fBodyBodyAccJerkMag-max(),Tần số,Gia tốc cơ thể
+520,fBodyBodyAccJerkMag-min(),f520_fBodyBodyAccJerkMag-min(),Tần số,Gia tốc cơ thể
+521,fBodyBodyAccJerkMag-sma(),f521_fBodyBodyAccJerkMag-sma(),Tần số,Gia tốc cơ thể
+522,fBodyBodyAccJerkMag-energy(),f522_fBodyBodyAccJerkMag-energy(),Tần số,Gia tốc cơ thể
+523,fBodyBodyAccJerkMag-iqr(),f523_fBodyBodyAccJerkMag-iqr(),Tần số,Gia tốc cơ thể
+524,fBodyBodyAccJerkMag-entropy(),f524_fBodyBodyAccJerkMag-entropy(),Tần số,Gia tốc cơ thể
+525,fBodyBodyAccJerkMag-maxInds,f525_fBodyBodyAccJerkMag-maxInds,Tần số,Gia tốc cơ thể
+526,fBodyBodyAccJerkMag-meanFreq(),f526_fBodyBodyAccJerkMag-meanFreq(),Tần số,Gia tốc cơ thể
+527,fBodyBodyAccJerkMag-skewness(),f527_fBodyBodyAccJerkMag-skewness(),Tần số,Gia tốc cơ thể
+528,fBodyBodyAccJerkMag-kurtosis(),f528_fBodyBodyAccJerkMag-kurtosis(),Tần số,Gia tốc cơ thể
+529,fBodyBodyGyroMag-mean(),f529_fBodyBodyGyroMag-mean(),Tần số,Con quay hồi chuyển
+530,fBodyBodyGyroMag-std(),f530_fBodyBodyGyroMag-std(),Tần số,Con quay hồi chuyển
+531,fBodyBodyGyroMag-mad(),f531_fBodyBodyGyroMag-mad(),Tần số,Con quay hồi chuyển
+532,fBodyBodyGyroMag-max(),f532_fBodyBodyGyroMag-max(),Tần số,Con quay hồi chuyển
+533,fBodyBodyGyroMag-min(),f533_fBodyBodyGyroMag-min(),Tần số,Con quay hồi chuyển
+534,fBodyBodyGyroMag-sma(),f534_fBodyBodyGyroMag-sma(),Tần số,Con quay hồi chuyển
+535,fBodyBodyGyroMag-energy(),f535_fBodyBodyGyroMag-energy(),Tần số,Con quay hồi chuyển
+536,fBodyBodyGyroMag-iqr(),f536_fBodyBodyGyroMag-iqr(),Tần số,Con quay hồi chuyển
+537,fBodyBodyGyroMag-entropy(),f537_fBodyBodyGyroMag-entropy(),Tần số,Con quay hồi chuyển
+538,fBodyBodyGyroMag-maxInds,f538_fBodyBodyGyroMag-maxInds,Tần số,Con quay hồi chuyển
+539,fBodyBodyGyroMag-meanFreq(),f539_fBodyBodyGyroMag-meanFreq(),Tần số,Con quay hồi chuyển
+540,fBodyBodyGyroMag-skewness(),f540_fBodyBodyGyroMag-skewness(),Tần số,Con quay hồi chuyển
+541,fBodyBodyGyroMag-kurtosis(),f541_fBodyBodyGyroMag-kurtosis(),Tần số,Con quay hồi chuyển
+542,fBodyBodyGyroJerkMag-mean(),f542_fBodyBodyGyroJerkMag-mean(),Tần số,Con quay hồi chuyển
+543,fBodyBodyGyroJerkMag-std(),f543_fBodyBodyGyroJerkMag-std(),Tần số,Con quay hồi chuyển
+544,fBodyBodyGyroJerkMag-mad(),f544_fBodyBodyGyroJerkMag-mad(),Tần số,Con quay hồi chuyển
+545,fBodyBodyGyroJerkMag-max(),f545_fBodyBodyGyroJerkMag-max(),Tần số,Con quay hồi chuyển
+546,fBodyBodyGyroJerkMag-min(),f546_fBodyBodyGyroJerkMag-min(),Tần số,Con quay hồi chuyển
+547,fBodyBodyGyroJerkMag-sma(),f547_fBodyBodyGyroJerkMag-sma(),Tần số,Con quay hồi chuyển
+548,fBodyBodyGyroJerkMag-energy(),f548_fBodyBodyGyroJerkMag-energy(),Tần số,Con quay hồi chuyển
+549,fBodyBodyGyroJerkMag-iqr(),f549_fBodyBodyGyroJerkMag-iqr(),Tần số,Con quay hồi chuyển
+550,fBodyBodyGyroJerkMag-entropy(),f550_fBodyBodyGyroJerkMag-entropy(),Tần số,Con quay hồi chuyển
+551,fBodyBodyGyroJerkMag-maxInds,f551_fBodyBodyGyroJerkMag-maxInds,Tần số,Con quay hồi chuyển
+552,fBodyBodyGyroJerkMag-meanFreq(),f552_fBodyBodyGyroJerkMag-meanFreq(),Tần số,Con quay hồi chuyển
+553,fBodyBodyGyroJerkMag-skewness(),f553_fBodyBodyGyroJerkMag-skewness(),Tần số,Con quay hồi chuyển
+554,fBodyBodyGyroJerkMag-kurtosis(),f554_fBodyBodyGyroJerkMag-kurtosis(),Tần số,Con quay hồi chuyển
+555,"angle(tBodyAccMean,gravity)","f555_angle(tBodyAccMean,gravity)",Góc,Góc
+556,"angle(tBodyAccJerkMean),gravityMean)","f556_angle(tBodyAccJerkMean),gravityMean)",Góc,Góc
+557,"angle(tBodyGyroMean,gravityMean)","f557_angle(tBodyGyroMean,gravityMean)",Góc,Góc
+558,"angle(tBodyGyroJerkMean,gravityMean)","f558_angle(tBodyGyroJerkMean,gravityMean)",Góc,Góc
+559,"angle(X,gravityMean)","f559_angle(X,gravityMean)",Góc,Góc
+560,"angle(Y,gravityMean)","f560_angle(Y,gravityMean)",Góc,Góc
+561,"angle(Z,gravityMean)","f561_angle(Z,gravityMean)",Góc,Góc

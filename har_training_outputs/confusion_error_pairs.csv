@@ -1,0 +1,19 @@
+family,experiment,actual,predicted,count,pct_of_actual_class
+KNN,KNN_original,Ngồi,Đứng,98,19.95926680244399
+KNN,KNN_original,Xuống cầu thang,Đi bộ,49,11.666666666666666
+KNN,KNN_original,Xuống cầu thang,Lên cầu thang,42,10.0
+KNN,KNN_original,Lên cầu thang,Đi bộ,37,7.855626326963907
+KNN,KNN_original,Đứng,Ngồi,31,5.827067669172932
+KNN,KNN_original,Đi bộ,Xuống cầu thang,10,2.0161290322580645
+KNN,KNN_original,Lên cầu thang,Xuống cầu thang,7,1.48619957537155
+KNN,KNN_original,Ngồi,Lên cầu thang,4,0.8146639511201629
+KNN,KNN_original,Nằm,Ngồi,1,0.186219739292365
+KNN,KNN_original,Nằm,Đứng,1,0.186219739292365
+RandomForest,RandomForest_standardized,Ngồi,Đứng,54,10.9979633401222
+RandomForest,RandomForest_standardized,Xuống cầu thang,Lên cầu thang,42,10.0
+RandomForest,RandomForest_standardized,Đứng,Ngồi,39,7.330827067669173
+RandomForest,RandomForest_standardized,Lên cầu thang,Đi bộ,30,6.369426751592357
+RandomForest,RandomForest_standardized,Xuống cầu thang,Đi bộ,20,4.761904761904762
+RandomForest,RandomForest_standardized,Đi bộ,Xuống cầu thang,8,1.6129032258064515
+RandomForest,RandomForest_standardized,Đi bộ,Lên cầu thang,7,1.411290322580645
+RandomForest,RandomForest_standardized,Lên cầu thang,Xuống cầu thang,7,1.48619957537155

@@ -1,0 +1,61 @@
+{
+  "environment": {
+    "python": "3.13.15",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "sklearn": "1.9.1",
+    "random_state": 42
+  },
+  "sources_sha256": {
+    "data/features.txt": "b384889885b1c8680ecf250e0e605b4c79536cdf09ce9f2fa7225a3c6773b5c7",
+    "data/activity_labels.txt": "f6e6b292704438261f0283b2a82659ab0661447dc16520938bdf379ed1bf8de0",
+    "data/README.txt": "eaee53f45825f349681a1a1b92a997a0082648f9b5bf93ddb3290caeede4b3a8",
+    "data/features_info.txt": "5d7e7d1f204dcfba846043029ef7a15a07c2b3711ee0a122da031f5971b3b585",
+    "data/train/X_train.txt": "9c1246099c8d5463779eec5a3845cc3898df9d8c715441ab2a1232d4421fc42f",
+    "data/train/y_train.txt": "415b3357e2e2d5e70a45c781947c6bdd80e0410a579d862eedcd6bbce3c694ef",
+    "data/train/subject_train.txt": "66e1e2fbe9b396fa5155f531dc3348c803f503be663e2318772d49947db9153a",
+    "data/test/X_test.txt": "99035209add50d17650e847d8a4658d784a5707466ebb7c2deb97c28e5250a78",
+    "data/test/y_test.txt": "2a94cb53ca46b956c1b2aebd4a09a72badd8a8e9ea9cdfe9f31b3306a08666bb",
+    "data/test/subject_test.txt": "63b8c577f4a85431c06bd87f6384608c90a9f72f05c7956dd21255dc63515c07"
+  },
+  "quality": [
+    {
+      "split": "train",
+      "samples": 7352,
+      "features": 561,
+      "subjects": 21,
+      "missing_cells": 0,
+      "infinite_cells": 0,
+      "duplicate_vectors": 0,
+      "constant_columns": 0,
+      "variance_lt_1e-8": 0,
+      "outside_bounds_cells": 0
+    },
+    {
+      "split": "test",
+      "samples": 2947,
+      "features": 561,
+      "subjects": 9,
+      "missing_cells": 0,
+      "infinite_cells": 0,
+      "duplicate_vectors": 0,
+      "constant_columns": 0,
+      "variance_lt_1e-8": 0,
+      "outside_bounds_cells": 0
+    }
+  ],
+  "cross_split_duplicates": 0,
+  "repeated_feature_names": 84,
+  "identical_columns_train": 21,
+  "correlation_pair_counts": {
+    "0.9": 8206,
+    "0.95": 2281,
+    "0.99": 207,
+    "0.999": 42
+  },
+  "pca_2d_variance": 0.5736185255809926,
+  "pca_components_90": 63,
+  "pca_components_95": 102,
+  "iqr_train_window_flag_rate": 0.9318552774755169,
+  "iqr_train_cell_flag_rate": 0.039685564600753745
+}

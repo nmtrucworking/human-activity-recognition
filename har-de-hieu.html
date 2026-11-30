@@ -1,0 +1,2528 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UCI HAR — Nhận Diện Hoạt Động Con Người Qua Cảm Biến Điện Thoại</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #0b1120;
+      --bg-card: rgba(23, 32, 54, 0.88);
+      --bg-card-solid: #172036;
+      --bg-card-hover: #1e2942;
+      --bg-input: #111827;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-glow: rgba(56, 189, 248, 0.25);
+      --axis-x: #ef4444;
+      --axis-y: #10b981;
+      --axis-z: #3b82f6;
+      --rf-color: #10b981;
+      --knn-color: #8b5cf6;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    :root[data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card-solid: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #ffffff;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-focus: #0284c7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #94a3b8;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-glow: rgba(2, 132, 199, 0.2);
+      --axis-x: #dc2626;
+      --axis-y: #059669;
+      --axis-z: #2563eb;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* STRICTLY 1 SCREEN - NO SCROLL */
+    html, body {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.04) 0%, transparent 40%);
+    }
+
+    .container {
+      height: 100vh;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px;
+      gap: 6px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .svg-icon {
+      width: 14px;
+      height: 14px;
+      vertical-align: -2px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      height: 38px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      background: linear-gradient(135deg, var(--text-main) 60%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .badge-primary {
+      background: var(--primary-glow);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* CONTROL BAR */
+    .control-bar {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      height: 42px;
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .control-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .custom-select {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 4px 24px 4px 8px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+      appearance: none;
+      height: 28px;
+    }
+
+    .custom-select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+    }
+
+    /* TIMELINE */
+    .timeline-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 240px;
+    }
+
+    .btn-play {
+      background: var(--primary);
+      color: #0b1120;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+      white-space: nowrap;
+      height: 28px;
+    }
+
+    .btn-play:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-play.playing {
+      background: var(--warning);
+      color: #0b1120;
+    }
+
+    .timeline-slider-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .timeline-slider {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 6px var(--primary);
+      cursor: grab;
+    }
+
+    .timeline-time-info {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .speed-pills {
+      display: flex;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .speed-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--primary);
+      color: #0b1120;
+    }
+
+    /* MAIN 3-COL DASHBOARD */
+    .dashboard-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) minmax(350px, 1.25fr) minmax(280px, 0.95fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card-subtitle {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* 3D SCENE CARD */
+    .scene-card {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px;
+    }
+
+    .scene-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    #har-canvas-3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .scene-overlay-top {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .camera-presets {
+      display: flex;
+      gap: 3px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      pointer-events: auto;
+    }
+
+    .cam-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cam-btn:hover, .cam-btn.active {
+      background: var(--primary);
+      color: #0b1120;
+    }
+
+    .scene-overlay-bottom {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .telemetry-hud {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      pointer-events: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .telemetry-tag {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    .telemetry-val {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .scene-hint {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .scene-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      padding: 2px 4px 0 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* SIGNALS CARD */
+    .signals-card {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sensor-block {
+      background: rgba(0, 0, 0, 0.12);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    .sensor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .sensor-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .sensor-unit {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    .axis-pills {
+      display: flex;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    .axis-pill {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: 600;
+    }
+
+    .axis-pill.x { color: var(--axis-x); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .axis-pill.y { color: var(--axis-y); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .axis-pill.z { color: var(--axis-z); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    .axis-val {
+      color: var(--text-main);
+    }
+
+    .svg-container {
+      width: 100%;
+      flex: 1 1 0;
+      min-height: 55px;
+      position: relative;
+    }
+
+    .signal-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      cursor: crosshair;
+    }
+
+    .signal-grid {
+      stroke: var(--border-color);
+      stroke-width: 0.7;
+      stroke-dasharray: 2 4;
+    }
+
+    .signal-zero {
+      stroke: rgba(255, 255, 255, 0.15);
+      stroke-width: 0.8;
+    }
+
+    .signal-cursor {
+      stroke: var(--text-main);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+    }
+
+    .signal-axis-text {
+      fill: var(--text-dim);
+      font-size: 8px;
+      font-family: var(--font-mono);
+    }
+
+    /* KEY FEATURES */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .feature-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .feature-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* PREDICTION CARD */
+    .prediction-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prediction-banner {
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.03);
+      flex-shrink: 0;
+    }
+
+    .prediction-banner.correct {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .prediction-banner.incorrect {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .pred-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pred-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .badge-correct {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .badge-incorrect {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .pred-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pred-explanation {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .bars-section {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .bars-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .compact-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 auto;
+      justify-content: space-around;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(90px, 1.1fr) 1fr 42px;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .bar-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-muted);
+    }
+
+    .bar-label.active-label {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--text-dim);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bar-fill.active-fill {
+      background: var(--primary);
+    }
+
+    .bar-val {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .bar-val.active-val {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .pred-global-note {
+      padding-top: 4px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* BOTTOM ANALYTICAL ROW */
+    .bottom-row {
+      height: 115px;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 6px;
+    }
+
+    .bottom-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .bottom-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .people-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .person-chip {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      cursor: default;
+    }
+
+    .person-chip.train {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--primary);
+    }
+
+    .person-chip.test {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #a78bfa;
+    }
+
+    .person-chip.active-subject {
+      background: var(--primary);
+      color: #0b1120;
+      border-color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    .benchmark-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+    }
+
+    .benchmark-table th, .benchmark-table td {
+      padding: 3px 5px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .benchmark-table th {
+      text-align: left;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .benchmark-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .benchmark-table tr.highlight {
+      background: rgba(56, 189, 248, 0.08);
+      font-weight: 700;
+    }
+
+    /* MODAL FOR SCIENTIFIC NOTES */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      max-width: 650px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-body a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .modal-body a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="har-app">
+  <!-- HEADER (COMPACT 38PX) -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">UCI HAR — Nhận Diện Hoạt Động Smartphone</h1>
+      <div class="header-badges">
+        <span class="badge badge-primary">
+          <svg class="svg-icon" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Samsung Galaxy S II (L3)
+        </span>
+        <span class="badge">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          50 Hz
+        </span>
+        <span class="badge">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          2,56s (128 mẫu)
+        </span>
+        <span class="badge">
+          <svg class="svg-icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          561 Đặc trưng
+        </span>
+        <span class="badge">
+          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          30 Người
+        </span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="btn-info" title="Thông tin chi tiết tập dữ liệu" aria-label="Dataset Info">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </button>
+      <button class="btn-icon" id="theme-toggle" title="Đổi giao diện Sáng / Tối" aria-label="Toggle theme">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTROLS & TIMELINE (COMPACT 42PX) -->
+  <section class="control-bar" aria-label="Bảng điều khiển">
+    <div class="control-item">
+      <label class="control-label" for="select-activity">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M10 22l2-7 3 3v4"/><path d="M14 9l-3 4-4-2"/></svg>
+        Hoạt động:
+      </label>
+      <div class="select-wrapper">
+        <select class="custom-select" id="select-activity">
+          <option value="0">Đi bộ (Walking)</option>
+          <option value="1">Lên cầu thang (Walking Upstairs)</option>
+          <option value="2" selected>Xuống cầu thang (Walking Downstairs)</option>
+          <option value="3">Ngồi (Sitting)</option>
+          <option value="4">Đứng (Standing)</option>
+          <option value="5">Nằm (Laying)</option>
+          <option value="6">Mẫu nhầm lẫn: Ngồi → Đứng</option>
+        </select>
+        <span class="select-chevron">▼</span>
+      </div>
+    </div>
+
+    <div class="control-item">
+      <label class="control-label" for="select-model">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+        Mô hình:
+      </label>
+      <div class="select-wrapper">
+        <select class="custom-select" id="select-model">
+          <option value="RandomForest" selected>Random Forest (150 cây - 92,98%)</option>
+          <option value="KNN">KNN (15 láng giềng - 90,50%)</option>
+        </select>
+        <span class="select-chevron">▼</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <button type="button" class="btn-play" id="btn-play">
+        <svg class="svg-icon" id="play-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span id="play-text">Phát</span>
+      </button>
+      <div class="timeline-slider-wrap">
+        <input type="range" class="timeline-slider" id="timeline-slider" min="0" max="127" step="1" value="127" aria-label="Khung đo">
+      </div>
+      <div class="timeline-time-info">
+        <span id="timeline-frame-text">128/128</span> (<span id="timeline-time-text">2,54s</span>)
+      </div>
+      <div class="speed-pills">
+        <button type="button" class="speed-btn" data-speed="0.5">0.5x</button>
+        <button type="button" class="speed-btn active" data-speed="1.0">1x</button>
+        <button type="button" class="speed-btn" data-speed="2.0">2x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD MAIN 3-COL (FILLS VERTICAL SPACE) -->
+  <main class="dashboard-main">
+    <!-- COL 1: 3D MODEL -->
+    <section class="card scene-card" aria-label="Mô hình người và điện thoại 3D">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          Mô Hình 3D & Cảm Biến Thắt Lưng
+        </h2>
+        <span class="card-subtitle" id="subject-info">Mẫu: —</span>
+      </div>
+
+      <div class="scene-container" id="scene-box">
+        <canvas id="har-canvas-3d"></canvas>
+
+        <div class="scene-overlay-top">
+          <div class="camera-presets">
+            <button class="cam-btn active" data-cam="perspective">Toàn cảnh</button>
+            <button class="cam-btn" data-cam="phone">Cận thắt lưng</button>
+            <button class="cam-btn" data-cam="side">Nhìn bên</button>
+            <button class="cam-btn" data-cam="front">Nhìn trước</button>
+            <button class="cam-btn" data-cam="top">Nhìn trên</button>
+            <button class="cam-btn" id="btn-auto-rotate" title="Bật/Tắt tự xoay">Tự xoay</button>
+            <button class="cam-btn" id="btn-reset-cam" title="Đặt lại góc nhìn">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="scene-overlay-bottom">
+          <div class="telemetry-hud">
+            <div class="telemetry-tag">
+              <span>|a| tổng:</span>
+              <span class="telemetry-val" id="hud-acc-mag">1.02 g</span>
+            </div>
+            <div class="telemetry-tag">
+              <span>|ω| góc:</span>
+              <span class="telemetry-val" id="hud-gyro-mag">0.14 rad/s</span>
+            </div>
+          </div>
+          <span class="scene-hint">Kéo chuột để xoay · Cuộn để phóng to</span>
+        </div>
+      </div>
+
+      <div class="scene-legend">
+        <div class="legend-item"><span class="legend-dot" style="background: var(--axis-x)"></span> X (Ngang)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--axis-y)"></span> Y (Dọc thân)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--axis-z)"></span> Z (Trước/Sau)</div>
+        <div class="legend-item"><span class="legend-dot" style="background: #38bdf8"></span> Vector a</div>
+      </div>
+    </section>
+
+    <!-- COL 2: REAL-TIME SENSORS -->
+    <section class="card signals-card" aria-label="Tín hiệu cảm biến thời gian thực">
+      <!-- ACCELERATION -->
+      <div class="sensor-block">
+        <div class="sensor-header">
+          <div>
+            <span class="sensor-name">Gia tốc tổng (Total Acc)</span>
+            <span class="sensor-unit">(g) gồm trọng lực</span>
+          </div>
+          <div class="axis-pills">
+            <span class="axis-pill x">X <span class="axis-val" id="val-ax">0.000</span></span>
+            <span class="axis-pill y">Y <span class="axis-val" id="val-ay">0.000</span></span>
+            <span class="axis-pill z">Z <span class="axis-val" id="val-az">0.000</span></span>
+          </div>
+        </div>
+        <div class="svg-container" id="svg-acc-wrap"></div>
+      </div>
+
+      <!-- GYROSCOPE -->
+      <div class="sensor-block">
+        <div class="sensor-header">
+          <div>
+            <span class="sensor-name">Vận tốc góc (Body Gyro)</span>
+            <span class="sensor-unit">(rad/s) con quay hồi chuyển</span>
+          </div>
+          <div class="axis-pills">
+            <span class="axis-pill x">X <span class="axis-val" id="val-gx">0.000</span></span>
+            <span class="axis-pill y">Y <span class="axis-val" id="val-gy">0.000</span></span>
+            <span class="axis-pill z">Z <span class="axis-val" id="val-gz">0.000</span></span>
+          </div>
+        </div>
+        <div class="svg-container" id="svg-gyro-wrap"></div>
+      </div>
+
+      <!-- 3 KEY FEATURES ROW -->
+      <div class="features-grid" id="features-display"></div>
+    </section>
+
+    <!-- COL 3: MACHINE PREDICTION -->
+    <section class="card prediction-card" aria-label="Kết quả dự đoán AI">
+      <div class="card-header">
+        <h2 class="card-title">
+          <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Dự Đoán Của Máy
+        </h2>
+      </div>
+
+      <div class="prediction-banner" id="prediction-banner">
+        <div class="pred-status-row">
+          <span class="pred-badge" id="pred-badge">Đang tải</span>
+          <span style="font-size: 0.68rem; color: var(--text-dim);" id="pred-model-name">Random Forest</span>
+        </div>
+        <div class="pred-title" id="pred-class-name">—</div>
+        <div class="pred-explanation" id="pred-explanation-text">—</div>
+      </div>
+
+      <div class="bars-section">
+        <span class="bars-title">Xác suất / Điểm ủng hộ (6 lớp)</span>
+        <div class="compact-bars" id="probability-bars"></div>
+      </div>
+
+      <div class="pred-global-note" id="global-metrics-note"></div>
+    </section>
+  </main>
+
+  <!-- BOTTOM ANALYTICAL ROW (COMPACT 115PX) -->
+  <section class="bottom-row" aria-label="Phân tích tổng thể">
+    <!-- DISTRIBUTION -->
+    <div class="bottom-card">
+      <div class="bottom-title">
+        <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        10.299 Cửa Sổ · 6 Hoạt Động
+      </div>
+      <div class="compact-bars" id="classes-distribution-bars" style="flex: 1; justify-content: space-between;"></div>
+    </div>
+
+    <!-- SUBJECTS SPLIT -->
+    <div class="bottom-card">
+      <div class="bottom-title">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        30 Người (21 Học · 9 Thi)
+      </div>
+      <div style="font-size: 0.65rem; color: var(--primary); font-weight: 600;">Học: 21 người (7.352 cửa sổ)</div>
+      <div class="people-chips" id="train-people-chips"></div>
+      <div style="font-size: 0.65rem; color: #a78bfa; font-weight: 600; margin-top: 1px;">Thi: 9 người (2.947 cửa sổ)</div>
+      <div class="people-chips" id="test-people-chips"></div>
+    </div>
+
+    <!-- BENCHMARK TABLE -->
+    <div class="bottom-card">
+      <div class="bottom-title">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        So Sánh Độ Chính Xác Test
+      </div>
+      <table class="benchmark-table">
+        <thead>
+          <tr>
+            <th>Bộ đặc trưng</th>
+            <th style="text-align: right;">KNN</th>
+            <th style="text-align: right;">Random Forest</th>
+          </tr>
+        </thead>
+        <tbody id="benchmark-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODAL FOR SCIENTIFIC NOTES -->
+  <div class="modal-backdrop" id="info-modal" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Thông Tin Dữ Liệu UCI HAR & Quy Trình Khoa Học</h3>
+        <button class="btn-icon" id="btn-close-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          <strong>Nguồn gốc:</strong> Bộ dữ liệu <a href="https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones" target="_blank" rel="noreferrer">UCI Human Activity Recognition Using Smartphones (Anguita et al.)</a>.
+        </p>
+        <p>
+          <strong>Thiết bị & Vị trí:</strong> Smartphone Samsung Galaxy S II gắn cố định tại thắt lưng (vị trí đốt sống L3 / hông phải) của 30 tình nguyện viên trong độ tuổi 19–48. Cảm biến gia tốc 3 trục và con quay hồi chuyển 3 trục ghi nhận tín hiệu liên tục ở tần số 50 Hz.
+        </p>
+        <p>
+          <strong>Tiền xử lý tín hiệu:</strong> Lọc nhiễu bằng bộ lọc trung vị (Median filter) và bộ lọc thông thấp Butterworth bậc 3 (tần số cắt 20 Hz). Tách thành phần trọng lực bằng bộ lọc thông thấp Butterworth tần số cắt 0,3 Hz.
+        </p>
+        <p>
+          <strong>Chia cửa sổ:</strong> Cửa sổ 2,56 giây (128 lần đo ở 50 Hz), độ chồng lấp 50% (64 mẫu) giữa 2 cửa sổ kế tiếp.
+        </p>
+        <p>
+          <strong>Trích xuất 561 đặc trưng:</strong> Tính toán ở miền thời gian (Mean, STD, Min, Max, Energy, Entropy...) và miền tần số (FFT, Skewness, Kurtosis...).
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMBEDDED DATA -->
+<script type="application/json" id="har3-data">{"labels":{"1":"Đi bộ","2":"Lên cầu thang","3":"Xuống cầu thang","4":"Ngồi","5":"Đứng","6":"Nằm"},"samples":[{"row":79,"subject":2,"actual":1,"name":"Đi bộ","prediction":{"KNN":1,"RandomForest":1},"knn_neighbors":[1981,2009,2008,2001,2145,3537,1982,2164,2002,3536,2146,461,6396,3533,6166],"knn_distances":[3.226593722789302,3.252565509559409,3.300401873933918,3.3601092656561744,3.4569364198550923,3.5770417309515627,3.581383493649287,3.658292470303744,3.681849201930546,3.7008631471979565,3.7706043139192578,3.7881581127151236,3.8051261271805568,3.8675776582243295,3.868153486818898]},{"row":133,"subject":2,"actual":2,"name":"Lên cầu thang","prediction":{"KNN":2,"RandomForest":2},"knn_neighbors":[4168,6407,6432,6408,4372,6443,6618,6619,6617,4169,5663,671,6610,6044,676],"knn_distances":[3.638148843692039,3.8226454663632508,4.004441912603866,4.059154662771478,4.122711073824863,4.177786053100134,4.178428311663044,4.194706300253768,4.209840219018166,4.216865560234873,4.2387720010733725,4.239934658671066,4.241873261973776,4.27330017938818,4.307244156384686]},{"row":109,"subject":2,"actual":3,"name":"Xuống cầu thang","prediction":{"KNN":1,"RandomForest":3},"knn_neighbors":[443,441,621,459,440,656,629,4101,637,1137,616,461,626,4325,617],"knn_distances":[4.228505621237247,4.257394390998572,4.2854072054569485,4.313925766020266,4.40203723572013,4.418264092837297,4.4568413303616214,4.4756706066778165,4.483276620395699,4.521512255132954,4.538936086403522,4.565226531096138,4.567183746175074,4.58773197908959,4.610878448868353]},{"row":31,"subject":2,"actual":4,"name":"Ngồi","prediction":{"KNN":5,"RandomForest":5},"knn_neighbors":[1013,7197,2562,1909,2558,1760,696,1005,1627,1626,5886,6312,6487,695,4592],"knn_distances":[4.105179169841097,4.129397822995443,4.267064665485095,4.307082921539505,4.315436614198858,4.361037622728295,4.3646419224675,4.377881212505169,4.387166822987753,4.393176678708134,4.396222156861367,4.397734065566308,4.398650906988729,4.403187352143402,4.4083322454981895]},{"row":0,"subject":2,"actual":5,"name":"Đứng","prediction":{"KNN":5,"RandomForest":5},"knn_neighbors":[990,5272,4535,692,3966,4178,4176,2704,4534,853,3605,348,3965,6243,4177],"knn_distances":[4.20006268969049,4.209545174461797,4.212010300208438,4.351320041329619,4.434327885905555,4.487275453902757,4.495082484576168,4.514236107364815,4.559758407849822,4.561790625903576,4.68682534099133,4.687665358554944,4.759026709391299,4.765782920921152,4.772765480121352]},{"row":55,"subject":2,"actual":6,"name":"Nằm","prediction":{"KNN":6,"RandomForest":6},"knn_neighbors":[7242,588,5372,1547,592,7243,3496,591,7047,5342,3347,3509,4079,5373,608],"knn_distances":[4.160891084838071,4.167395252409064,4.183723555675445,4.220537043347966,4.253558268391178,4.346150895490059,4.370853188844094,4.3736785030571,4.415258586812548,4.43786403281469,4.4523247276936955,4.46237185486271,4.479070887842828,4.485050265435361,4.495935024620476]},{"row":31,"subject":2,"actual":4,"name":"Ví dụ nhầm: ngồi → đứng","prediction":{"KNN":5,"RandomForest":5},"knn_neighbors":[1013,7197,2562,1909,2558,1760,696,1005,1627,1626,5886,6312,6487,695,4592],"knn_distances":[4.105179169841097,4.129397822995443,4.267064665485095,4.307082921539505,4.315436614198858,4.361037622728295,4.3646419224675,4.377881212505169,4.387166822987753,4.393176678708134,4.396222156861367,4.397734065566308,4.398650906988729,4.403187352143402,4.4083322454981895]}],"configs":{"signal-0-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,0.9455455,-0.4315797,-0.05446144],[0.02,0.9919555,-0.4264131,-0.05516703],[0.04,1.019516,-0.403406,-0.05792995],[0.06,1.065764,-0.3924973,-0.04540784],[0.08,1.071036,-0.3786865,-0.04919597],[0.1,1.000766,-0.3346169,-0.03654688],[0.12,0.9563702,-0.3087197,-0.01629154],[0.14,0.8719776,-0.3240778,-0.01599447],[0.16,0.770315,-0.3411719,-0.0002219652],[0.18,0.7855454,-0.3467188,0.02754137],[0.2,0.7914875,-0.3468293,0.05448757],[0.22,0.7778579,-0.3279772,0.07341741],[0.24,0.7989054,-0.2979569,0.07927315],[0.26,0.8092613,-0.2949095,0.09381271],[0.28,0.854718,-0.308791,0.1098117],[0.3,0.8816874,-0.3204595,0.1384774],[0.32,0.8787058,-0.3226964,0.182225],[0.34,0.8867449,-0.2763837,0.1846122],[0.36,0.8929583,-0.2172649,0.154009],[0.38,0.9629665,-0.2357559,0.1299039],[0.4,1.06075,-0.326318,0.1090801],[0.42,1.115271,-0.3941315,0.1174726],[0.44,1.147747,-0.3602258,0.1750439],[0.46,1.174043,-0.258515,0.2333603],[0.48,1.177015,-0.1994246,0.2383849],[0.5,1.173938,-0.2667616,0.1991014],[0.52,1.231124,-0.4754692,0.1341991],[0.54,1.258995,-0.6575133,0.023873],[0.56,1.162035,-0.6071975,-0.05388474],[0.58,0.9968633,-0.4755271,-0.02907184],[0.6,0.867234,-0.445833,-0.03525288],[0.62,0.8925795,-0.4162528,-0.1033263],[0.64,0.9641278,-0.4089999,-0.1403528],[0.66,0.9384288,-0.437373,-0.1496786],[0.68,0.8643924,-0.4238418,-0.08292523],[0.7,0.7714241,-0.4466647,0.008276442],[0.72,0.7722349,-0.4345227,0.01251381],[0.74,0.8343192,-0.3601878,0.01947632],[0.76,0.8088604,-0.3217597,-0.003619776],[0.78,0.8133069,-0.2496593,-0.09490037],[0.8,0.8218861,-0.2159305,-0.09040441],[0.82,0.8049942,-0.2433823,-0.05846633],[0.84,0.9209338,-0.2340543,-0.07515654],[0.86,1.031073,-0.2547035,-0.02573362],[0.88,1.002799,-0.2730501,0.02657161],[0.9,0.9290285,-0.2549794,0.06154398],[0.92,0.9001392,-0.2501647,0.0961481],[0.94,0.969867,-0.2532596,0.07556005],[0.96,1.059001,-0.2596836,0.0965453],[0.98,1.077819,-0.2508627,0.09926992],[1.0,1.044715,-0.2365207,0.02004334],[1.02,1.022444,-0.2030459,-0.005568911],[1.04,1.019097,-0.1691752,0.00840691],[1.06,1.036218,-0.2033204,0.05206477],[1.08,1.12832,-0.2762489,0.08948536],[1.1,1.198109,-0.3467129,0.0354981],[1.12,1.169824,-0.3932407,-0.09623475],[1.14,1.143317,-0.4810773,-0.2480327],[1.16,1.11846,-0.6036267,-0.2392308],[1.18,0.9906443,-0.6203853,-0.1557453],[1.2,0.8760631,-0.6704259,-0.1590854],[1.22,1.045465,-0.7213193,-0.0912173],[1.24,1.287933,-0.4822951,-0.06129864],[1.26,1.258661,-0.2370456,-0.1192837],[1.28,1.153546,-0.2497159,-0.0849461],[1.3,1.069664,-0.2744661,-0.07901327],[1.32,0.8987961,-0.2745229,-0.08060312],[1.34,0.7691035,-0.3304162,-0.01123624],[1.36,0.719512,-0.3368344,0.03177205],[1.38,0.6901693,-0.2931733,0.08768324],[1.4,0.6863985,-0.285556,0.1095519],[1.42,0.6764925,-0.279571,0.09503944],[1.44,0.6781367,-0.2707152,0.1182032],[1.46,0.728767,-0.2833615,0.1098613],[1.48,0.8144754,-0.2603187,0.1126651],[1.5,0.8821372,-0.251088,0.131495],[1.52,0.8905591,-0.2796029,0.1210484],[1.54,0.8704271,-0.3162405,0.1163912],[1.56,0.8710856,-0.3994385,0.09425881],[1.58,1.017981,-0.4521142,0.1146325],[1.6,1.301195,-0.4172552,0.2059144],[1.62,1.405758,-0.2763747,0.2823047],[1.64,1.232618,-0.0889486,0.2762169],[1.66,1.111839,-0.1321929,0.1668302],[1.68,1.218226,-0.4529685,0.05762116],[1.7,1.263168,-0.714394,0.01127826],[1.72,1.108479,-0.6398074,0.01803164],[1.74,0.9285375,-0.3957514,0.002462919],[1.76,0.8212298,-0.2757591,-0.10767],[1.78,0.9291029,-0.2669798,-0.1562015],[1.8,1.070278,-0.3689875,-0.110515],[1.82,0.9482143,-0.4857193,-0.05258134],[1.84,0.8318565,-0.4459047,0.04867542],[1.86,0.7791262,-0.4040738,0.08964017],[1.88,0.7182646,-0.3648147,0.02057741],[1.9,0.8190917,-0.2790797,-0.06662881],[1.92,0.8950132,-0.2689113,-0.1133794],[1.94,0.8813511,-0.2528882,-0.09155802],[1.96,0.8810118,-0.2268986,-0.03297074],[1.98,0.8493532,-0.2261718,0.02546641],[2.0,0.9077423,-0.1993389,0.04464268],[2.02,0.9849217,-0.1939099,0.0378973],[2.04,0.9741115,-0.2082778,0.0518551],[2.06,0.987196,-0.2553491,0.04430842],[2.08,1.021018,-0.304834,0.01870047],[2.1,1.059117,-0.2716745,0.02310143],[2.12,1.056476,-0.1684976,0.02763206],[2.14,1.043977,-0.02563448,0.01813758],[2.16,1.087522,0.04147352,0.02287788],[2.18,1.116943,-0.05255519,0.0212731],[2.2,1.200868,-0.2194072,0.00397047],[2.22,1.279633,-0.3415536,-0.01007702],[2.24,1.174383,-0.3955104,-0.03610035],[2.26,0.9753874,-0.5330672,-0.05861046],[2.28,0.8335255,-0.7269576,-0.05734839],[2.3,0.8974128,-0.7056624,-0.05929812],[2.32,1.148904,-0.6361946,-0.07914322],[2.34,1.398606,-0.622248,-0.08597521],[2.36,1.48784,-0.3886574,-0.06798018],[2.38,1.220753,-0.2282759,-0.04677218],[2.4,0.9033722,-0.2618007,-0.01676836],[2.42,0.8930118,-0.2229053,-0.01896427],[2.44,0.8090158,-0.267892,-0.03781276],[2.46,0.6878099,-0.2918108,0.001362097],[2.48,0.7770115,-0.2731099,0.03428933],[2.5,0.7402522,-0.3314106,0.06514812],[2.52,0.6506359,-0.2641497,0.1211043],[2.54,0.6782043,-0.2203621,0.1216544]],"columns":["Giây","X","Y","Z"]},"signal-0-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,-0.6562038,0.5171189,-0.2085947],[0.02,-0.591507,0.530994,-0.161552],[0.04,-0.5171109,0.4935294,-0.05489483],[0.06,-0.4840982,0.5921598,0.05419245],[0.08,-0.5268874,0.6729227,0.1216817],[0.1,-0.5112083,0.68925,0.1557908],[0.12,-0.5944453,0.6829159,0.183062],[0.14,-0.7135748,0.6784716,0.1922315],[0.16,-0.6376035,0.6563374,0.181017],[0.18,-0.5950038,0.5791418,0.1655036],[0.2,-0.6223951,0.4833523,0.1506707],[0.22,-0.6001555,0.3630116,0.1888584],[0.24,-0.6100824,0.2693609,0.2543069],[0.26,-0.60726,0.2259022,0.2414827],[0.28,-0.5512044,0.1844239,0.1859204],[0.3,-0.4992225,0.1894587,0.1044447],[0.32,-0.5143012,0.1649358,-0.03036096],[0.34,-0.5947802,0.05641651,-0.0868532],[0.36,-0.6421473,0.006842691,-0.01074904],[0.38,-0.6156561,0.0530329,0.05897128],[0.4,-0.5673889,0.1335133,0.0283859],[0.42,-0.5486201,0.2678436,-0.08390634],[0.44,-0.5433363,0.4639854,-0.2069397],[0.46,-0.6065237,0.5531541,-0.2326019],[0.48,-0.7096708,0.4652798,-0.140322],[0.5,-0.5961701,0.417028,-0.009743317],[0.52,-0.223942,0.4515351,0.1029854],[0.54,0.1938344,0.4694905,0.02535443],[0.56,0.2881615,0.502274,-0.2038889],[0.58,-0.02111897,0.4660572,-0.2397432],[0.6,-0.1641654,0.2617984,-0.1216546],[0.62,-0.06723368,0.0008471869,0.03191631],[0.64,-0.09374969,-0.09624619,0.1669351],[0.66,-0.1195014,0.02204409,0.1108289],[0.68,-0.09757631,0.09501084,0.03929529],[0.7,-0.04406163,0.04605456,-0.004021178],[0.72,0.08609528,-0.06774127,-0.1096738],[0.74,0.1247416,-0.3246288,-0.1174301],[0.76,0.04350701,-0.4382858,-0.1102493],[0.78,-0.04104723,-0.2838603,-0.1027916],[0.8,-0.09755795,-0.2353875,-0.04177851],[0.82,-0.2274824,-0.2938803,-0.06845379],[0.84,-0.3362671,-0.275651,-0.06644553],[0.86,-0.2208465,-0.1877936,0.0760116],[0.88,-0.1364274,-0.07635473,0.2487078],[0.9,-0.2001315,-0.07254146,0.3549507],[0.92,-0.1761452,-0.1998771,0.3490158],[0.94,-0.07600822,-0.3191594,0.2788728],[0.96,0.05570308,-0.2944454,0.1832544],[0.98,0.1986901,-0.101636,0.1311901],[1.0,0.2183856,0.118695,0.1634284],[1.02,0.08910398,0.1639657,0.104613],[1.04,-0.1172035,-0.005383929,-0.1235085],[1.06,-0.2279635,-0.2109578,-0.357334],[1.08,-0.1158378,-0.3517589,-0.3794101],[1.1,-0.0554436,-0.3159632,-0.1985769],[1.12,-0.3108135,0.01434157,-0.1598541],[1.14,-0.697526,0.3019355,-0.4099197],[1.16,-0.8860734,0.2363913,-0.7089828],[1.18,-0.6672884,0.1276611,-0.7466891],[1.2,-0.2324032,0.2087325,-0.5052218],[1.22,-0.01317662,0.2811813,-0.302548],[1.24,-0.1136889,0.4031704,-0.1401507],[1.26,-0.3370008,0.5786311,0.118194],[1.28,-0.4569241,0.5756275,0.2937877],[1.3,-0.5166354,0.6980336,0.2942195],[1.32,-0.6351053,0.8996634,0.1906601],[1.34,-0.7248276,0.7960041,0.1090262],[1.36,-0.7534391,0.6978642,0.1105306],[1.38,-0.6926963,0.5701459,0.1718693],[1.4,-0.6287454,0.2734343,0.2594946],[1.42,-0.6197115,0.09887679,0.2771598],[1.44,-0.5735418,-0.04829102,0.2598262],[1.46,-0.5448778,-0.1174757,0.2456312],[1.48,-0.4500985,0.02631012,0.1672804],[1.5,-0.3830515,0.1422644,0.03058001],[1.52,-0.4500541,0.1412884,-0.09805075],[1.54,-0.4315752,0.04238731,-0.1363752],[1.56,-0.4077705,-0.09122925,-0.1247798],[1.58,-0.3179513,-0.05841327,-0.1469897],[1.6,-0.1222363,0.2670187,-0.2392495],[1.62,-0.1169887,0.5612006,-0.3158133],[1.64,-0.2833191,0.3589969,-0.1556163],[1.66,-0.3829595,0.1095572,0.164484],[1.68,-0.05950115,0.2954697,0.2940906],[1.7,0.5246668,0.4605929,0.07718838],[1.72,0.6652609,0.5045081,-0.1527384],[1.74,0.3066347,0.4525445,-0.05519574],[1.76,-0.09952284,0.09611072,0.1121248],[1.78,-0.2185039,-0.1467627,0.2133812],[1.8,-0.1392965,-0.1874016,0.2728232],[1.82,-0.09681415,-0.1627766,0.07988468],[1.84,0.01223941,-0.0729941,-0.1106334],[1.86,0.1442839,-0.3563015,-0.09359527],[1.88,0.1581138,-0.7212647,-0.1158488],[1.9,0.1436115,-0.7137517,-0.115134],[1.92,0.1207679,-0.5063713,-0.0579939],[1.94,0.07940828,-0.1728977,-0.05510972],[1.96,0.07489684,-0.0776587,-0.027126],[1.98,0.102906,-0.2496696,0.03256107],[2.0,0.1415706,-0.3235327,0.1276865],[2.02,0.2109053,-0.3227691,0.3067949],[2.04,0.2510228,-0.3140053,0.4641133],[2.06,0.3100689,-0.3242489,0.4387097],[2.08,0.5356757,-0.2349297,0.2970501],[2.1,0.6699653,-0.08507122,0.1761549],[2.12,0.4964864,-0.01139058,0.01963065],[2.14,0.1696814,0.02301743,-0.1857403],[2.16,-0.2055669,-0.06579054,-0.4367456],[2.18,-0.3879542,-0.1159492,-0.5742319],[2.2,-0.3289089,-0.04687091,-0.4061717],[2.22,-0.4241334,-0.01669614,-0.281299],[2.24,-0.6604232,-0.004320665,-0.3467005],[2.26,-0.7357943,-0.05911884,-0.4325963],[2.28,-0.6084765,-0.2045966,-0.5672548],[2.3,-0.2811743,-0.3040175,-0.5362674],[2.32,0.000635935,0.002110589,-0.3701233],[2.34,-0.09436516,0.6532914,-0.2271071],[2.36,-0.2900149,0.8760818,0.03265466],[2.38,-0.2925016,0.5791782,0.1739267],[2.4,-0.3236217,0.4107451,0.1996759],[2.42,-0.4356888,0.5620339,0.3007363],[2.44,-0.4985597,0.6420643,0.3085198],[2.46,-0.5005233,0.5466174,0.3284725],[2.48,-0.4643589,0.5127517,0.2987275],[2.5,-0.5035047,0.3168735,0.1709678],[2.52,-0.5225375,-0.03925088,0.2191661],[2.54,-0.4687198,-0.185865,0.277833]],"columns":["Giây","X","Y","Z"]},"features-0":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.46550359},{"Dấu hiệu":"Hướng trọng lực","Giá trị":0.91990897},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":0.64102548}]},"model-0-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":1.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":0.0}]},"model-0-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.7665555555555557},{"Hoạt động":"Lên cầu thang","Điểm":0.21944444444444444},{"Hoạt động":"Xuống cầu thang","Điểm":0.014},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":0.0}]},"signal-1-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,1.341561,-0.1778423,0.1356153],[0.02,1.345294,-0.1946752,0.1406351],[0.04,1.221799,-0.2683821,0.1528009],[0.06,1.066884,-0.2739584,0.1426447],[0.08,0.943737,-0.3244858,0.1359918],[0.1,0.9491295,-0.3883387,0.1488679],[0.12,0.9537212,-0.4225249,0.1355259],[0.14,0.8440753,-0.473273,0.1418671],[0.16,0.8359419,-0.3951191,0.15127],[0.18,0.8603979,-0.2851455,0.1378415],[0.2,0.8166272,-0.3095069,0.1517736],[0.22,0.8429709,-0.332028,0.1586587],[0.24,0.8373608,-0.3495905,0.1661407],[0.26,0.8171997,-0.3691822,0.1740014],[0.28,0.8436002,-0.3432929,0.165094],[0.3,0.8428355,-0.3361203,0.1784058],[0.32,0.8723173,-0.3394852,0.175154],[0.34,0.852808,-0.3506597,0.1722424],[0.36,0.8136483,-0.3771256,0.1925176],[0.38,0.8723143,-0.3984296,0.194817],[0.4,0.9310792,-0.4125752,0.1937641],[0.42,0.9942026,-0.429363,0.1665255],[0.44,1.083933,-0.5425697,0.1202758],[0.46,1.274518,-0.7199892,0.1012013],[0.48,1.495725,-0.7375173,0.1088161],[0.5,1.391392,-0.5777124,0.1041064],[0.52,1.167572,-0.5098662,0.007550436],[0.54,1.155421,-0.6668467,-0.1149763],[0.56,1.128482,-0.8026423,-0.1487075],[0.58,1.044421,-0.7084991,-0.1717126],[0.6,0.9535407,-0.5958145,-0.2233548],[0.62,0.8668099,-0.6048384,-0.2154791],[0.64,0.9273411,-0.5619006,-0.1861952],[0.66,0.9519063,-0.5080427,-0.1917508],[0.68,0.9169771,-0.5123694,-0.1513137],[0.7,0.9383183,-0.4311865,-0.1002581],[0.72,0.8263485,-0.2863617,-0.1101704],[0.74,0.7166624,-0.1936075,-0.1277589],[0.76,0.7218239,-0.2051191,-0.1443721],[0.78,0.7184956,-0.264496,-0.1378727],[0.8,0.7153088,-0.3304724,-0.116485],[0.82,0.6821563,-0.4135139,-0.121779],[0.84,0.6919582,-0.3837272,-0.1144803],[0.86,0.7200118,-0.3195389,-0.1199223],[0.88,0.7322472,-0.2805699,-0.1556275],[0.9,0.8153043,-0.1413986,-0.2006478],[0.92,0.8444329,-0.1087402,-0.2354254],[0.94,0.8768702,-0.181934,-0.2182983],[0.96,0.9726004,-0.1713576,-0.2152231],[0.98,0.9751887,-0.235674,-0.2334775],[1.0,0.9600678,-0.3269515,-0.210448],[1.02,0.9773514,-0.3004553,-0.189403],[1.04,0.9395409,-0.2403866,-0.1806049],[1.06,0.8904948,-0.1708507,-0.1944761],[1.08,0.909497,-0.1563059,-0.2331581],[1.1,0.9996958,-0.2387353,-0.2511652],[1.12,1.131014,-0.3230665,-0.2852964],[1.14,1.217464,-0.3664374,-0.3122024],[1.16,1.230645,-0.3607798,-0.2757026],[1.18,1.317342,-0.3558896,-0.2817342],[1.2,1.472072,-0.3983145,-0.4121483],[1.22,1.504621,-0.449973,-0.5267819],[1.24,1.356903,-0.5563032,-0.459341],[1.26,1.163669,-0.7008589,-0.3719299],[1.28,1.085438,-0.7279622,-0.413233],[1.3,1.02687,-0.652232,-0.3620431],[1.32,0.9055397,-0.5411009,-0.243791],[1.34,0.8699365,-0.3501311,-0.2315807],[1.36,0.9205644,-0.2253145,-0.1877738],[1.38,0.9425398,-0.2831872,-0.1296832],[1.4,0.8995411,-0.3419715,-0.13104],[1.42,0.8401866,-0.4154637,-0.1531434],[1.44,0.8355607,-0.5342667,-0.2204384],[1.46,0.8592312,-0.5168174,-0.2077849],[1.48,0.8771206,-0.462989,-0.08541801],[1.5,0.8510877,-0.4044431,0.0253283],[1.52,0.7587242,-0.2145921,0.06704832],[1.54,0.6669068,-0.0541513,-0.002971596],[1.56,0.6425796,-0.03342222,-0.06640252],[1.58,0.6890911,-0.1649033,-0.07747209],[1.6,0.7039402,-0.3996591,-0.06520134],[1.62,0.6790483,-0.515031,0.0003265548],[1.64,0.7034501,-0.4777581,0.01492698],[1.66,0.7610639,-0.4284333,0.0310021],[1.68,0.856764,-0.4149415,0.0606762],[1.7,0.9354583,-0.4165078,0.02513958],[1.72,0.9644367,-0.4304473,0.05978999],[1.74,1.02647,-0.4869073,0.06089782],[1.76,1.120431,-0.6438131,-0.04642854],[1.78,1.341931,-0.8935496,-0.1143667],[1.8,1.555503,-0.9452099,-0.1615726],[1.82,1.340728,-0.6488211,-0.1876276],[1.84,0.9162705,-0.4406256,-0.2118625],[1.86,0.7790919,-0.6124191,-0.243374],[1.88,0.8810574,-0.7960315,-0.2734438],[1.9,0.9460569,-0.7369496,-0.3142407],[1.92,0.8633142,-0.6679836,-0.2985264],[1.94,0.8137361,-0.5980489,-0.3034313],[1.96,0.875102,-0.4712287,-0.2898226],[1.98,0.8719274,-0.4718202,-0.2146135],[2.0,0.8823641,-0.464861,-0.2214189],[2.02,0.9114534,-0.3871361,-0.2164049],[2.04,0.8460704,-0.3606933,-0.1854622],[2.06,0.782456,-0.2995402,-0.1785958],[2.08,0.6948196,-0.2798843,-0.1397297],[2.1,0.6434022,-0.3082261,-0.1291036],[2.12,0.6833845,-0.3065388,-0.1095688],[2.14,0.6955675,-0.3347579,-0.09400436],[2.16,0.7320834,-0.3043182,-0.149127],[2.18,0.7650142,-0.2192945,-0.1919708],[2.2,0.787361,-0.1559457,-0.1906055],[2.22,0.8657942,-0.1215714,-0.1813794],[2.24,0.9358857,-0.134235,-0.202635],[2.26,1.014632,-0.1191779,-0.2273062],[2.28,1.039387,-0.1151485,-0.2204442],[2.3,1.005715,-0.1701986,-0.1960543],[2.32,1.031997,-0.1906491,-0.1645006],[2.34,1.035519,-0.1746096,-0.1793619],[2.36,1.043981,-0.1874826,-0.231923],[2.38,1.162223,-0.3286539,-0.3163264],[2.4,1.302169,-0.5551401,-0.4541897],[2.42,1.374194,-0.6467167,-0.5074646],[2.44,1.36356,-0.6435776,-0.4254937],[2.46,1.34375,-0.6777086,-0.3880643],[2.48,1.330726,-0.632064,-0.4888688],[2.5,1.243927,-0.5362404,-0.5470472],[2.52,1.084045,-0.5316262,-0.3990735],[2.54,0.9170711,-0.4809175,-0.2515872]],"columns":["Giây","X","Y","Z"]},"signal-1-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,-0.6440646,0.610732,-0.07957451],[0.02,-0.7979474,0.6172237,0.1805733],[0.04,-0.85209,0.6316754,0.2885058],[0.06,-0.9533804,0.5475314,0.3949263],[0.08,-1.045682,0.4884653,0.5220247],[0.1,-0.9446271,0.5695137,0.5032408],[0.12,-0.8189052,0.6015278,0.4257098],[0.14,-0.7820872,0.4578987,0.3264913],[0.16,-0.765423,0.3103393,0.211395],[0.18,-0.8272825,0.3242924,0.2765088],[0.2,-0.8846778,0.3629913,0.346641],[0.22,-0.8606612,0.3924941,0.1700842],[0.24,-0.8577853,0.5123294,0.03668884],[0.26,-0.8738692,0.5138158,0.06324682],[0.28,-0.8674833,0.4183623,0.02440578],[0.3,-0.8730287,0.4275131,-0.08021761],[0.32,-0.9131477,0.4057448,-0.1343433],[0.34,-0.9346517,0.3305691,-0.1040808],[0.36,-0.8781171,0.1976052,-0.05860563],[0.38,-0.7832063,0.02283965,-0.02671086],[0.4,-0.7358802,-0.02406855,0.01875622],[0.42,-0.7487239,-0.107181,0.06749188],[0.44,-0.7162337,-0.3129492,0.1766198],[0.46,-0.5528072,-0.4305503,0.2369844],[0.48,-0.3754086,-0.3713145,0.1024424],[0.5,-0.4490693,-0.2778557,-0.07685863],[0.52,-0.8269444,-0.3615234,-0.1622229],[0.54,-1.153437,-0.4036236,-0.1366944],[0.56,-1.11304,-0.2933365,-0.1111081],[0.58,-0.9179682,-0.2806411,-0.1702439],[0.6,-0.8462577,-0.2855042,-0.2075685],[0.62,-0.750238,-0.2956037,-0.2439778],[0.64,-0.6848597,-0.3236202,-0.2632656],[0.66,-0.7662422,-0.2655652,-0.2364321],[0.68,-0.71671,-0.2255126,-0.3519332],[0.7,-0.5984049,-0.1558149,-0.5589799],[0.72,-0.5530615,-0.1068835,-0.6474711],[0.74,-0.5826307,-0.2330057,-0.5365947],[0.76,-0.7254447,-0.3429615,-0.3992483],[0.78,-0.711863,-0.2604168,-0.4886849],[0.8,-0.6575689,-0.1223275,-0.5891095],[0.82,-0.6947678,-0.1087165,-0.6541219],[0.84,-0.6023806,-0.1190081,-0.7719686],[0.86,-0.5693172,-0.1052191,-0.6196757],[0.88,-0.5827441,-0.09875442,-0.3996344],[0.9,-0.5662063,-0.03846166,-0.3686166],[0.92,-0.6220233,-0.01449652,-0.2639203],[0.94,-0.6299618,0.01190045,-0.1199288],[0.96,-0.6277939,0.07977086,-0.03148275],[0.98,-0.5650874,0.1421502,-0.01923099],[1.0,-0.4510998,0.2201527,-0.08267838],[1.02,-0.4698385,0.1775241,-0.07514931],[1.04,-0.5030946,0.07506116,0.00695135],[1.06,-0.5517817,-0.03280037,0.1473021],[1.08,-0.6525844,-0.1588301,0.2470597],[1.1,-0.6320746,-0.08351705,0.2022544],[1.12,-0.6287058,0.01599794,0.08679389],[1.14,-0.8483097,-0.02575246,-0.128833],[1.16,-1.008483,-0.06050368,-0.2700778],[1.18,-0.9038993,-0.07094462,-0.1077425],[1.2,-0.8237234,0.1564726,0.1469346],[1.22,-0.8668703,0.4368695,0.3142728],[1.24,-0.7722742,0.2959692,0.3646333],[1.26,-0.4755542,0.2454425,0.3131892],[1.28,-0.1527832,0.7277527,0.2930542],[1.3,-0.02069914,1.167086,0.1685883],[1.32,-0.2245722,1.173292,-0.1178603],[1.34,-0.5405176,1.035301,-0.1884536],[1.36,-0.6819321,1.033965,-0.004236723],[1.38,-0.6848202,0.9705173,0.2438682],[1.4,-0.541772,0.7414339,0.5100612],[1.42,-0.3204226,0.6851872,0.5554234],[1.44,-0.1468744,0.8170046,0.4384342],[1.46,-0.003422029,0.8782188,0.4461125],[1.48,0.09220294,0.7843181,0.4351634],[1.5,0.1687514,0.5618108,0.4323641],[1.52,0.04516562,0.1413852,0.6413648],[1.54,-0.2866909,-0.4964519,0.9258855],[1.56,-0.4993196,-0.6905492,1.218147],[1.58,-0.5803254,-0.3021673,1.337998],[1.6,-0.4395166,-0.1141282,1.037442],[1.62,-0.207583,-0.02415278,0.6286673],[1.64,-0.2059044,0.1373855,0.3432146],[1.66,-0.2002807,0.09635685,0.1360322],[1.68,-0.1190012,0.09257299,0.02109113],[1.7,-0.07284144,0.1501663,-0.1148571],[1.72,-0.1011795,0.3149802,-0.1339934],[1.74,-0.2701964,0.7070534,-0.05248154],[1.76,-0.4153558,0.8470578,-0.1099228],[1.78,-0.4786305,0.6160521,-0.06088407],[1.8,-0.4843184,0.4568272,0.005219836],[1.82,-0.6276,0.4373027,-0.1129155],[1.84,-1.049624,0.1588453,-0.1472037],[1.86,-1.223847,-0.2268909,-0.1349542],[1.88,-0.9892501,-0.1071901,-0.1977299],[1.9,-0.8032265,0.1862903,-0.3850279],[1.92,-0.7550562,0.1983952,-0.6260846],[1.94,-0.6588692,0.1243412,-0.6398326],[1.96,-0.4894705,0.0001223379,-0.5270363],[1.98,-0.3346755,-0.002952503,-0.4578679],[2.0,-0.2092566,0.09259771,-0.4287403],[2.02,-0.1951256,0.04672961,-0.452497],[2.04,-0.2520054,0.07016507,-0.4665084],[2.06,-0.2425101,-0.01202045,-0.513598],[2.08,-0.296907,-0.2736771,-0.6309666],[2.1,-0.3644906,-0.3724767,-0.7049053],[2.12,-0.3361525,-0.4565683,-0.6524086],[2.14,-0.2398652,-0.4859704,-0.5597979],[2.16,-0.05698318,-0.4087782,-0.5154749],[2.18,-0.004283229,-0.3373818,-0.4333976],[2.2,-0.114733,-0.1203727,-0.3265851],[2.22,-0.1814692,-0.01041909,-0.2467791],[2.24,-0.2168221,-0.06779558,-0.153079],[2.26,-0.27293,0.02085926,-0.08091783],[2.28,-0.3684082,0.1516006,-0.06302222],[2.3,-0.4290059,0.2440944,-0.08494915],[2.32,-0.4472946,0.2984591,-0.09458719],[2.34,-0.544612,0.1872949,-0.07573959],[2.36,-0.626514,-0.06092182,0.007658636],[2.38,-0.5916676,-0.2027871,0.2482355],[2.4,-0.535017,-0.103205,0.3816716],[2.42,-0.5189935,-0.03421397,0.1236684],[2.44,-0.4883333,-0.1907115,-0.098871],[2.46,-0.3237506,-0.2584663,0.1405694],[2.48,-0.001285363,0.03444454,0.4463441],[2.5,0.1865303,0.4973934,0.4550866],[2.52,0.03951842,0.7410046,0.3161104],[2.54,-0.1219694,0.6426451,0.1250551]],"columns":["Giây","X","Y","Z"]},"features-1":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.34424039},{"Dấu hiệu":"Hướng trọng lực","Giá trị":0.89378375},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":0.44352322}]},"model-1-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":1.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":0.0}]},"model-1-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.016666666666666666},{"Hoạt động":"Lên cầu thang","Điểm":0.9744444444444446},{"Hoạt động":"Xuống cầu thang","Điểm":0.00888888888888889},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":0.0}]},"signal-2-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,0.9411338,-0.1579942,0.003445496],[0.02,1.024473,-0.04525256,-0.01424486],[0.04,0.991353,-0.03098697,-0.04761145],[0.06,0.9309128,-0.1614262,-0.06361757],[0.08,0.9442813,-0.3387277,-0.06223554],[0.1,1.052088,-0.4918621,-0.03700972],[0.12,1.219815,-0.6283961,0.01672388],[0.14,1.324108,-0.7108303,0.04701921],[0.16,1.423566,-0.746815,0.1297136],[0.18,1.562138,-0.6767017,0.2149861],[0.2,1.46273,-0.4198861,0.06515452],[0.22,1.211384,-0.2752388,-0.08327473],[0.24,1.1338,-0.4320181,0.04900847],[0.26,1.100523,-0.6491242,0.1909138],[0.28,0.9932915,-0.7395612,0.2141413],[0.3,0.861018,-0.5808584,0.1835626],[0.32,0.8189013,-0.2772236,0.05679895],[0.34,0.8942883,-0.1526309,-0.02989901],[0.36,0.867245,-0.2142086,0.01735265],[0.38,0.8175965,-0.337091,0.1055326],[0.4,0.7950671,-0.4498145,0.1776388],[0.42,0.7347052,-0.4225003,0.1816314],[0.44,0.7997192,-0.3092826,0.1481307],[0.46,0.8627389,-0.2434324,0.1539173],[0.48,0.8730317,-0.2174097,0.1669311],[0.5,0.8984288,-0.226565,0.1715567],[0.52,0.8475551,-0.2337005,0.1834255],[0.54,0.8386032,-0.2073319,0.1760311],[0.56,0.8629885,-0.2070954,0.149434],[0.58,0.8592781,-0.2168559,0.1270537],[0.6,0.8556919,-0.2384093,0.1213347],[0.62,0.8039234,-0.2914546,0.120096],[0.64,0.7538585,-0.3120518,0.08109482],[0.66,0.7029939,-0.3181249,0.02026534],[0.68,0.6969694,-0.3244264,-0.003608944],[0.7,0.7560094,-0.3242269,0.0204383],[0.72,0.7667493,-0.3427239,0.04715484],[0.74,0.7717644,-0.3499037,0.03283046],[0.76,0.7819476,-0.3556416,0.04129106],[0.78,0.8206312,-0.3660011,0.1107155],[0.8,0.9169077,-0.3762473,0.1527786],[0.82,0.9686994,-0.4239402,0.1026426],[0.84,1.041735,-0.4898004,-0.04224713],[0.86,1.168776,-0.547942,-0.2209101],[0.88,1.267183,-0.6262243,-0.3558562],[0.9,1.438703,-0.7854648,-0.3724236],[0.92,1.620514,-0.8676754,-0.2251512],[0.94,1.482438,-0.552228,0.03347579],[0.96,1.151347,-0.0865749,0.245387],[0.98,1.025316,0.03511257,0.1962148],[1.0,1.068195,-0.03993421,0.01195109],[1.02,1.245788,-0.1284408,-0.09382123],[1.04,1.395051,-0.3321238,-0.176377],[1.06,1.112641,-0.4197458,-0.07279012],[1.08,0.7311191,-0.3141271,0.1093789],[1.1,0.7181274,-0.2815434,0.06285682],[1.12,0.8697105,-0.26242,0.00723263],[1.14,0.9340294,-0.2050669,-0.03203336],[1.16,0.8900537,-0.2050296,-0.07761733],[1.18,0.837006,-0.1984587,-0.01471623],[1.2,0.823628,-0.1982161,-0.02278717],[1.22,0.8454044,-0.204462,-0.05215829],[1.24,0.8880818,-0.1920397,-0.04673202],[1.26,0.8609126,-0.2256981,-0.05929082],[1.28,0.7932699,-0.2670928,-0.01238533],[1.3,0.7551641,-0.2837716,-0.002887534],[1.32,0.7381316,-0.2793752,-0.03358995],[1.34,0.7376634,-0.2632559,-0.05208496],[1.36,0.7327713,-0.2682067,-0.07118989],[1.38,0.7629908,-0.2492653,-0.06600915],[1.4,0.8030679,-0.2218151,-0.07976916],[1.42,0.772649,-0.2185647,-0.07196771],[1.44,0.7534718,-0.2178589,-0.07460635],[1.46,0.7667608,-0.2453164,-0.1215901],[1.48,0.7969935,-0.324947,-0.1200501],[1.5,0.967505,-0.4766866,-0.06998458],[1.52,1.272735,-0.5914101,0.03403567],[1.54,1.553261,-0.6145597,0.1550489],[1.56,1.735696,-0.7616958,0.2955124],[1.58,1.792095,-0.9068712,0.3685287],[1.6,1.602654,-0.6910719,0.1796735],[1.62,1.262837,-0.402589,-0.008932303],[1.64,1.112978,-0.434901,0.009019642],[1.66,1.117621,-0.5249909,0.07013036],[1.68,1.006387,-0.5019643,0.1438164],[1.7,0.8063739,-0.4662163,0.1731068],[1.72,0.7323977,-0.3011956,0.09865176],[1.74,0.802618,-0.1537896,0.02676242],[1.76,0.8343281,-0.2542682,0.04971311],[1.78,0.8432509,-0.3745813,0.11372],[1.8,0.834817,-0.3734947,0.1407313],[1.82,0.7478143,-0.3259512,0.1596026],[1.84,0.7293938,-0.2533742,0.1421158],[1.86,0.7412348,-0.2274565,0.1202318],[1.88,0.7160765,-0.2706372,0.1399159],[1.9,0.7294063,-0.283859,0.1291979],[1.92,0.7135664,-0.2524073,0.1307642],[1.94,0.6942184,-0.2165819,0.1219683],[1.96,0.6981355,-0.1854004,0.06819786],[1.98,0.6792903,-0.2244136,0.04767018],[2.0,0.6936519,-0.3042519,0.03755538],[2.02,0.7509262,-0.3466293,0.03852373],[2.04,0.827257,-0.3921397,0.04364671],[2.06,0.8707121,-0.4353769,0.03425803],[2.08,0.880043,-0.4887024,0.01731568],[2.1,0.9857896,-0.5941298,-0.0561541],[2.12,1.261337,-0.7109393,-0.1320026],[2.14,1.494346,-0.7480282,-0.1707678],[2.16,1.350111,-0.5904833,-0.2004605],[2.18,1.164025,-0.4158514,-0.1946493],[2.2,1.39432,-0.454516,-0.1822322],[2.22,1.705189,-0.472343,-0.1872789],[2.24,1.858389,-0.4040918,-0.1650915],[2.26,1.692749,-0.4117836,-0.08063354],[2.28,1.220962,-0.3239352,0.0262064],[2.3,1.094768,-0.2012277,0.04218466],[2.32,1.177211,-0.2359206,-0.05251092],[2.34,1.10588,-0.304127,-0.1403836],[2.36,1.061517,-0.3848504,-0.1461519],[2.38,0.8851836,-0.4040969,-0.07406018],[2.4,0.777347,-0.3332808,-0.004071547],[2.42,0.8579571,-0.2974421,-0.05546555],[2.44,0.8703479,-0.2112713,-0.1362382],[2.46,0.920459,-0.1764859,-0.1294219],[2.48,0.8860981,-0.2525528,-0.09247825],[2.5,0.8068375,-0.2531884,-0.03583751],[2.52,0.8510207,-0.2511136,-0.02407018],[2.54,0.8905767,-0.2604672,-0.05878013]],"columns":["Giây","X","Y","Z"]},"signal-2-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,0.1365671,0.327327,0.1042105],[0.02,-0.01634791,0.3076803,0.08816944],[0.04,-0.2837187,0.2804536,0.1067889],[0.06,-0.4230722,0.3116353,0.07880333],[0.08,-0.4744862,0.3943863,-0.06969222],[0.1,-0.5496987,0.5057648,-0.3031767],[0.12,-0.5413049,0.6408744,-0.4982709],[0.14,-0.5318491,0.6377291,-0.5703551],[0.16,-0.4868751,0.3995265,-0.5950653],[0.18,-0.2871329,0.2077914,-0.3961732],[0.2,-0.200949,0.2866059,0.03574455],[0.22,-0.4135918,0.3751864,0.2102578],[0.24,-0.5431677,0.2884233,0.2209673],[0.26,-0.1414574,0.1705973,0.2701793],[0.28,0.4685248,-0.04373726,0.2032375],[0.3,0.5898773,-0.2643379,0.2368011],[0.32,0.2104829,-0.1815442,0.2892038],[0.34,-0.21883,-0.07174177,0.2562616],[0.36,-0.3740704,-0.08677334,0.3384404],[0.38,-0.2253456,-0.03241712,0.3049018],[0.4,-0.04217666,-0.09400517,0.1446704],[0.42,0.03750252,-0.1735347,-0.01477526],[0.44,0.01768815,-0.09901662,-0.1479027],[0.46,-0.08729646,-0.06220058,-0.1122881],[0.48,-0.1424054,-0.01222355,-0.1061135],[0.5,-0.2034847,0.01623224,-0.1429085],[0.52,-0.314678,-0.0480457,-0.1530146],[0.54,-0.3551464,-0.05572317,-0.2308375],[0.56,-0.3999917,-0.04285569,-0.1929308],[0.58,-0.469857,-0.03629562,-0.1327936],[0.6,-0.5404404,-0.03391702,-0.1621932],[0.62,-0.6174722,-0.1046461,-0.1786108],[0.64,-0.6067445,-0.201471,-0.2294369],[0.66,-0.5707267,-0.2264814,-0.2045906],[0.68,-0.5367072,-0.1292978,-0.1181525],[0.7,-0.4766188,-0.04109024,-0.07118428],[0.72,-0.4646111,-0.07013734,-0.02636165],[0.74,-0.4501278,-0.1086675,-0.09457004],[0.76,-0.3432527,-0.1079782,-0.2883766],[0.78,-0.1101326,-0.06235103,-0.5147859],[0.8,0.05253624,0.03843829,-0.577947],[0.82,-0.0225419,0.1102637,-0.2399512],[0.84,-0.06233243,0.1218201,0.2713242],[0.86,-0.0490746,0.1209681,0.4918394],[0.88,-0.1756659,0.1124274,0.2441855],[0.9,-0.1084169,0.1548893,-0.07289],[0.92,0.4358017,0.3750046,-0.1833334],[0.94,0.8580108,0.6008536,-0.5749459],[0.96,0.3453761,0.4597891,-0.970017],[0.98,-0.4333555,-0.03995958,-0.6008435],[1.0,-0.3824829,-0.5776822,-0.001434941],[1.02,-0.1738441,-0.7310889,0.2734215],[1.04,-0.2754947,-0.3171752,0.3340615],[1.06,-0.1956084,0.02991033,0.1892826],[1.08,-0.1788515,-0.120491,0.1205665],[1.1,-0.163995,-0.2986368,0.2103731],[1.12,-0.01463896,-0.3465556,0.1895745],[1.14,-0.02995427,-0.3288216,0.1474846],[1.16,0.001546847,-0.1429746,0.127669],[1.18,0.001820372,-0.02207617,0.1080998],[1.2,-0.05979165,-0.02932109,0.1742136],[1.22,0.01278879,-0.02180242,0.2816366],[1.24,0.02321091,0.008159321,0.4181674],[1.26,0.05609752,0.1011604,0.4403005],[1.28,0.1254714,0.1291688,0.3323971],[1.3,0.1401807,0.04554729,0.3387649],[1.32,0.1978305,0.01072583,0.3885211],[1.34,0.2704738,0.06717405,0.4131689],[1.36,0.3601408,0.1452433,0.4196902],[1.38,0.3916864,0.1521149,0.3660745],[1.4,0.3632379,0.1741064,0.312843],[1.42,0.3460326,0.2321148,0.167037],[1.44,0.3152191,0.2866647,0.0006698732],[1.46,0.2848465,0.4797992,-0.1061787],[1.48,0.08264729,0.6606931,-0.3078926],[1.5,-0.3123186,0.6283417,-0.4543945],[1.52,-0.5527811,0.4231293,-0.4618278],[1.54,-0.5991293,0.2089455,-0.4530763],[1.56,-0.6114023,0.2255496,-0.4458438],[1.58,-0.297274,0.1568657,-0.4754455],[1.6,0.2540585,-0.08867343,-0.4544334],[1.62,0.2709185,0.08702659,-0.2512184],[1.64,-0.04669154,0.4195466,0.1035082],[1.66,-0.06657649,0.407815,0.328568],[1.68,0.0518406,0.1893118,0.2568328],[1.7,0.1529977,-0.1889456,0.2294486],[1.72,0.0744255,-0.4134316,0.3124287],[1.74,-0.1532347,-0.3736317,0.2876553],[1.76,-0.2396211,-0.3113879,0.2699049],[1.78,-0.2797352,-0.1021817,0.2377069],[1.8,-0.2329034,-0.02453316,0.1430161],[1.82,-0.1683717,-0.1836376,0.09877936],[1.84,-0.2228718,-0.2201976,0.03930183],[1.86,-0.1903618,-0.2422554,-0.03210617],[1.88,-0.1882189,-0.2396646,-0.05759604],[1.9,-0.211456,-0.223066,-0.06774508],[1.92,-0.1749642,-0.295742,-0.08538531],[1.94,-0.2180512,-0.3664519,-0.1392183],[1.96,-0.2612852,-0.4800041,-0.1680556],[1.98,-0.3876514,-0.494279,-0.1450124],[2.0,-0.5436474,-0.4624991,-0.09777103],[2.02,-0.5061283,-0.5079933,-0.01052977],[2.04,-0.3345937,-0.4388641,0.02541693],[2.06,-0.1040926,-0.3507101,-0.08466977],[2.08,-0.02598057,-0.2704883,-0.2423921],[2.1,-0.06982805,-0.1333014,-0.2298269],[2.12,0.1103783,0.1172759,-0.01546766],[2.14,0.4414117,0.4631032,0.1097872],[2.16,0.5587768,0.4438542,-0.1259593],[2.18,0.284412,0.2435582,-0.4857409],[2.2,-0.06268078,0.281447,-0.4890027],[2.22,-0.1017085,0.3095118,-0.2657224],[2.24,-0.01912887,0.4582376,-0.1983919],[2.26,-0.05582919,0.6213399,-0.3161558],[2.28,-0.173882,0.2889121,-0.4161611],[2.3,-0.2699558,-0.2408888,-0.1687371],[2.32,-0.2163828,-0.4620416,0.1632099],[2.34,-0.1274334,-0.3072167,0.1571854],[2.36,-0.1278276,-0.1233438,0.1248312],[2.38,-0.01777667,-0.1281505,0.1885713],[2.4,0.1054848,-0.1433863,0.2107718],[2.42,0.02828164,-0.2451812,0.2323651],[2.44,-0.03607041,-0.3338184,0.2293997],[2.46,-0.03769389,-0.2177735,0.1974425],[2.48,-0.04015067,-0.09507698,0.08489224],[2.5,0.02797672,0.01468229,-0.04658459],[2.52,0.07207692,0.06889798,-0.06943792],[2.54,0.1203881,0.06689632,-0.0110808]],"columns":["Giây","X","Y","Z"]},"features-2":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.14842192},{"Dấu hiệu":"Hướng trọng lực","Giá trị":0.88843472},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":0.71862081}]},"model-2-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.8013317745562173},{"Hoạt động":"Lên cầu thang","Điểm":0.06552604719806926},{"Hoạt động":"Xuống cầu thang","Điểm":0.13314217824571348},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":0.0}]},"model-2-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.12833333333333333},{"Hoạt động":"Lên cầu thang","Điểm":0.33699999999999997},{"Hoạt động":"Xuống cầu thang","Điểm":0.528},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":0.006666666666666667}]},"signal-3-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,1.002248,-0.06538069,0.1408118],[0.02,1.014939,-0.07360996,0.1345335],[0.04,1.011894,-0.06517988,0.1321185],[0.06,1.008806,-0.06322582,0.1246338],[0.08,1.000582,-0.07228275,0.1417624],[0.1,0.9978973,-0.07546317,0.1562254],[0.12,1.009186,-0.1043338,0.1578424],[0.14,1.010335,-0.132434,0.1739182],[0.16,1.010461,-0.1282802,0.1763866],[0.18,1.01146,-0.120579,0.1703382],[0.2,1.012135,-0.1256459,0.1779787],[0.22,1.013817,-0.1277357,0.1739568],[0.24,1.009111,-0.1216685,0.1615249],[0.26,1.009701,-0.1238364,0.1551072],[0.28,1.010567,-0.1112167,0.1578775],[0.3,1.01052,-0.09018212,0.1630474],[0.32,1.013661,-0.09266438,0.153289],[0.34,1.009228,-0.09640426,0.1469021],[0.36,1.008116,-0.0979386,0.1538051],[0.38,1.01413,-0.09871811,0.1545075],[0.4,1.021241,-0.1012484,0.1492829],[0.42,1.025896,-0.1124654,0.1457175],[0.44,1.021768,-0.1112371,0.1470022],[0.46,1.016069,-0.09958129,0.1494623],[0.48,1.011546,-0.09148698,0.1503758],[0.5,1.011588,-0.1018432,0.1576042],[0.52,1.015083,-0.1167268,0.1636947],[0.54,1.014211,-0.1076751,0.1611899],[0.56,1.015569,-0.1016866,0.1600647],[0.58,1.015362,-0.102835,0.161212],[0.6,1.011634,-0.09907997,0.1585264],[0.62,1.011385,-0.1013807,0.1552926],[0.64,1.012356,-0.09555521,0.1545111],[0.66,1.014613,-0.08936968,0.1506296],[0.68,1.013432,-0.09865221,0.1483279],[0.7,1.011525,-0.1073246,0.1569079],[0.72,1.015041,-0.1107823,0.1637234],[0.74,1.015786,-0.1116821,0.1586421],[0.76,1.014335,-0.1107407,0.155139],[0.78,1.011343,-0.1102614,0.1602992],[0.8,1.005695,-0.1099034,0.1613848],[0.82,1.005114,-0.1124022,0.1535722],[0.84,1.008965,-0.1148814,0.146653],[0.86,1.012827,-0.1140087,0.1445506],[0.88,1.01493,-0.1134251,0.1436279],[0.9,1.01491,-0.1135648,0.1414766],[0.92,1.012699,-0.1113569,0.1435018],[0.94,1.009072,-0.1086014,0.1478433],[0.96,1.010286,-0.1115694,0.1462872],[0.98,1.01578,-0.1201949,0.1485246],[1.0,1.019287,-0.1274725,0.1535605],[1.02,1.018908,-0.1263406,0.1504437],[1.04,1.017905,-0.1235605,0.1461523],[1.06,1.020073,-0.1294444,0.1410753],[1.08,1.019981,-0.1323191,0.1374215],[1.1,1.018662,-0.1288894,0.1434615],[1.12,1.021001,-0.1272557,0.1499508],[1.14,1.021044,-0.1224271,0.1506273],[1.16,1.01908,-0.1151137,0.149968],[1.18,1.014084,-0.1059626,0.1502762],[1.2,1.00701,-0.1011095,0.1535486],[1.22,1.008319,-0.1074348,0.1588044],[1.24,1.010701,-0.1091765,0.1618341],[1.26,1.008967,-0.1064921,0.1617098],[1.28,1.01112,-0.1055414,0.1626141],[1.3,1.012641,-0.1004064,0.165574],[1.32,1.012201,-0.1015108,0.1645747],[1.34,1.012584,-0.1081182,0.1582973],[1.36,1.010454,-0.1097615,0.1529892],[1.38,1.009457,-0.1064146,0.1528601],[1.4,1.011979,-0.09952201,0.1534969],[1.42,1.014881,-0.09969312,0.1503909],[1.44,1.016052,-0.1058705,0.1501124],[1.46,1.015,-0.108509,0.1528865],[1.48,1.015105,-0.1092256,0.1537554],[1.5,1.01527,-0.1077608,0.1565743],[1.52,1.013198,-0.1075555,0.1566397],[1.54,1.012079,-0.1066207,0.1510097],[1.56,1.012335,-0.1034564,0.1478699],[1.58,1.012756,-0.1067579,0.1505196],[1.6,1.012123,-0.110936,0.1547226],[1.62,1.010494,-0.1129717,0.1529883],[1.64,1.009993,-0.1147075,0.1527569],[1.66,1.012738,-0.1139908,0.1571851],[1.68,1.018668,-0.1152794,0.15468],[1.7,1.020299,-0.1131591,0.1506828],[1.72,1.016253,-0.1096197,0.1491023],[1.74,1.014339,-0.1135443,0.1476901],[1.76,1.014705,-0.1159449,0.1467072],[1.78,1.013029,-0.1159743,0.141973],[1.8,1.010054,-0.1157221,0.1404904],[1.82,1.010841,-0.1088675,0.1469255],[1.84,1.012974,-0.1006328,0.1549904],[1.86,1.01215,-0.1007043,0.1570407],[1.88,1.012594,-0.1071088,0.1554204],[1.9,1.012763,-0.1103043,0.1595841],[1.92,1.012209,-0.1117149,0.1609818],[1.94,1.013805,-0.1148154,0.159237],[1.96,1.013824,-0.1130876,0.1599279],[1.98,1.012971,-0.1069432,0.1558529],[2.0,1.012339,-0.1025676,0.154413],[2.02,1.012155,-0.1040331,0.156345],[2.04,1.012966,-0.108094,0.1552269],[2.06,1.012257,-0.1089075,0.1566737],[2.08,1.012414,-0.1101917,0.1609979],[2.1,1.012816,-0.1113609,0.1643097],[2.12,1.012145,-0.1092374,0.159354],[2.14,1.012907,-0.1079043,0.1531896],[2.16,1.013188,-0.1090344,0.1592631],[2.18,1.013117,-0.110237,0.1630828],[2.2,1.012573,-0.1087706,0.1573445],[2.22,1.011967,-0.1074848,0.1547007],[2.24,1.012928,-0.1078012,0.1548112],[2.26,1.012271,-0.1060889,0.154603],[2.28,1.011335,-0.1040129,0.1578201],[2.3,1.011393,-0.1023856,0.1618931],[2.32,1.011624,-0.1030445,0.1617117],[2.34,1.013048,-0.1079559,0.1603768],[2.36,1.012629,-0.1105082,0.1608389],[2.38,1.012207,-0.1081834,0.1586463],[2.4,1.013999,-0.105858,0.1557172],[2.42,1.014881,-0.1070269,0.1567556],[2.44,1.015389,-0.1085789,0.1566113],[2.46,1.014347,-0.1079698,0.1548128],[2.48,1.012367,-0.1085772,0.1557671],[2.5,1.01206,-0.1084606,0.1567837],[2.52,1.010724,-0.107903,0.1565388],[2.54,1.009172,-0.1086221,0.155389]],"columns":["Giây","X","Y","Z"]},"signal-3-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,-0.03434671,-0.1000762,0.1893471],[0.02,-0.04539469,-0.1247294,0.1699954],[0.04,-0.06413291,-0.1205326,0.1441915],[0.06,-0.08857819,-0.1243681,0.1067065],[0.08,-0.1048109,-0.1235219,0.07898805],[0.1,-0.09925086,-0.08967206,0.07296965],[0.12,-0.07969841,-0.07765586,0.08655728],[0.14,-0.0573656,-0.05969769,0.09550181],[0.16,-0.01506613,-0.02059574,0.08469519],[0.18,0.00636363,-0.0002371759,0.08015756],[0.2,-0.02414885,-0.0141528,0.09882888],[0.22,-0.03765222,-0.05050739,0.1247542],[0.24,-0.01347525,-0.05483072,0.1355985],[0.26,-0.0009986188,-0.03841644,0.1189058],[0.28,-0.0144737,-0.03132313,0.09668657],[0.3,-0.02368889,-0.02239097,0.09262878],[0.32,-0.01612649,-0.02002357,0.08525591],[0.34,-0.02083238,-0.0126492,0.06147542],[0.36,-0.03711965,-0.0214542,0.04035082],[0.38,-0.04424021,-0.04047895,0.03670916],[0.4,-0.03627438,-0.01748372,0.04479968],[0.42,-0.02016362,0.00328269,0.04579092],[0.44,-0.02282147,0.001643066,0.04424197],[0.46,-0.03700107,0.003099018,0.05067792],[0.48,-0.04326942,0.0006327164,0.05331269],[0.5,-0.04090613,0.005504851,0.04588109],[0.52,-0.02851842,0.01272302,0.03792505],[0.54,-0.02390599,0.0166693,0.04305786],[0.56,-0.02218043,0.01821188,0.05267936],[0.58,-0.01435626,0.0158425,0.058339],[0.6,-0.01482915,0.02113623,0.06738803],[0.62,-0.0182171,0.01603517,0.0666015],[0.64,-0.02520008,-0.0001652932,0.06538905],[0.66,-0.02800347,-0.005879255,0.07753717],[0.68,-0.0202353,0.001139949,0.0779614],[0.7,-0.01854018,0.01260463,0.07269858],[0.72,-0.01855953,0.008202455,0.07343386],[0.74,-0.01829643,0.004923253,0.07106881],[0.76,-0.01599815,0.01114129,0.07255132],[0.78,-0.01024257,-0.00051413,0.07522038],[0.8,-0.01288485,-0.01412671,0.08136571],[0.82,-0.01744919,-0.01834319,0.09100212],[0.84,-0.0179763,-0.01588075,0.08610604],[0.86,-0.01197936,-0.006651366,0.07746923],[0.88,-0.003344979,-0.002546638,0.07474109],[0.9,-0.002078303,0.007460139,0.06756918],[0.92,-0.0006811892,0.008740853,0.05990362],[0.94,0.005296842,-0.009489232,0.05691909],[0.96,0.01189755,-0.01461428,0.05500773],[0.98,0.00732871,-0.008226743,0.0462537],[1.0,-0.002174344,-0.0008546661,0.03654471],[1.02,0.0009679213,0.0004033024,0.03830499],[1.04,-0.0003944205,-0.001765346,0.03728813],[1.06,-0.006290302,0.01717694,0.02754183],[1.08,-0.006563525,0.03871805,0.02417561],[1.1,-0.01435093,0.04310017,0.02344408],[1.12,-0.02276283,0.04370764,0.01516699],[1.14,-0.02637555,0.0548261,0.003063519],[1.16,-0.03073177,0.07200472,-0.003275437],[1.18,-0.03255201,0.06517177,-0.0003582163],[1.2,-0.02847585,0.04717928,0.003626783],[1.22,-0.0194401,0.04338636,0.008145868],[1.24,-0.01599597,0.04011575,0.01798952],[1.26,-0.02158817,0.03177507,0.02241764],[1.28,-0.02737277,0.01452481,0.02013286],[1.3,-0.02611898,0.00703684,0.02261291],[1.32,-0.0244021,0.01587194,0.02655822],[1.34,-0.03092114,0.00817953,0.02825315],[1.36,-0.03368786,0.002176778,0.0307937],[1.38,-0.03051769,0.007961215,0.03431145],[1.4,-0.02872179,0.004333858,0.03582324],[1.42,-0.02789622,0.003440807,0.0332717],[1.44,-0.03152145,0.001067155,0.03243839],[1.46,-0.03428425,-0.003642036,0.03400457],[1.48,-0.03309048,-0.0008737995,0.0357345],[1.5,-0.02893554,-0.0007159496,0.04345853],[1.52,-0.0205648,-0.001698511,0.05330588],[1.54,-0.01609642,-0.004906216,0.05472584],[1.56,-0.01863629,-0.008765311,0.05156658],[1.58,-0.02338694,-0.006850983,0.05356041],[1.6,-0.02568887,-0.006037961,0.05595204],[1.62,-0.02630495,-0.004719033,0.05328308],[1.64,-0.02534489,0.002169398,0.04817073],[1.66,-0.02273519,0.01147945,0.03395971],[1.68,-0.02493595,0.01477131,0.01476067],[1.7,-0.0268842,0.01215343,0.009347002],[1.72,-0.02558343,0.01215803,0.0171325],[1.74,-0.02454032,0.01617465,0.02302272],[1.76,-0.02402268,0.02739433,0.01893165],[1.78,-0.02732928,0.03877288,0.009982728],[1.8,-0.02705228,0.03891082,0.005852583],[1.82,-0.02226792,0.03534441,0.007614521],[1.84,-0.020144,0.02891637,0.008239757],[1.86,-0.02103763,0.01961531,0.007034088],[1.88,-0.02537547,0.02442061,0.01076534],[1.9,-0.02725501,0.03317365,0.01542648],[1.92,-0.02946824,0.02479823,0.01804035],[1.94,-0.03018266,0.01962563,0.01997004],[1.96,-0.0236238,0.02283769,0.0179394],[1.98,-0.02250428,0.01916097,0.01824254],[2.0,-0.02361175,0.02010395,0.01870774],[2.02,-0.02362879,0.02328014,0.01410941],[2.04,-0.02700564,0.02234536,0.01480127],[2.06,-0.02572506,0.0186857,0.02048698],[2.08,-0.02149622,0.01036719,0.02428267],[2.1,-0.01601295,0.01138599,0.02303724],[2.12,-0.01295032,0.01335404,0.01982119],[2.14,-0.01342234,0.008396873,0.02001247],[2.16,-0.01171144,0.007969286,0.01704781],[2.18,-0.01677784,0.004762081,0.01408451],[2.2,-0.02204652,0.006679038,0.01496086],[2.22,-0.01914554,0.01413009,0.01318798],[2.24,-0.01955867,0.01173698,0.01258816],[2.26,-0.02115401,0.01019386,0.0123259],[2.28,-0.01888325,0.007639304,0.0129389],[2.3,-0.01534147,0.0003942163,0.01678863],[2.32,-0.01424045,0.0007072426,0.01618348],[2.34,-0.01732556,0.003010947,0.01545367],[2.36,-0.0197774,0.003986699,0.01384414],[2.38,-0.02064828,0.006741711,0.006121905],[2.4,-0.01875229,0.005076045,0.003244113],[2.42,-0.01008931,0.002155374,0.004903638],[2.44,-0.002115192,0.004398562,0.004264898],[2.46,-0.005937771,0.006406459,0.002852124],[2.48,-0.0136356,0.005743614,0.002695722],[2.5,-0.01419497,0.003278514,0.006839522],[2.52,-0.01314209,-0.0004379494,0.01183476],[2.54,-0.01192287,0.001728118,0.01220503]],"columns":["Giây","X","Y","Z"]},"features-3":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.98771367},{"Dấu hiệu":"Hướng trọng lực","Giá trị":0.95201324},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":-0.94635692}]},"model-3-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.19684096923191},{"Hoạt động":"Đứng","Điểm":0.80315903076809},{"Hoạt động":"Nằm","Điểm":0.0}]},"model-3-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0033333333333333335},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.3833333333333333},{"Hoạt động":"Đứng","Điểm":0.6033333333333333},{"Hoạt động":"Nằm","Điểm":0.01}]},"signal-4-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,1.041216,-0.2697959,0.02377977],[0.02,1.041803,-0.280025,0.07629271],[0.04,1.039086,-0.2926631,0.1474754],[0.06,1.054768,-0.2923837,0.1399061],[0.08,1.028376,-0.2858257,0.1199341],[0.1,1.006216,-0.2782526,0.1341948],[0.12,0.9623905,-0.2587233,0.1333636],[0.14,0.9291962,-0.2494186,0.142489],[0.16,0.9430467,-0.2629814,0.1609307],[0.18,0.9516348,-0.2628907,0.1416763],[0.2,1.001703,-0.257446,0.1225485],[0.22,1.017726,-0.2688286,0.1261423],[0.24,0.98902,-0.280794,0.1392838],[0.26,1.006362,-0.2923927,0.1592329],[0.28,1.001875,-0.284969,0.1602542],[0.3,0.9999006,-0.2579842,0.1523619],[0.32,1.009093,-0.2544064,0.1515498],[0.34,0.9914053,-0.261836,0.1429909],[0.36,0.9964305,-0.2588272,0.1405367],[0.38,0.9920888,-0.2551794,0.1471643],[0.4,0.9797703,-0.2531704,0.1484713],[0.42,0.9891511,-0.2633458,0.1475489],[0.44,1.000643,-0.2705073,0.1398946],[0.46,1.006941,-0.25251,0.1355136],[0.48,0.9927965,-0.2393442,0.1488608],[0.5,0.9880946,-0.2582156,0.1567169],[0.52,0.9802254,-0.2755857,0.1514509],[0.54,0.9520292,-0.2592684,0.1481351],[0.56,0.9488618,-0.2449041,0.1398829],[0.58,0.9585349,-0.2447039,0.1248992],[0.6,0.976567,-0.2400349,0.1189882],[0.62,0.9870492,-0.2578569,0.1304884],[0.64,0.9961715,-0.281942,0.1382731],[0.66,1.027648,-0.2775408,0.1214311],[0.68,1.026131,-0.2776241,0.1079785],[0.7,1.022794,-0.2881434,0.1172064],[0.72,1.010605,-0.2806487,0.1232793],[0.74,0.9651603,-0.2678075,0.1195766],[0.76,0.9889361,-0.2623667,0.1209272],[0.78,1.022747,-0.2549691,0.1226699],[0.8,1.013427,-0.2538533,0.1214685],[0.82,1.019843,-0.2595405,0.1233823],[0.84,1.002479,-0.2656444,0.1252134],[0.86,0.9838019,-0.277214,0.1291742],[0.88,0.9883876,-0.2776479,0.1343704],[0.9,0.9831198,-0.2713087,0.1348222],[0.92,0.9855486,-0.2748284,0.1339379],[0.94,0.9912714,-0.2729923,0.1275461],[0.96,0.9993174,-0.2749015,0.1187621],[0.98,1.002052,-0.2825422,0.1165818],[1.0,0.9931758,-0.2772074,0.1168493],[1.02,0.9924299,-0.2708342,0.1194555],[1.04,0.9879958,-0.2675208,0.1258951],[1.06,1.001712,-0.2671768,0.1349576],[1.08,1.025348,-0.2715603,0.1363237],[1.1,1.011759,-0.2680104,0.1168667],[1.12,0.9917118,-0.2630059,0.09368241],[1.14,0.9742868,-0.2609582,0.09459222],[1.16,0.9612096,-0.259832,0.112969],[1.18,0.9814763,-0.2653533,0.122927],[1.2,0.9958289,-0.269758,0.1226852],[1.22,0.987968,-0.2734924,0.1238651],[1.24,0.9934975,-0.2765396,0.1267587],[1.26,1.002419,-0.2727638,0.1267468],[1.28,0.9991921,-0.2649349,0.1256164],[1.3,0.9946787,-0.2532142,0.1256249],[1.32,0.9935518,-0.2565887,0.1163814],[1.34,0.9986743,-0.2729519,0.1075668],[1.36,1.00549,-0.2759762,0.115386],[1.38,1.0033,-0.274949,0.1236646],[1.4,1.002225,-0.273747,0.1256672],[1.42,1.010279,-0.2758725,0.1238663],[1.44,1.01578,-0.2818627,0.1221028],[1.46,1.019949,-0.2741971,0.1312971],[1.48,1.026733,-0.266373,0.1403063],[1.5,1.015277,-0.2612068,0.1436541],[1.52,0.9673556,-0.2568455,0.156707],[1.54,0.9282254,-0.2626477,0.1732641],[1.56,0.9640761,-0.2664683,0.1679331],[1.58,1.009091,-0.2729597,0.1558112],[1.6,0.9869095,-0.2765982,0.1611386],[1.62,0.9799691,-0.2711735,0.1601415],[1.64,0.9984525,-0.2732885,0.1577895],[1.66,0.9846282,-0.2716742,0.1671403],[1.68,0.9871465,-0.2654026,0.1660506],[1.7,0.994021,-0.2643399,0.1628516],[1.72,0.9837897,-0.2661548,0.1609977],[1.74,0.9911906,-0.2714743,0.1587854],[1.76,0.9875496,-0.2690153,0.1604427],[1.78,0.9828639,-0.2659332,0.1515226],[1.8,0.9896043,-0.2699687,0.147972],[1.82,0.9858347,-0.2694207,0.1541673],[1.84,0.9896334,-0.2706686,0.1537571],[1.86,0.9881861,-0.270762,0.1517306],[1.88,0.983746,-0.2660981,0.146116],[1.9,0.9901273,-0.2666628,0.1430204],[1.92,0.9904191,-0.2669799,0.1436079],[1.94,0.9923201,-0.2672199,0.1442734],[1.96,0.9918436,-0.2693626,0.1495746],[1.98,0.9886363,-0.2703799,0.1503135],[2.0,0.9899682,-0.273063,0.1499668],[2.02,0.9896729,-0.2729013,0.1504297],[2.04,0.9929223,-0.2722157,0.148942],[2.06,0.9930339,-0.2741134,0.1499768],[2.08,0.9920592,-0.2718528,0.1479618],[2.1,0.9943507,-0.2699831,0.1483899],[2.12,0.9922506,-0.2723409,0.1508469],[2.14,0.9936145,-0.274476,0.1507295],[2.16,0.9963205,-0.2752326,0.152542],[2.18,0.9970623,-0.2733163,0.15145],[2.2,0.9960405,-0.2677135,0.1537508],[2.22,0.9884157,-0.2605185,0.1586551],[2.24,0.9846389,-0.2562781,0.1580381],[2.26,0.9885686,-0.2568547,0.1587177],[2.28,0.9935828,-0.2582192,0.1587117],[2.3,0.9956121,-0.2583914,0.1596097],[2.32,0.9933585,-0.2581007,0.1618209],[2.34,0.990748,-0.2564464,0.1581316],[2.36,0.9884197,-0.255866,0.1551095],[2.38,0.9901729,-0.2601251,0.1533461],[2.4,0.9943224,-0.2655684,0.1492895],[2.42,0.9938816,-0.2674106,0.1474012],[2.44,0.9942994,-0.2687901,0.1469048],[2.46,0.9948837,-0.2695789,0.1452615],[2.48,0.9929783,-0.2644958,0.1439041],[2.5,0.9930164,-0.2599865,0.1443951],[2.52,0.9932414,-0.2620643,0.1447033],[2.54,0.9943906,-0.2641348,0.1454939]],"columns":["Giây","X","Y","Z"]},"signal-4-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,0.4374637,0.5313492,0.1365279],[0.02,0.4682641,0.7210685,0.09762239],[0.04,0.4982574,0.5203284,0.08355578],[0.06,0.4793957,0.3726252,0.02286101],[0.08,0.3898935,0.4145414,-0.02593917],[0.1,0.306651,0.3333279,-0.02714204],[0.12,0.2949761,0.2788276,-0.03679261],[0.14,0.306118,0.2705812,-0.03247727],[0.16,0.2626599,0.07101754,0.006943194],[0.18,0.2567748,0.00464013,0.04659001],[0.2,0.2744127,0.1060448,0.0318426],[0.22,0.2667737,0.08783897,0.01757197],[0.24,0.3088987,0.0712605,0.0241239],[0.26,0.2979181,0.05665197,0.006829112],[0.28,0.2596236,0.03202387,0.01210848],[0.3,0.2797575,0.05031529,0.02212676],[0.32,0.2423333,0.03773796,0.006270947],[0.34,0.2168062,0.04325964,0.009271642],[0.36,0.2278785,0.05221671,0.02871898],[0.38,0.2113968,0.04056013,0.02864433],[0.4,0.2230078,0.01912391,0.01517529],[0.42,0.2266763,-0.01984821,0.01349415],[0.44,0.2237378,0.01479215,0.01558212],[0.46,0.2256477,0.04843876,0.0217996],[0.48,0.2181236,-0.003734959,0.01438722],[0.5,0.2338933,-0.05846295,-0.01185926],[0.52,0.2415336,-0.124569,-0.005912807],[0.54,0.2255286,-0.2270818,0.05430101],[0.56,0.1691996,-0.2882649,0.1392022],[0.58,0.1132428,-0.2132772,0.1554463],[0.6,0.09224943,-0.07329748,0.1156795],[0.62,0.04837056,-0.02959762,0.09634122],[0.64,0.0572584,-0.05468046,0.06159134],[0.66,0.1158533,-0.05025557,0.05947269],[0.68,0.1873647,-0.005992301,0.06809691],[0.7,0.3286578,0.02525146,0.01359449],[0.72,0.3727191,-0.006523946,0.0115248],[0.74,0.2904909,-0.05991313,0.04611455],[0.76,0.2511459,-0.06363136,0.04803893],[0.78,0.2008658,0.04070774,0.05084294],[0.8,0.1324969,0.1775018,0.03866117],[0.82,0.1306115,0.1417253,0.03896182],[0.84,0.1392856,0.01904346,0.03985049],[0.86,0.111512,0.0139172,0.0250628],[0.88,0.1081983,0.01929157,0.03306567],[0.9,0.1297339,-0.02626442,0.03634128],[0.92,0.1255424,-0.04505761,0.05115753],[0.94,0.1564388,-0.05819055,0.06679214],[0.96,0.2253541,-0.04718179,0.05542619],[0.98,0.250885,-0.02253747,0.06188489],[1.0,0.1987849,-0.03475333,0.06415937],[1.02,0.1253592,-0.05713701,0.05930934],[1.04,0.164856,-0.08610851,0.06241875],[1.06,0.2395854,-0.08256453,0.05518708],[1.08,0.2614954,-0.04512448,0.05002077],[1.1,0.2646042,-0.01253088,0.01986777],[1.12,0.1547728,0.02887514,-0.01108888],[1.14,0.05575302,-0.01202823,0.02929221],[1.16,0.0996131,-0.08323387,0.07741061],[1.18,0.1211366,-0.05557935,0.06325971],[1.2,0.1118267,-0.05373458,0.05281168],[1.22,0.1400531,-0.0775773,0.06801058],[1.24,0.1644726,-0.05380588,0.05716639],[1.26,0.1663053,-0.05245378,0.05145665],[1.28,0.1702878,-0.06137388,0.05509624],[1.3,0.1752221,-0.09536355,0.04334361],[1.32,0.1308618,-0.1464495,0.05239831],[1.34,0.07885598,-0.1261743,0.0597087],[1.36,0.08249604,-0.09285049,0.05443285],[1.38,0.1242816,-0.08543486,0.05400873],[1.4,0.150259,-0.05160031,0.03629215],[1.42,0.1114992,-0.007534698,0.02544023],[1.44,0.08125651,0.05328759,0.02591023],[1.46,0.1270743,0.1620469,0.02023111],[1.48,0.1533416,0.2622705,0.02509599],[1.5,0.09383709,0.2391559,0.03469741],[1.52,0.04608135,0.06824616,0.042653],[1.54,0.06791574,-0.0627336,0.04192949],[1.56,0.07672814,-0.01231044,0.03422621],[1.58,0.06551382,0.04217049,0.03439686],[1.6,0.07762953,-0.007754345,0.03170469],[1.62,0.0794816,-0.004051875,0.02958805],[1.64,0.0765191,0.02157511,0.0279436],[1.66,0.08409277,-0.01631445,0.02012837],[1.68,0.07813035,-0.008571455,0.02488132],[1.7,0.07479345,0.001128579,0.02984227],[1.72,0.07738951,-0.01471269,0.02485803],[1.74,0.07086326,0.0001036696,0.02724916],[1.76,0.07105643,-0.02072537,0.02984224],[1.78,0.07395437,-0.03153114,0.03252031],[1.8,0.07609898,-0.0215246,0.03893814],[1.82,0.08358247,-0.03710509,0.04084469],[1.84,0.08856086,-0.03840859,0.04389336],[1.86,0.09316269,-0.05690906,0.04916343],[1.88,0.09197121,-0.0713099,0.05735395],[1.9,0.09011453,-0.07226133,0.06895519],[1.92,0.09470479,-0.08710737,0.07450618],[1.94,0.09523425,-0.08503855,0.07518719],[1.96,0.09933513,-0.09146661,0.07559062],[1.98,0.1005492,-0.09276086,0.07802341],[2.0,0.09031069,-0.08774293,0.08137387],[2.02,0.0817256,-0.09798952,0.08231464],[2.04,0.07961054,-0.09255884,0.08232813],[2.06,0.08665562,-0.08942823,0.07839768],[2.08,0.09785184,-0.08913459,0.07411614],[2.1,0.1142681,-0.09601731,0.07358875],[2.12,0.1348545,-0.1173069,0.07423621],[2.14,0.1467033,-0.1166541,0.07611644],[2.16,0.157344,-0.1090417,0.06959125],[2.18,0.1594033,-0.1068862,0.0612438],[2.2,0.14639,-0.1060018,0.06429968],[2.22,0.1370409,-0.1115466,0.06302698],[2.24,0.121578,-0.1148094,0.05823654],[2.26,0.1008672,-0.1183035,0.06275588],[2.28,0.09018996,-0.1127995,0.06526171],[2.3,0.0716631,-0.1033691,0.06121978],[2.32,0.04839067,-0.1066589,0.05965006],[2.34,0.03545334,-0.1079819,0.06203802],[2.36,0.02698073,-0.1066316,0.06414125],[2.38,0.02312703,-0.1082754,0.0645192],[2.4,0.01809681,-0.1083084,0.06412948],[2.42,0.01428405,-0.1084051,0.06224942],[2.44,0.0176536,-0.1031778,0.05680046],[2.46,0.01576542,-0.09347422,0.04912021],[2.48,0.007846531,-0.08565578,0.04176194],[2.5,-0.005055856,-0.07734212,0.03225787],[2.52,-0.02043194,-0.072973,0.02700848],[2.54,-0.02999741,-0.07064875,0.03054609]],"columns":["Giây","X","Y","Z"]},"features-4":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.938404},{"Dấu hiệu":"Hướng trọng lực","Giá trị":0.93648925},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":-0.33967327}]},"model-4-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":1.0},{"Hoạt động":"Nằm","Điểm":0.0}]},"model-4-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.13877777777777778},{"Hoạt động":"Đứng","Điểm":0.8448888888888889},{"Hoạt động":"Nằm","Điểm":0.016333333333333335}]},"signal-5-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,-0.1738997,0.7218398,0.6725026],[0.02,-0.1549654,0.7304413,0.6731624],[0.04,-0.1471629,0.7265693,0.6757092],[0.06,-0.1548976,0.7228896,0.6804952],[0.08,-0.1848181,0.7303197,0.6873413],[0.1,-0.214742,0.7244028,0.6935089],[0.12,-0.2097792,0.7244596,0.689799],[0.14,-0.2029523,0.7226721,0.671041],[0.16,-0.2100719,0.7131454,0.6469615],[0.18,-0.2038936,0.7239928,0.6345306],[0.2,-0.1633457,0.7283563,0.6407499],[0.22,-0.1112001,0.7188528,0.6580561],[0.24,-0.1029412,0.7175041,0.6729693],[0.26,-0.1439598,0.7285562,0.6752483],[0.28,-0.1626653,0.7436043,0.6700592],[0.3,-0.1214759,0.7420188,0.6631421],[0.32,-0.09197132,0.7495526,0.6507035],[0.34,-0.1277838,0.7764538,0.6480102],[0.36,-0.196787,0.7824967,0.6461311],[0.38,-0.2405166,0.7652662,0.6261141],[0.4,-0.2234604,0.7425945,0.6267286],[0.42,-0.1860362,0.7312775,0.6374805],[0.44,-0.1793694,0.7398636,0.6334423],[0.46,-0.1881346,0.7498271,0.6511705],[0.48,-0.196306,0.7546115,0.6638217],[0.5,-0.1993997,0.7625207,0.655919],[0.52,-0.1878344,0.760064,0.6613734],[0.54,-0.1800084,0.7383371,0.6711396],[0.56,-0.1757954,0.7174795,0.6794699],[0.58,-0.1687141,0.7097065,0.6730645],[0.6,-0.1728649,0.7129271,0.6602156],[0.62,-0.1788646,0.7172422,0.6662617],[0.64,-0.193583,0.7210934,0.6652268],[0.66,-0.2081491,0.7347347,0.6603287],[0.68,-0.2015236,0.7458008,0.6624586],[0.7,-0.1985681,0.7503126,0.6561443],[0.72,-0.1979958,0.7469477,0.6544896],[0.74,-0.1937901,0.7352336,0.6557788],[0.76,-0.19356,0.7399907,0.6542123],[0.78,-0.188708,0.7485236,0.6570999],[0.8,-0.1806495,0.7486009,0.6512657],[0.82,-0.1719464,0.7479662,0.6438192],[0.84,-0.1720554,0.739968,0.6493295],[0.86,-0.1769021,0.7413328,0.6563136],[0.88,-0.175055,0.7404544,0.6606847],[0.9,-0.1767613,0.7266542,0.659268],[0.92,-0.1780897,0.7273191,0.6538485],[0.94,-0.1770075,0.7321072,0.6570899],[0.96,-0.1785533,0.736197,0.6609107],[0.98,-0.1774789,0.7433757,0.6608122],[1.0,-0.1766392,0.7430079,0.6616155],[1.02,-0.173851,0.7422462,0.658413],[1.04,-0.16897,0.74021,0.6561856],[1.06,-0.1717801,0.7385985,0.6576558],[1.08,-0.178565,0.7395178,0.6600801],[1.1,-0.1834484,0.7380976,0.6618165],[1.12,-0.1847515,0.7398936,0.6570964],[1.14,-0.1831626,0.7416674,0.6541424],[1.16,-0.1867409,0.7429456,0.6577991],[1.18,-0.1907653,0.7423252,0.6617963],[1.2,-0.1882081,0.7388968,0.6657378],[1.22,-0.1865674,0.7423535,0.6669552],[1.24,-0.1861881,0.744338,0.6678914],[1.26,-0.1855541,0.7413737,0.6683382],[1.28,-0.1856734,0.7379949,0.6637488],[1.3,-0.181578,0.7302755,0.661433],[1.32,-0.1775452,0.7262321,0.6643595],[1.34,-0.1779203,0.7247084,0.6721945],[1.36,-0.1745907,0.7175803,0.6817562],[1.38,-0.1682122,0.7145169,0.6817285],[1.4,-0.1665202,0.7175457,0.6747166],[1.42,-0.1630253,0.7179486,0.6678691],[1.44,-0.1585062,0.7217031,0.6617117],[1.46,-0.1684047,0.734525,0.6611327],[1.48,-0.1826566,0.7462848,0.6578818],[1.5,-0.1851007,0.7507948,0.6482969],[1.52,-0.1839422,0.7488725,0.6517698],[1.54,-0.1862556,0.7455461,0.6578204],[1.56,-0.1897578,0.7442729,0.6535767],[1.58,-0.1862655,0.7406232,0.6602498],[1.6,-0.1782717,0.7395314,0.6681008],[1.62,-0.1760436,0.7375744,0.6643014],[1.64,-0.1746044,0.7293523,0.6663732],[1.66,-0.1752959,0.7304652,0.6720275],[1.68,-0.177199,0.7325727,0.6719412],[1.7,-0.1730354,0.7247011,0.6657738],[1.72,-0.1715084,0.7241238,0.6608021],[1.74,-0.1735115,0.728783,0.6663408],[1.76,-0.1747581,0.7295573,0.6723745],[1.78,-0.1758976,0.7294579,0.6731622],[1.8,-0.1765806,0.7285605,0.6750881],[1.82,-0.1793217,0.7283982,0.67548],[1.84,-0.1799902,0.7277381,0.6718269],[1.86,-0.17925,0.7276313,0.6694813],[1.88,-0.1804538,0.7304527,0.6669719],[1.9,-0.1796684,0.7324971,0.662131],[1.92,-0.1791192,0.7332263,0.6632876],[1.94,-0.177567,0.7330731,0.6657271],[1.96,-0.1740103,0.7347333,0.6649885],[1.98,-0.1730161,0.7370799,0.6691397],[2.0,-0.1722778,0.7333928,0.6700413],[2.02,-0.1725699,0.7286509,0.6643725],[2.04,-0.1746053,0.7279119,0.6604585],[2.06,-0.1746406,0.7308882,0.6596844],[2.08,-0.1757275,0.734737,0.6655871],[2.1,-0.1770677,0.7317522,0.6718834],[2.12,-0.1751582,0.7288635,0.6704175],[2.14,-0.1749194,0.731316,0.6680029],[2.16,-0.1772488,0.7306786,0.6665279],[2.18,-0.1790781,0.7294886,0.6633563],[2.2,-0.1797033,0.7283917,0.6625825],[2.22,-0.1779823,0.7254708,0.6643084],[2.24,-0.1746203,0.7271489,0.6643877],[2.26,-0.1713376,0.7302764,0.6664152],[2.28,-0.1722731,0.7316899,0.668913],[2.3,-0.1750886,0.7342843,0.6674884],[2.32,-0.1741203,0.7341812,0.6689546],[2.34,-0.1775024,0.7314958,0.6708087],[2.36,-0.1828069,0.7302813,0.672114],[2.38,-0.1795752,0.7304854,0.6732564],[2.4,-0.1751531,0.7326512,0.6648708],[2.42,-0.172925,0.7340256,0.6591499],[2.44,-0.1729236,0.7331174,0.6600217],[2.46,-0.1782226,0.7334672,0.6597297],[2.48,-0.181887,0.7343449,0.6654016],[2.5,-0.1800448,0.733797,0.669664],[2.52,-0.1745273,0.7294142,0.6694865],[2.54,-0.1678915,0.7235502,0.6679588]],"columns":["Giây","X","Y","Z"]},"signal-5-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,0.03654161,-0.1258997,0.0883587],[0.02,0.01857963,-0.1409089,0.1541837],[0.04,0.08090098,-0.08082913,0.2378739],[0.06,0.1272815,-0.04843456,0.2852265],[0.08,0.1114363,-0.1414674,0.264725],[0.1,0.1118985,-0.2463789,0.2865013],[0.12,0.1620294,-0.232127,0.3190393],[0.14,0.1997103,-0.2165177,0.2022823],[0.16,0.1543058,-0.3181664,0.1017314],[0.18,0.1013115,-0.3709887,0.2004383],[0.2,0.1081447,-0.2731013,0.2787922],[0.22,0.130328,-0.1118577,0.1905083],[0.24,0.1413436,-0.0475747,0.1334987],[0.26,0.137655,-0.1759537,0.1477047],[0.28,0.1308796,-0.2603183,0.1017639],[0.3,0.1280683,-0.1119487,0.03415518],[0.32,0.0973077,0.03186721,-0.004418002],[0.34,0.04542393,-0.01129086,0.02829767],[0.36,0.01717845,-0.09041383,0.108143],[0.38,0.002898241,-0.1450406,0.09784574],[0.4,6.752714e-05,-0.2036729,0.05879601],[0.42,0.01966062,-0.1659707,0.05579857],[0.44,0.0189177,-0.1376214,0.05797606],[0.46,0.00307922,-0.1963822,0.09005677],[0.48,-0.001355305,-0.2002727,0.09912107],[0.5,-0.001112901,-0.1946211,0.109317],[0.52,0.007506905,-0.2008322,0.1254583],[0.54,0.003756406,-0.1901891,0.08294398],[0.56,0.004058802,-0.1939755,0.07304537],[0.58,0.02705527,-0.1520722,0.09540422],[0.6,0.04359899,-0.1112883,0.1052672],[0.62,0.05822512,-0.1243054,0.1166717],[0.64,0.05986968,-0.1492213,0.1049039],[0.66,0.05621756,-0.1765,0.110891],[0.68,0.06547516,-0.1892512,0.1269232],[0.7,0.05991592,-0.2029254,0.13984],[0.72,0.05950598,-0.214296,0.1579739],[0.74,0.06303491,-0.2097459,0.1358011],[0.76,0.04538816,-0.2107745,0.1277065],[0.78,0.03506394,-0.2123383,0.1568785],[0.8,0.03595923,-0.2001343,0.1676259],[0.82,0.03237042,-0.173317,0.1490465],[0.84,0.02241611,-0.1701259,0.1229119],[0.86,0.02058718,-0.1941312,0.1311519],[0.88,0.02696906,-0.2040439,0.1396084],[0.9,0.02570575,-0.187401,0.128682],[0.92,0.03602394,-0.1623485,0.1252287],[0.94,0.0455743,-0.1690505,0.108708],[0.96,0.03566775,-0.179273,0.1049805],[0.98,0.03137856,-0.1769632,0.1106916],[1.0,0.02966848,-0.1918357,0.1008373],[1.02,0.02594225,-0.1873328,0.1048196],[1.04,0.02887369,-0.1613003,0.09890872],[1.06,0.031691,-0.1353094,0.08394189],[1.08,0.02650233,-0.126241,0.08440558],[1.1,0.01638603,-0.1496082,0.08140699],[1.12,0.01136567,-0.1581796,0.08718131],[1.14,0.006178038,-0.1521883,0.09431497],[1.16,0.0006122963,-0.1545139,0.08628402],[1.18,-0.002417609,-0.1551299,0.08271989],[1.2,-0.00645338,-0.1585316,0.08355218],[1.22,-0.002907095,-0.1471555,0.08313401],[1.24,-0.0006865447,-0.1372658,0.08551029],[1.26,-0.01060846,-0.1545494,0.09717283],[1.28,-0.01623657,-0.1662012,0.107479],[1.3,-0.002444952,-0.1578051,0.09601202],[1.32,0.01869816,-0.1534505,0.08521909],[1.34,0.0228174,-0.1693889,0.0942477],[1.36,0.01897539,-0.1806575,0.09981971],[1.38,0.02574534,-0.1728681,0.09466298],[1.4,0.03905088,-0.1605149,0.08805133],[1.42,0.04896158,-0.1339444,0.07032359],[1.44,0.04110234,-0.1064714,0.05257892],[1.46,0.02176513,-0.1073233,0.05793187],[1.48,0.008001892,-0.1168346,0.06416097],[1.5,-0.00132525,-0.1124536,0.0603144],[1.52,-0.0007582349,-0.1088079,0.06169883],[1.54,-0.0007436005,-0.1120384,0.05854929],[1.56,-0.01611819,-0.122939,0.05503327],[1.58,-0.02082444,-0.1486114,0.0656595],[1.6,-0.009733076,-0.1527724,0.08012087],[1.62,-0.001909904,-0.1244624,0.08572928],[1.64,0.0003871598,-0.1112701,0.07614395],[1.66,-0.007744163,-0.1260701,0.06686963],[1.68,-0.01241265,-0.1387454,0.06976142],[1.7,-0.002357709,-0.1221111,0.06249709],[1.72,0.002808111,-0.104824,0.0492755],[1.74,-0.005275182,-0.1099628,0.0498923],[1.76,-0.01141876,-0.1090872,0.05288741],[1.78,0.0003391441,-0.1085611,0.05268501],[1.8,0.01057021,-0.1095932,0.05263834],[1.82,0.003426159,-0.1040268,0.05421803],[1.84,0.002388233,-0.1068075,0.05824859],[1.86,0.009959733,-0.1059144,0.057244],[1.88,0.01470616,-0.1037374,0.05608534],[1.9,0.01546412,-0.1113063,0.06000658],[1.92,0.01013278,-0.1203113,0.06062982],[1.94,0.004934871,-0.1245051,0.05987841],[1.96,0.001731965,-0.1129091,0.05892069],[1.98,-0.0005325746,-0.1007074,0.05367125],[2.0,-0.003583431,-0.1043387,0.04757759],[2.02,-0.009458567,-0.1056944,0.04106603],[2.04,-0.005262641,-0.1001924,0.03844467],[2.06,0.002503292,-0.09771684,0.04083486],[2.08,-0.003079057,-0.09488913,0.03963781],[2.1,-0.005051793,-0.09177353,0.03857221],[2.12,-0.0004087364,-0.09087812,0.03660819],[2.14,-0.001360138,-0.08662602,0.03437788],[2.16,0.001943669,-0.08741314,0.04387607],[2.18,0.004792395,-0.09292383,0.05201229],[2.2,0.0002640012,-0.09222302,0.04750437],[2.22,-0.001099459,-0.09532021,0.04328732],[2.24,0.003651742,-0.09491456,0.04307616],[2.26,0.00809472,-0.08635107,0.0392449],[2.28,0.003063706,-0.08495585,0.03499389],[2.3,-0.0009909654,-0.0855473,0.03945332],[2.32,0.006565383,-0.08565288,0.04284237],[2.34,0.01042918,-0.08326155,0.03834248],[2.36,0.006724316,-0.07890653,0.03422444],[2.38,0.00454446,-0.08283079,0.03137992],[2.4,0.00454815,-0.08452271,0.0316598],[2.42,0.003323764,-0.08041211,0.03554038],[2.44,0.002005798,-0.07593634,0.03991814],[2.46,0.002306663,-0.07045293,0.04255837],[2.48,-0.001656287,-0.07374572,0.04071991],[2.5,-0.009903711,-0.08748807,0.04094929],[2.52,-0.01555187,-0.09465801,0.04609738],[2.54,-0.009515362,-0.07532964,0.04709141]],"columns":["Giây","X","Y","Z"]},"features-5":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.8938616},{"Dấu hiệu":"Hướng trọng lực","Giá trị":-0.69553313},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":-0.21945846}]},"model-5-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":1.0}]},"model-5-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.0},{"Hoạt động":"Đứng","Điểm":0.0},{"Hoạt động":"Nằm","Điểm":1.0}]},"signal-6-total_acc":{"id":"har-story-chart","title":"Gia tốc ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"g","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.0,2.0]},"rows":[[0.0,1.002248,-0.06538069,0.1408118],[0.02,1.014939,-0.07360996,0.1345335],[0.04,1.011894,-0.06517988,0.1321185],[0.06,1.008806,-0.06322582,0.1246338],[0.08,1.000582,-0.07228275,0.1417624],[0.1,0.9978973,-0.07546317,0.1562254],[0.12,1.009186,-0.1043338,0.1578424],[0.14,1.010335,-0.132434,0.1739182],[0.16,1.010461,-0.1282802,0.1763866],[0.18,1.01146,-0.120579,0.1703382],[0.2,1.012135,-0.1256459,0.1779787],[0.22,1.013817,-0.1277357,0.1739568],[0.24,1.009111,-0.1216685,0.1615249],[0.26,1.009701,-0.1238364,0.1551072],[0.28,1.010567,-0.1112167,0.1578775],[0.3,1.01052,-0.09018212,0.1630474],[0.32,1.013661,-0.09266438,0.153289],[0.34,1.009228,-0.09640426,0.1469021],[0.36,1.008116,-0.0979386,0.1538051],[0.38,1.01413,-0.09871811,0.1545075],[0.4,1.021241,-0.1012484,0.1492829],[0.42,1.025896,-0.1124654,0.1457175],[0.44,1.021768,-0.1112371,0.1470022],[0.46,1.016069,-0.09958129,0.1494623],[0.48,1.011546,-0.09148698,0.1503758],[0.5,1.011588,-0.1018432,0.1576042],[0.52,1.015083,-0.1167268,0.1636947],[0.54,1.014211,-0.1076751,0.1611899],[0.56,1.015569,-0.1016866,0.1600647],[0.58,1.015362,-0.102835,0.161212],[0.6,1.011634,-0.09907997,0.1585264],[0.62,1.011385,-0.1013807,0.1552926],[0.64,1.012356,-0.09555521,0.1545111],[0.66,1.014613,-0.08936968,0.1506296],[0.68,1.013432,-0.09865221,0.1483279],[0.7,1.011525,-0.1073246,0.1569079],[0.72,1.015041,-0.1107823,0.1637234],[0.74,1.015786,-0.1116821,0.1586421],[0.76,1.014335,-0.1107407,0.155139],[0.78,1.011343,-0.1102614,0.1602992],[0.8,1.005695,-0.1099034,0.1613848],[0.82,1.005114,-0.1124022,0.1535722],[0.84,1.008965,-0.1148814,0.146653],[0.86,1.012827,-0.1140087,0.1445506],[0.88,1.01493,-0.1134251,0.1436279],[0.9,1.01491,-0.1135648,0.1414766],[0.92,1.012699,-0.1113569,0.1435018],[0.94,1.009072,-0.1086014,0.1478433],[0.96,1.010286,-0.1115694,0.1462872],[0.98,1.01578,-0.1201949,0.1485246],[1.0,1.019287,-0.1274725,0.1535605],[1.02,1.018908,-0.1263406,0.1504437],[1.04,1.017905,-0.1235605,0.1461523],[1.06,1.020073,-0.1294444,0.1410753],[1.08,1.019981,-0.1323191,0.1374215],[1.1,1.018662,-0.1288894,0.1434615],[1.12,1.021001,-0.1272557,0.1499508],[1.14,1.021044,-0.1224271,0.1506273],[1.16,1.01908,-0.1151137,0.149968],[1.18,1.014084,-0.1059626,0.1502762],[1.2,1.00701,-0.1011095,0.1535486],[1.22,1.008319,-0.1074348,0.1588044],[1.24,1.010701,-0.1091765,0.1618341],[1.26,1.008967,-0.1064921,0.1617098],[1.28,1.01112,-0.1055414,0.1626141],[1.3,1.012641,-0.1004064,0.165574],[1.32,1.012201,-0.1015108,0.1645747],[1.34,1.012584,-0.1081182,0.1582973],[1.36,1.010454,-0.1097615,0.1529892],[1.38,1.009457,-0.1064146,0.1528601],[1.4,1.011979,-0.09952201,0.1534969],[1.42,1.014881,-0.09969312,0.1503909],[1.44,1.016052,-0.1058705,0.1501124],[1.46,1.015,-0.108509,0.1528865],[1.48,1.015105,-0.1092256,0.1537554],[1.5,1.01527,-0.1077608,0.1565743],[1.52,1.013198,-0.1075555,0.1566397],[1.54,1.012079,-0.1066207,0.1510097],[1.56,1.012335,-0.1034564,0.1478699],[1.58,1.012756,-0.1067579,0.1505196],[1.6,1.012123,-0.110936,0.1547226],[1.62,1.010494,-0.1129717,0.1529883],[1.64,1.009993,-0.1147075,0.1527569],[1.66,1.012738,-0.1139908,0.1571851],[1.68,1.018668,-0.1152794,0.15468],[1.7,1.020299,-0.1131591,0.1506828],[1.72,1.016253,-0.1096197,0.1491023],[1.74,1.014339,-0.1135443,0.1476901],[1.76,1.014705,-0.1159449,0.1467072],[1.78,1.013029,-0.1159743,0.141973],[1.8,1.010054,-0.1157221,0.1404904],[1.82,1.010841,-0.1088675,0.1469255],[1.84,1.012974,-0.1006328,0.1549904],[1.86,1.01215,-0.1007043,0.1570407],[1.88,1.012594,-0.1071088,0.1554204],[1.9,1.012763,-0.1103043,0.1595841],[1.92,1.012209,-0.1117149,0.1609818],[1.94,1.013805,-0.1148154,0.159237],[1.96,1.013824,-0.1130876,0.1599279],[1.98,1.012971,-0.1069432,0.1558529],[2.0,1.012339,-0.1025676,0.154413],[2.02,1.012155,-0.1040331,0.156345],[2.04,1.012966,-0.108094,0.1552269],[2.06,1.012257,-0.1089075,0.1566737],[2.08,1.012414,-0.1101917,0.1609979],[2.1,1.012816,-0.1113609,0.1643097],[2.12,1.012145,-0.1092374,0.159354],[2.14,1.012907,-0.1079043,0.1531896],[2.16,1.013188,-0.1090344,0.1592631],[2.18,1.013117,-0.110237,0.1630828],[2.2,1.012573,-0.1087706,0.1573445],[2.22,1.011967,-0.1074848,0.1547007],[2.24,1.012928,-0.1078012,0.1548112],[2.26,1.012271,-0.1060889,0.154603],[2.28,1.011335,-0.1040129,0.1578201],[2.3,1.011393,-0.1023856,0.1618931],[2.32,1.011624,-0.1030445,0.1617117],[2.34,1.013048,-0.1079559,0.1603768],[2.36,1.012629,-0.1105082,0.1608389],[2.38,1.012207,-0.1081834,0.1586463],[2.4,1.013999,-0.105858,0.1557172],[2.42,1.014881,-0.1070269,0.1567556],[2.44,1.015389,-0.1085789,0.1566113],[2.46,1.014347,-0.1079698,0.1548128],[2.48,1.012367,-0.1085772,0.1557671],[2.5,1.01206,-0.1084606,0.1567837],[2.52,1.010724,-0.107903,0.1565388],[2.54,1.009172,-0.1086221,0.155389]],"columns":["Giây","X","Y","Z"]},"signal-6-body_gyro":{"id":"har-story-chart","title":"Vận tốc xoay ba hướng","showHeader":false,"height":320,"spec":{"type":"line","x":"Giây","y":["X","Y","Z"],"xLabel":"Thời gian trong một cửa sổ (giây)","yLabel":"rad/s","startAtZero":false,"xDomain":[0,2.54],"showLegend":true,"valueFormat":{"style":"decimal","maximumFractionDigits":3},"yDomain":[-1.5,1.5]},"rows":[[0.0,-0.03434671,-0.1000762,0.1893471],[0.02,-0.04539469,-0.1247294,0.1699954],[0.04,-0.06413291,-0.1205326,0.1441915],[0.06,-0.08857819,-0.1243681,0.1067065],[0.08,-0.1048109,-0.1235219,0.07898805],[0.1,-0.09925086,-0.08967206,0.07296965],[0.12,-0.07969841,-0.07765586,0.08655728],[0.14,-0.0573656,-0.05969769,0.09550181],[0.16,-0.01506613,-0.02059574,0.08469519],[0.18,0.00636363,-0.0002371759,0.08015756],[0.2,-0.02414885,-0.0141528,0.09882888],[0.22,-0.03765222,-0.05050739,0.1247542],[0.24,-0.01347525,-0.05483072,0.1355985],[0.26,-0.0009986188,-0.03841644,0.1189058],[0.28,-0.0144737,-0.03132313,0.09668657],[0.3,-0.02368889,-0.02239097,0.09262878],[0.32,-0.01612649,-0.02002357,0.08525591],[0.34,-0.02083238,-0.0126492,0.06147542],[0.36,-0.03711965,-0.0214542,0.04035082],[0.38,-0.04424021,-0.04047895,0.03670916],[0.4,-0.03627438,-0.01748372,0.04479968],[0.42,-0.02016362,0.00328269,0.04579092],[0.44,-0.02282147,0.001643066,0.04424197],[0.46,-0.03700107,0.003099018,0.05067792],[0.48,-0.04326942,0.0006327164,0.05331269],[0.5,-0.04090613,0.005504851,0.04588109],[0.52,-0.02851842,0.01272302,0.03792505],[0.54,-0.02390599,0.0166693,0.04305786],[0.56,-0.02218043,0.01821188,0.05267936],[0.58,-0.01435626,0.0158425,0.058339],[0.6,-0.01482915,0.02113623,0.06738803],[0.62,-0.0182171,0.01603517,0.0666015],[0.64,-0.02520008,-0.0001652932,0.06538905],[0.66,-0.02800347,-0.005879255,0.07753717],[0.68,-0.0202353,0.001139949,0.0779614],[0.7,-0.01854018,0.01260463,0.07269858],[0.72,-0.01855953,0.008202455,0.07343386],[0.74,-0.01829643,0.004923253,0.07106881],[0.76,-0.01599815,0.01114129,0.07255132],[0.78,-0.01024257,-0.00051413,0.07522038],[0.8,-0.01288485,-0.01412671,0.08136571],[0.82,-0.01744919,-0.01834319,0.09100212],[0.84,-0.0179763,-0.01588075,0.08610604],[0.86,-0.01197936,-0.006651366,0.07746923],[0.88,-0.003344979,-0.002546638,0.07474109],[0.9,-0.002078303,0.007460139,0.06756918],[0.92,-0.0006811892,0.008740853,0.05990362],[0.94,0.005296842,-0.009489232,0.05691909],[0.96,0.01189755,-0.01461428,0.05500773],[0.98,0.00732871,-0.008226743,0.0462537],[1.0,-0.002174344,-0.0008546661,0.03654471],[1.02,0.0009679213,0.0004033024,0.03830499],[1.04,-0.0003944205,-0.001765346,0.03728813],[1.06,-0.006290302,0.01717694,0.02754183],[1.08,-0.006563525,0.03871805,0.02417561],[1.1,-0.01435093,0.04310017,0.02344408],[1.12,-0.02276283,0.04370764,0.01516699],[1.14,-0.02637555,0.0548261,0.003063519],[1.16,-0.03073177,0.07200472,-0.003275437],[1.18,-0.03255201,0.06517177,-0.0003582163],[1.2,-0.02847585,0.04717928,0.003626783],[1.22,-0.0194401,0.04338636,0.008145868],[1.24,-0.01599597,0.04011575,0.01798952],[1.26,-0.02158817,0.03177507,0.02241764],[1.28,-0.02737277,0.01452481,0.02013286],[1.3,-0.02611898,0.00703684,0.02261291],[1.32,-0.0244021,0.01587194,0.02655822],[1.34,-0.03092114,0.00817953,0.02825315],[1.36,-0.03368786,0.002176778,0.0307937],[1.38,-0.03051769,0.007961215,0.03431145],[1.4,-0.02872179,0.004333858,0.03582324],[1.42,-0.02789622,0.003440807,0.0332717],[1.44,-0.03152145,0.001067155,0.03243839],[1.46,-0.03428425,-0.003642036,0.03400457],[1.48,-0.03309048,-0.0008737995,0.0357345],[1.5,-0.02893554,-0.0007159496,0.04345853],[1.52,-0.0205648,-0.001698511,0.05330588],[1.54,-0.01609642,-0.004906216,0.05472584],[1.56,-0.01863629,-0.008765311,0.05156658],[1.58,-0.02338694,-0.006850983,0.05356041],[1.6,-0.02568887,-0.006037961,0.05595204],[1.62,-0.02630495,-0.004719033,0.05328308],[1.64,-0.02534489,0.002169398,0.04817073],[1.66,-0.02273519,0.01147945,0.03395971],[1.68,-0.02493595,0.01477131,0.01476067],[1.7,-0.0268842,0.01215343,0.009347002],[1.72,-0.02558343,0.01215803,0.0171325],[1.74,-0.02454032,0.01617465,0.02302272],[1.76,-0.02402268,0.02739433,0.01893165],[1.78,-0.02732928,0.03877288,0.009982728],[1.8,-0.02705228,0.03891082,0.005852583],[1.82,-0.02226792,0.03534441,0.007614521],[1.84,-0.020144,0.02891637,0.008239757],[1.86,-0.02103763,0.01961531,0.007034088],[1.88,-0.02537547,0.02442061,0.01076534],[1.9,-0.02725501,0.03317365,0.01542648],[1.92,-0.02946824,0.02479823,0.01804035],[1.94,-0.03018266,0.01962563,0.01997004],[1.96,-0.0236238,0.02283769,0.0179394],[1.98,-0.02250428,0.01916097,0.01824254],[2.0,-0.02361175,0.02010395,0.01870774],[2.02,-0.02362879,0.02328014,0.01410941],[2.04,-0.02700564,0.02234536,0.01480127],[2.06,-0.02572506,0.0186857,0.02048698],[2.08,-0.02149622,0.01036719,0.02428267],[2.1,-0.01601295,0.01138599,0.02303724],[2.12,-0.01295032,0.01335404,0.01982119],[2.14,-0.01342234,0.008396873,0.02001247],[2.16,-0.01171144,0.007969286,0.01704781],[2.18,-0.01677784,0.004762081,0.01408451],[2.2,-0.02204652,0.006679038,0.01496086],[2.22,-0.01914554,0.01413009,0.01318798],[2.24,-0.01955867,0.01173698,0.01258816],[2.26,-0.02115401,0.01019386,0.0123259],[2.28,-0.01888325,0.007639304,0.0129389],[2.3,-0.01534147,0.0003942163,0.01678863],[2.32,-0.01424045,0.0007072426,0.01618348],[2.34,-0.01732556,0.003010947,0.01545367],[2.36,-0.0197774,0.003986699,0.01384414],[2.38,-0.02064828,0.006741711,0.006121905],[2.4,-0.01875229,0.005076045,0.003244113],[2.42,-0.01008931,0.002155374,0.004903638],[2.44,-0.002115192,0.004398562,0.004264898],[2.46,-0.005937771,0.006406459,0.002852124],[2.48,-0.0136356,0.005743614,0.002695722],[2.5,-0.01419497,0.003278514,0.006839522],[2.52,-0.01314209,-0.0004379494,0.01183476],[2.54,-0.01192287,0.001728118,0.01220503]],"columns":["Giây","X","Y","Z"]},"features-6":{"id":"har-story-chart","title":"Ba ví dụ trong bản tóm tắt 561 con số","showHeader":false,"height":270,"spec":{"type":"horizontalBar","y":"Dấu hiệu","x":"Giá trị","xLabel":"Điểm đặc trưng UCI (đã quy đổi)","xDomain":[-1,1],"showValues":true,"showLegend":false,"valueFormat":{"style":"decimal","maximumFractionDigits":3}},"rows":[{"Dấu hiệu":"Độ rung của cơ thể","Giá trị":-0.98771367},{"Dấu hiệu":"Hướng trọng lực","Giá trị":0.95201324},{"Dấu hiệu":"Nhịp trong phổ tần số","Giá trị":-0.94635692}]},"model-6-KNN":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.19684096923191},{"Hoạt động":"Đứng","Điểm":0.80315903076809},{"Hoạt động":"Nằm","Điểm":0.0}]},"model-6-RandomForest":{"id":"har-story-chart","title":"Điểm mô hình dành cho từng hoạt động","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Điểm","xDomain":[0,1],"xLabel":"Điểm tổng hợp của mô hình","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","maximumFractionDigits":1}},"rows":[{"Hoạt động":"Đi bộ","Điểm":0.0},{"Hoạt động":"Lên cầu thang","Điểm":0.0033333333333333335},{"Hoạt động":"Xuống cầu thang","Điểm":0.0},{"Hoạt động":"Ngồi","Điểm":0.38333333333333336},{"Hoạt động":"Đứng","Điểm":0.6033333333333334},{"Hoạt động":"Nằm","Điểm":0.01}]},"classes":{"id":"har-story-chart","title":"Có bao nhiêu cửa sổ cho mỗi hoạt động?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Hoạt động","x":"Cửa sổ","xLabel":"Số cửa sổ trong toàn bộ dữ liệu","showValues":true,"showLegend":false},"rows":[{"Hoạt động":"Đi bộ","Cửa sổ":1722},{"Hoạt động":"Lên cầu thang","Cửa sổ":1544},{"Hoạt động":"Xuống cầu thang","Cửa sổ":1406},{"Hoạt động":"Ngồi","Cửa sổ":1777},{"Hoạt động":"Đứng","Cửa sổ":1906},{"Hoạt động":"Nằm","Cửa sổ":1944}]},"accuracy-original":{"id":"har-story-chart","title":"Tỷ lệ nhận dạng đúng trên 2.947 cửa sổ test","showHeader":false,"height":250,"spec":{"type":"horizontalBar","y":"Mô hình","x":"Tỷ lệ đúng","xDomain":[0,1],"xLabel":"Tỷ lệ đúng","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","minimumFractionDigits":2,"maximumFractionDigits":2},"tooltipFields":[{"field":"Đúng","label":"Cửa sổ đúng"},{"field":"Tổng","label":"Cửa sổ test"}]},"rows":[{"Mô hình":"KNN","Tỷ lệ đúng":0.9049881235154394,"Đúng":2667,"Tổng":2947},{"Mô hình":"Random Forest","Tỷ lệ đúng":0.9287410926365796,"Đúng":2737,"Tổng":2947}]},"accuracy-standardized":{"id":"har-story-chart","title":"Tỷ lệ nhận dạng đúng trên 2.947 cửa sổ test","showHeader":false,"height":250,"spec":{"type":"horizontalBar","y":"Mô hình","x":"Tỷ lệ đúng","xDomain":[0,1],"xLabel":"Tỷ lệ đúng","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","minimumFractionDigits":2,"maximumFractionDigits":2},"tooltipFields":[{"field":"Đúng","label":"Cửa sổ đúng"},{"field":"Tổng","label":"Cửa sổ test"}]},"rows":[{"Mô hình":"KNN","Tỷ lệ đúng":0.8903970139124533,"Đúng":2624,"Tổng":2947},{"Mô hình":"Random Forest","Tỷ lệ đúng":0.9297590770274856,"Đúng":2740,"Tổng":2947}]},"accuracy-selected":{"id":"har-story-chart","title":"Tỷ lệ nhận dạng đúng trên 2.947 cửa sổ test","showHeader":false,"height":250,"spec":{"type":"horizontalBar","y":"Mô hình","x":"Tỷ lệ đúng","xDomain":[0,1],"xLabel":"Tỷ lệ đúng","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","minimumFractionDigits":2,"maximumFractionDigits":2},"tooltipFields":[{"field":"Đúng","label":"Cửa sổ đúng"},{"field":"Tổng","label":"Cửa sổ test"}]},"rows":[{"Mô hình":"KNN","Tỷ lệ đúng":0.8863250763488293,"Đúng":2612,"Tổng":2947},{"Mô hình":"Random Forest","Tỷ lệ đúng":0.9077027485578556,"Đúng":2675,"Tổng":2947}]},"errors-KNN-1":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":486,"Tỷ lệ":97.98387096774194,"Tổng":496},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":10,"Tỷ lệ":2.0161290322580645,"Tổng":496},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496}]},"errors-KNN-2":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":37,"Tỷ lệ":7.855626326963907,"Tổng":471},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":427,"Tỷ lệ":90.65817409766454,"Tổng":471},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":7,"Tỷ lệ":1.48619957537155,"Tổng":471},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":471},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":471},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":471}]},"errors-KNN-3":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":49,"Tỷ lệ":11.666666666666666,"Tổng":420},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":42,"Tỷ lệ":10.0,"Tổng":420},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":329,"Tỷ lệ":78.33333333333333,"Tổng":420},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":420},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":420},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":420}]},"errors-KNN-4":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":4,"Tỷ lệ":0.8146639511201629,"Tổng":491},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491},{"Máy dự đoán":"Ngồi","Cửa sổ":389,"Tỷ lệ":79.22606924643586,"Tổng":491},{"Máy dự đoán":"Đứng","Cửa sổ":98,"Tỷ lệ":19.95926680244399,"Tổng":491},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491}]},"errors-KNN-5":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532},{"Máy dự đoán":"Ngồi","Cửa sổ":31,"Tỷ lệ":5.827067669172932,"Tổng":532},{"Máy dự đoán":"Đứng","Cửa sổ":501,"Tỷ lệ":94.17293233082707,"Tổng":532},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532}]},"errors-KNN-6":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Ngồi","Cửa sổ":1,"Tỷ lệ":0.186219739292365,"Tổng":537},{"Máy dự đoán":"Đứng","Cửa sổ":1,"Tỷ lệ":0.186219739292365,"Tổng":537},{"Máy dự đoán":"Nằm","Cửa sổ":535,"Tỷ lệ":99.62756052141528,"Tổng":537}]},"errors-RandomForest-1":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":481,"Tỷ lệ":96.9758064516129,"Tổng":496},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":7,"Tỷ lệ":1.411290322580645,"Tổng":496},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":8,"Tỷ lệ":1.6129032258064515,"Tổng":496},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":496}]},"errors-RandomForest-2":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":30,"Tỷ lệ":6.369426751592357,"Tổng":471},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":434,"Tỷ lệ":92.1443736730361,"Tổng":471},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":7,"Tỷ lệ":1.48619957537155,"Tổng":471},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":471},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":471},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":471}]},"errors-RandomForest-3":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":20,"Tỷ lệ":4.761904761904762,"Tổng":420},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":42,"Tỷ lệ":10.0,"Tổng":420},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":358,"Tỷ lệ":85.23809523809524,"Tổng":420},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":420},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":420},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":420}]},"errors-RandomForest-4":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491},{"Máy dự đoán":"Ngồi","Cửa sổ":437,"Tỷ lệ":89.0020366598778,"Tổng":491},{"Máy dự đoán":"Đứng","Cửa sổ":54,"Tỷ lệ":10.9979633401222,"Tổng":491},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":491}]},"errors-RandomForest-5":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532},{"Máy dự đoán":"Ngồi","Cửa sổ":39,"Tỷ lệ":7.330827067669173,"Tổng":532},{"Máy dự đoán":"Đứng","Cửa sổ":493,"Tỷ lệ":92.66917293233082,"Tổng":532},{"Máy dự đoán":"Nằm","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":532}]},"errors-RandomForest-6":{"id":"har-story-chart","title":"Máy gọi hoạt động thật này là gì?","showHeader":false,"height":320,"spec":{"type":"horizontalBar","y":"Máy dự đoán","x":"Cửa sổ","xDomain":[0,540],"xLabel":"Số cửa sổ","showValues":true,"showLegend":false,"tooltipFields":[{"field":"Tỷ lệ","label":"Tỷ lệ trong hoạt động thật (%)"},{"field":"Tổng","label":"Tổng cửa sổ lớp thật"}]},"rows":[{"Máy dự đoán":"Đi bộ","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Lên cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Xuống cầu thang","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Ngồi","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Đứng","Cửa sổ":0,"Tỷ lệ":0.0,"Tổng":537},{"Máy dự đoán":"Nằm","Cửa sổ":537,"Tỷ lệ":100.0,"Tổng":537}]},"accuracy-chosen":{"id":"har-story-chart","title":"Tỷ lệ nhận dạng đúng trên 2.947 cửa sổ test","showHeader":false,"height":250,"spec":{"type":"horizontalBar","y":"Mô hình","x":"Tỷ lệ đúng","xDomain":[0,1],"xLabel":"Tỷ lệ đúng","showValues":true,"showLegend":false,"valueFormat":{"style":"percent","minimumFractionDigits":2,"maximumFractionDigits":2},"tooltipFields":[{"field":"Đúng","label":"Cửa sổ đúng"},{"field":"Tổng","label":"Cửa sổ test"}]},"rows":[{"Mô hình":"KNN","Tỷ lệ đúng":0.9049881235154394,"Đúng":2667,"Tổng":2947},{"Mô hình":"Random Forest","Tỷ lệ đúng":0.9297590770274856,"Đúng":2740,"Tổng":2947}]}},"trainPeople":[1,3,5,6,7,8,11,14,15,16,17,19,21,22,23,25,26,27,28,29,30],"testPeople":[2,4,9,10,12,13,18,20,24],"metrics":[{"experiment":"KNN_original","family":"KNN","variant":"original","n_features":561,"accuracy":0.9049881235154394,"f1_macro":0.9016907872992332},{"experiment":"KNN_standardized","family":"KNN","variant":"standardized","n_features":561,"accuracy":0.8903970139124533,"f1_macro":0.8868501029115173},{"experiment":"KNN_selected","family":"KNN","variant":"selected","n_features":120,"accuracy":0.8863250763488293,"f1_macro":0.8830583539918077},{"experiment":"RandomForest_original","family":"RandomForest","variant":"original","n_features":561,"accuracy":0.9287410926365796,"f1_macro":0.92710186767028},{"experiment":"RandomForest_standardized","family":"RandomForest","variant":"standardized","n_features":561,"accuracy":0.9297590770274856,"f1_macro":0.9278496396389884},{"experiment":"RandomForest_selected","family":"RandomForest","variant":"selected","n_features":120,"accuracy":0.9077027485578556,"f1_macro":0.905516635346884}],"errorIndex":6,"source":"UCI HAR v1.0 — test windows; model artifacts from HAR_Training.ipynb","featureIllustrations":[{"name":"f004_tBodyAcc-std()-X","label":"Độ rung"},{"name":"f041_tGravityAcc-mean()-X","label":"Trọng lực"},{"name":"f288_fBodyAcc-entropy()-X","label":"Entropy miền tần số"}],"oneScreenBenchmark":{"id":"har3-benchmark-plot","title":"So sánh giữ biến, chuẩn hóa và lựa chọn đặc trưng","showHeader":false,"height":170,"spec":{"type":"bar","x":"Cấu hình","y":"Tỷ lệ đúng","series":"Mô hình","yDomain":[0,1],"showValues":true,"showLegend":true,"valueFormat":{"style":"percent","maximumFractionDigits":1},"tooltipFields":[{"field":"Đúng","label":"Cửa sổ đúng"},{"field":"Tổng","label":"Cửa sổ test"}]},"rows":[{"Cấu hình":"561 gốc","Mô hình":"KNN","Tỷ lệ đúng":0.9049881235154394,"Đúng":2667,"Tổng":2947},{"Cấu hình":"561 gốc","Mô hình":"Random Forest","Tỷ lệ đúng":0.9287410926365796,"Đúng":2737,"Tổng":2947},{"Cấu hình":"561 chuẩn hóa","Mô hình":"KNN","Tỷ lệ đúng":0.8903970139124533,"Đúng":2624,"Tổng":2947},{"Cấu hình":"561 chuẩn hóa","Mô hình":"Random Forest","Tỷ lệ đúng":0.9297590770274856,"Đúng":2740,"Tổng":2947},{"Cấu hình":"120 chọn","Mô hình":"KNN","Tỷ lệ đúng":0.8863250763488293,"Đúng":2612,"Tổng":2947},{"Cấu hình":"120 chọn","Mô hình":"Random Forest","Tỷ lệ đúng":0.9077027485578556,"Đúng":2675,"Tổng":2947}]}}</script>
+
+<!-- APPLICATION SCRIPT -->
+<script>
+(() => {
+  const rawDataElem = document.getElementById('har3-data');
+  const data = JSON.parse(rawDataElem.textContent);
+
+  // App State
+  const state = {
+    sample: 2,
+    method: 'RandomForest',
+    frame: 127,
+    playing: false,
+    speed: 1.0,
+    startTime: null,
+    startFrame: 0,
+    raf: 0,
+    autoRotate: false
+  };
+
+  // Formatters
+  const numFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const pctFmt = new Intl.NumberFormat('vi-VN', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  const intFmt = new Intl.NumberFormat('vi-VN');
+
+  // DOM Elements
+  const el = id => document.getElementById(id);
+  const selectActivity = el('select-activity');
+  const selectModel = el('select-model');
+  const btnPlay = el('btn-play');
+  const playSvg = el('play-svg');
+  const playText = el('play-text');
+  const slider = el('timeline-slider');
+  const frameText = el('timeline-frame-text');
+  const timeText = el('timeline-time-text');
+  const subjectInfo = el('subject-info');
+  const themeToggle = el('theme-toggle');
+  const btnAutoRotate = el('btn-auto-rotate');
+  const btnResetCam = el('btn-reset-cam');
+  const btnInfo = el('btn-info');
+  const infoModal = el('info-modal');
+  const btnCloseModal = el('btn-close-modal');
+
+  // Info Modal
+  btnInfo.addEventListener('click', () => {
+    infoModal.classList.add('open');
+    infoModal.setAttribute('aria-hidden', 'false');
+  });
+  btnCloseModal.addEventListener('click', () => {
+    infoModal.classList.remove('open');
+    infoModal.setAttribute('aria-hidden', 'true');
+  });
+  infoModal.addEventListener('click', e => {
+    if (e.target === infoModal) {
+      infoModal.classList.remove('open');
+      infoModal.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // Signal rows lookup
+  function getSignalRows(sensor) {
+    const cfg = data.configs[`signal-${state.sample}-${sensor}`];
+    return cfg ? cfg.rows : [];
+  }
+
+  function normalizeState() {
+    const accRows = getSignalRows('total_acc');
+    const gyroRows = getSignalRows('body_gyro');
+    const len = Math.min(accRows.length || 128, gyroRows.length || 128);
+    state.frame = Math.max(0, Math.min(len - 1, state.frame));
+    return len;
+  }
+
+  // Theme Management
+  function initTheme() {
+    const saved = localStorage.getItem('har-theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+
+  themeToggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('har-theme', next);
+    if (renderer) {
+      renderer.setClearColor(next === 'light' ? 0xe2e8f0 : 0x070b14, 0);
+    }
+  });
+
+  // ==========================================
+  // THREE.JS 3D SCENE & RESPONSIVE STAIRS
+  // ==========================================
+  let scene, camera, renderer, avatarGroup, phoneGroup, accArrow, gyroRingX, gyroRingY, gyroRingZ;
+  let stairsGroup, chairMesh, bedMesh;
+  let isDragging = false, prevPointerX = 0, prevPointerY = 0;
+
+  // Camera LERP targets for smooth transitions
+  const camCurrent = {
+    pos: new THREE.Vector3(1.8, 1.5, 3.0),
+    target: new THREE.Vector3(0, 0.95, 0),
+    yaw: 0.55,
+    pitch: 0.22,
+    radius: 3.5
+  };
+
+  const camDesired = {
+    yaw: 0.55,
+    pitch: 0.22,
+    radius: 3.5,
+    target: new THREE.Vector3(0, 0.95, 0)
+  };
+
+  // Joint references
+  const joints = {
+    pelvis: null,
+    spine: null,
+    chest: null,
+    head: null,
+    leftThigh: null,
+    rightThigh: null,
+    leftCalf: null,
+    rightCalf: null,
+    leftFoot: null,
+    rightFoot: null,
+    leftUpperArm: null,
+    rightUpperArm: null,
+    leftForearm: null,
+    rightForearm: null
+  };
+
+  function init3D() {
+    const container = el('scene-box');
+    const canvas = el('har-canvas-3d');
+    const width = container.clientWidth || 360;
+    const height = container.clientHeight || 340;
+
+    if (typeof THREE === 'undefined') {
+      container.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-muted)">Three.js WebGL đang tải...</div>';
+      return;
+    }
+
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
+    applyCameraCoords();
+
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) {
+      console.warn('WebGL init failed:', e);
+      return;
+    }
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    // Lights
+    const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+    scene.add(ambient);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    dirLight.position.set(3, 7, 5);
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+    rimLight.position.set(-3, 3, -4);
+    scene.add(rimLight);
+
+    buildStage();
+    buildProps();
+    buildAvatar();
+    buildPhoneAndSensors();
+    setup3DControls(canvas, container);
+
+    const ro = new ResizeObserver(() => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    });
+    ro.observe(container);
+
+    animate3D();
+  }
+
+  function buildStage() {
+    const stage = new THREE.Group();
+
+    // Podium base
+    const diskGeo = new THREE.CylinderGeometry(1.4, 1.5, 0.06, 40);
+    const diskMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.3 });
+    const disk = new THREE.Mesh(diskGeo, diskMat);
+    disk.position.y = -0.03;
+    stage.add(disk);
+
+    // Glowing ring
+    const ringGeo = new THREE.RingGeometry(1.38, 1.44, 40);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.003;
+    stage.add(ring);
+
+    scene.add(stage);
+  }
+
+  // CONTINUOUS STAIRS MECHANISM (ALIGNED WITH FOOT STRIKES)
+  const stepCount = 7;
+  const stepW = 0.85, stepH = 0.16, stepD = 0.28;
+  const stepMeshes = [];
+
+  function buildProps() {
+    // 1. STAIRS GROUP
+    stairsGroup = new THREE.Group();
+
+    // Create 7 steps spanning from in front to behind
+    for (let i = 0; i < stepCount; i++) {
+      const sGeo = new THREE.BoxGeometry(stepW, stepH, stepD);
+      const sMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        roughness: 0.35,
+        metalness: 0.45
+      });
+      const step = new THREE.Mesh(sGeo, sMat);
+
+      // Glowing step edge line
+      const edgeGeo = new THREE.BoxGeometry(stepW, 0.015, 0.02);
+      const edgeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const edge = new THREE.Mesh(edgeGeo, edgeMat);
+      edge.position.set(0, stepH / 2, stepD / 2);
+      step.add(edge);
+
+      stairsGroup.add(step);
+      stepMeshes.push(step);
+    }
+    stairsGroup.visible = false;
+    scene.add(stairsGroup);
+
+    // 2. CHAIR (for sitting)
+    chairMesh = new THREE.Group();
+    const seatGeo = new THREE.BoxGeometry(0.52, 0.06, 0.5);
+    const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.4 });
+    const seat = new THREE.Mesh(seatGeo, chairMat);
+    seat.position.set(0, 0.48, 0.04);
+    chairMesh.add(seat);
+
+    const backGeo = new THREE.BoxGeometry(0.48, 0.52, 0.04);
+    const back = new THREE.Mesh(backGeo, chairMat);
+    back.position.set(0, 0.76, -0.2);
+    chairMesh.add(back);
+
+    const legGeo = new THREE.CylinderGeometry(0.018, 0.016, 0.45, 10);
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 });
+    [[-0.2, 0.24, -0.15], [0.2, 0.24, -0.15], [-0.2, 0.24, 0.22], [0.2, 0.24, 0.22]].forEach(pos => {
+      const leg = new THREE.Mesh(legGeo, legMat);
+      leg.position.set(...pos);
+      chairMesh.add(leg);
+    });
+    chairMesh.visible = false;
+    scene.add(chairMesh);
+
+    // 3. BED (for laying)
+    bedMesh = new THREE.Group();
+    const cotGeo = new THREE.BoxGeometry(0.8, 0.22, 1.8);
+    const cotMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+    const cot = new THREE.Mesh(cotGeo, cotMat);
+    cot.position.set(0, 0.11, 0);
+    bedMesh.add(cot);
+
+    const pillowGeo = new THREE.BoxGeometry(0.5, 0.08, 0.28);
+    const pillowMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 });
+    const pillow = new THREE.Mesh(pillowGeo, pillowMat);
+    pillow.position.set(0, 0.25, -0.62);
+    bedMesh.add(pillow);
+
+    bedMesh.visible = false;
+    scene.add(bedMesh);
+  }
+
+  function buildAvatar() {
+    avatarGroup = new THREE.Group();
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.35, metalness: 0.3 });
+    const jointMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.6 });
+    const visorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7, roughness: 0.1, metalness: 0.9 });
+
+    // PELVIS
+    joints.pelvis = new THREE.Group();
+    joints.pelvis.position.set(0, 0.95, 0);
+
+    const pelvisMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.15, 0.19), bodyMat);
+    joints.pelvis.add(pelvisMesh);
+
+    // SPINE & CHEST
+    joints.spine = new THREE.Group();
+    joints.spine.position.set(0, 0.12, 0);
+    joints.pelvis.add(joints.spine);
+
+    const abdomenMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.16, 14), bodyMat);
+    abdomenMesh.position.y = 0.08;
+    joints.spine.add(abdomenMesh);
+
+    joints.chest = new THREE.Group();
+    joints.chest.position.set(0, 0.18, 0);
+    joints.spine.add(joints.chest);
+
+    const chestMesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.21), bodyMat);
+    chestMesh.position.y = 0.11;
+    joints.chest.add(chestMesh);
+
+    // HEAD & VISOR
+    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.09, 12), bodyMat);
+    neckMesh.position.y = 0.26;
+    joints.chest.add(neckMesh);
+
+    joints.head = new THREE.Group();
+    joints.head.position.set(0, 0.34, 0);
+    joints.chest.add(joints.head);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 18), bodyMat);
+    headMesh.scale.set(0.95, 1.15, 1.05);
+    joints.head.add(headMesh);
+
+    const visorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.075, 0.11), visorMat);
+    visorMesh.position.set(0, 0.02, 0.09);
+    joints.head.add(visorMesh);
+
+    // LEGS
+    function makeLeg(side) {
+      const x = side * 0.11;
+      const hipBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), jointMat);
+      hipBall.position.set(x, -0.05, 0);
+      joints.pelvis.add(hipBall);
+
+      const thigh = new THREE.Group();
+      thigh.position.set(x, -0.05, 0);
+      joints.pelvis.add(thigh);
+
+      const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.048, 0.42, 12), bodyMat);
+      thighMesh.position.y = -0.21;
+      thigh.add(thighMesh);
+
+      const kneeBall = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), jointMat);
+      kneeBall.position.set(0, -0.42, 0);
+      thigh.add(kneeBall);
+
+      const calf = new THREE.Group();
+      calf.position.set(0, -0.42, 0);
+      thigh.add(calf);
+
+      const calfMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.42, 12), bodyMat);
+      calfMesh.position.y = -0.21;
+      calf.add(calfMesh);
+
+      const foot = new THREE.Group();
+      foot.position.set(0, -0.42, 0);
+      calf.add(foot);
+
+      const footMesh = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.05, 0.2), bodyMat);
+      footMesh.position.set(0, -0.025, 0.06);
+      foot.add(footMesh);
+
+      return { thigh, calf, foot };
+    }
+
+    const leftLeg = makeLeg(1);
+    const rightLeg = makeLeg(-1);
+    joints.leftThigh = leftLeg.thigh;
+    joints.leftCalf = leftLeg.calf;
+    joints.leftFoot = leftLeg.foot;
+    joints.rightThigh = rightLeg.thigh;
+    joints.rightCalf = rightLeg.calf;
+    joints.rightFoot = rightLeg.foot;
+
+    // ARMS
+    function makeArm(side) {
+      const x = side * 0.21;
+      const shoulderBall = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), jointMat);
+      shoulderBall.position.set(x, 0.18, 0);
+      joints.chest.add(shoulderBall);
+
+      const upperArm = new THREE.Group();
+      upperArm.position.set(x, 0.18, 0);
+      joints.chest.add(upperArm);
+
+      const upperMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.038, 0.3, 12), bodyMat);
+      upperMesh.position.y = -0.15;
+      upperArm.add(upperMesh);
+
+      const elbowBall = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), jointMat);
+      elbowBall.position.set(0, -0.3, 0);
+      upperArm.add(elbowBall);
+
+      const forearm = new THREE.Group();
+      forearm.position.set(0, -0.3, 0);
+      upperArm.add(forearm);
+
+      const foreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.26, 12), bodyMat);
+      foreMesh.position.y = -0.13;
+      forearm.add(foreMesh);
+
+      const handMesh = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), jointMat);
+      handMesh.scale.set(0.8, 1.2, 0.9);
+      handMesh.position.set(0, -0.28, 0);
+      forearm.add(handMesh);
+
+      return { upperArm, forearm };
+    }
+
+    const leftArm = makeArm(1);
+    const rightArm = makeArm(-1);
+    joints.leftUpperArm = leftArm.upperArm;
+    joints.leftForearm = leftArm.forearm;
+    joints.rightUpperArm = rightArm.upperArm;
+    joints.rightForearm = rightArm.forearm;
+
+    avatarGroup.add(joints.pelvis);
+    scene.add(avatarGroup);
+  }
+
+  function buildPhoneAndSensors() {
+    phoneGroup = new THREE.Group();
+    phoneGroup.position.set(0.17, 0.04, 0.03);
+    phoneGroup.rotation.y = 0.22;
+
+    const phoneW = 0.12, phoneH = 0.23, phoneD = 0.02;
+    const bodyGeo = new THREE.BoxGeometry(phoneW, phoneH, phoneD);
+    const phoneMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2, metalness: 0.85 });
+    const phoneMesh = new THREE.Mesh(bodyGeo, phoneMat);
+    phoneGroup.add(phoneMesh);
+
+    const screenGeo = new THREE.PlaneGeometry(phoneW * 0.9, phoneH * 0.85);
+    const screenMat = new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.4,
+      roughness: 0.1,
+      metalness: 0.9
+    });
+    const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+    screenMesh.position.z = phoneD / 2 + 0.001;
+    phoneGroup.add(screenMesh);
+
+    const clipGeo = new THREE.BoxGeometry(phoneW * 1.06, 0.045, phoneD * 1.3);
+    const clipMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+    const clipMesh = new THREE.Mesh(clipGeo, clipMat);
+    phoneGroup.add(clipMesh);
+
+    // Local Axes (Red X, Green Y, Blue Z)
+    function makeAxisArrow(dir, color, length) {
+      const group = new THREE.Group();
+      const shaftGeo = new THREE.CylinderGeometry(0.006, 0.006, length, 8);
+      const shaftMat = new THREE.MeshBasicMaterial({ color });
+      const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+      shaft.position.y = length / 2;
+      group.add(shaft);
+
+      const coneGeo = new THREE.ConeGeometry(0.018, 0.05, 10);
+      const coneMat = new THREE.MeshBasicMaterial({ color });
+      const cone = new THREE.Mesh(coneGeo, coneMat);
+      cone.position.y = length;
+      group.add(cone);
+
+      if (dir === 'x') group.rotation.z = -Math.PI / 2;
+      if (dir === 'z') group.rotation.x = Math.PI / 2;
+      return group;
+    }
+
+    phoneGroup.add(makeAxisArrow('x', 0xef4444, 0.24));
+    phoneGroup.add(makeAxisArrow('y', 0x10b981, 0.24));
+    phoneGroup.add(makeAxisArrow('z', 0x3b82f6, 0.24));
+
+    // Dynamic 3D Acceleration Vector Arrow
+    const accArrowGroup = new THREE.Group();
+    const arrowShaftGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.3, 10);
+    const arrowMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.6,
+      roughness: 0.2,
+      metalness: 0.7
+    });
+    const arrowShaft = new THREE.Mesh(arrowShaftGeo, arrowMat);
+    arrowShaft.position.y = 0.15;
+    accArrowGroup.add(arrowShaft);
+
+    const arrowHeadGeo = new THREE.ConeGeometry(0.03, 0.08, 12);
+    const arrowHead = new THREE.Mesh(arrowHeadGeo, arrowMat);
+    arrowHead.position.y = 0.3;
+    accArrowGroup.add(arrowHead);
+
+    accArrow = accArrowGroup;
+    phoneGroup.add(accArrow);
+
+    // Gyro Rings
+    function makeGyroRing(color, radius, axis) {
+      const ringGeo = new THREE.TorusGeometry(radius, 0.004, 6, 28, Math.PI * 1.5);
+      const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      if (axis === 'x') ring.rotation.y = Math.PI / 2;
+      if (axis === 'y') ring.rotation.x = Math.PI / 2;
+      return ring;
+    }
+
+    gyroRingX = makeGyroRing(0xef4444, 0.14, 'x');
+    gyroRingY = makeGyroRing(0x10b981, 0.16, 'y');
+    gyroRingZ = makeGyroRing(0x3b82f6, 0.18, 'z');
+    phoneGroup.add(gyroRingX);
+    phoneGroup.add(gyroRingY);
+    phoneGroup.add(gyroRingZ);
+
+    joints.pelvis.add(phoneGroup);
+  }
+
+  // --- KINEMATICS & RESPONSIVE STAIR CLIMBING ---
+  function updatePose() {
+    if (!joints.pelvis) return;
+
+    const sample = data.samples[state.sample];
+    const activity = sample ? sample.actual : 1;
+    const t = state.frame / 50;
+    const gaitFreq = 1.65;
+    const phase = t * Math.PI * 2 * gaitFreq;
+
+    // Reset base transforms
+    avatarGroup.position.set(0, 0, 0);
+    avatarGroup.rotation.set(0, 0, 0);
+    joints.pelvis.position.set(0, 0.95, 0);
+    joints.pelvis.rotation.set(0, 0, 0);
+    joints.spine.rotation.set(0, 0, 0);
+    joints.chest.rotation.set(0, 0, 0);
+    joints.head.rotation.set(0, 0, 0);
+
+    // Props visibility
+    const onStairs = (activity === 2 || activity === 3);
+    stairsGroup.visible = onStairs;
+    chairMesh.visible = (activity === 4);
+    bedMesh.visible = (activity === 6);
+
+    if (activity === 1) {
+      // WALKING
+      const swingL = Math.sin(phase) * 0.46;
+      const swingR = Math.sin(phase + Math.PI) * 0.46;
+      const kneeL = Math.max(0, Math.sin(phase)) * 0.52;
+      const kneeR = Math.max(0, Math.sin(phase + Math.PI)) * 0.52;
+      const bob = Math.abs(Math.sin(phase)) * 0.035;
+
+      joints.pelvis.position.y = 0.95 - bob;
+      joints.pelvis.rotation.y = Math.sin(phase) * 0.08;
+
+      joints.leftThigh.rotation.x = swingL;
+      joints.rightThigh.rotation.x = swingR;
+      joints.leftCalf.rotation.x = kneeL;
+      joints.rightCalf.rotation.x = kneeR;
+
+      joints.leftUpperArm.rotation.x = -swingL * 0.65;
+      joints.rightUpperArm.rotation.x = -swingR * 0.65;
+      joints.leftForearm.rotation.x = -0.25;
+      joints.rightForearm.rotation.x = -0.25;
+
+    } else if (activity === 2) {
+      // WALKING UPSTAIRS (SYNCHRONIZED TREADMILL STAIRS)
+      // Normalized step phase tau in [0, 1)
+      const stepPhase = (phase / (Math.PI * 2)) % 1;
+      const tau = (stepPhase + 1) % 1;
+
+      // Leg swings with high knee lift
+      const swingL = Math.sin(phase) * 0.55;
+      const swingR = Math.sin(phase + Math.PI) * 0.55;
+      const kneeL = Math.max(0, Math.sin(phase)) * 0.85;
+      const kneeR = Math.max(0, Math.sin(phase + Math.PI)) * 0.85;
+
+      // Pelvis raises during foot step
+      const stepLift = Math.sin(phase * 2) * 0.04;
+      joints.pelvis.position.set(0, 0.98 + stepLift, 0);
+      joints.spine.rotation.x = 0.16; // Torso leans into stairs
+
+      joints.leftThigh.rotation.x = swingL;
+      joints.rightThigh.rotation.x = swingR;
+      joints.leftCalf.rotation.x = kneeL;
+      joints.rightCalf.rotation.x = kneeR;
+
+      joints.leftUpperArm.rotation.x = -swingL * 0.6;
+      joints.rightUpperArm.rotation.x = -swingR * 0.6;
+      joints.leftForearm.rotation.x = -0.35;
+      joints.rightForearm.rotation.x = -0.35;
+
+      // Position stairs so tread plants firmly under feet and glides continuously
+      const offset = tau * stepD;
+      const yOffset = -tau * stepH;
+      for (let i = 0; i < stepCount; i++) {
+        const idx = i - 3;
+        stepMeshes[i].position.set(0, idx * stepH + yOffset + 0.12, idx * stepD - offset);
+      }
+
+    } else if (activity === 3) {
+      // WALKING DOWNSTAIRS
+      const stepPhase = (phase / (Math.PI * 2)) % 1;
+      const tau = (stepPhase + 1) % 1;
+
+      const swingL = Math.sin(phase) * 0.44;
+      const swingR = Math.sin(phase + Math.PI) * 0.44;
+      const kneeL = Math.max(0, Math.sin(phase)) * 0.55;
+      const kneeR = Math.max(0, Math.sin(phase + Math.PI)) * 0.55;
+
+      joints.pelvis.position.set(0, 0.94 - Math.abs(Math.sin(phase)) * 0.04, 0);
+      joints.spine.rotation.x = -0.06; // Torso upright / slight back
+
+      joints.leftThigh.rotation.x = swingL;
+      joints.rightThigh.rotation.x = swingR;
+      joints.leftCalf.rotation.x = kneeL;
+      joints.rightCalf.rotation.x = kneeR;
+
+      joints.leftUpperArm.rotation.x = -swingL * 0.5;
+      joints.rightUpperArm.rotation.x = -swingR * 0.5;
+
+      // Stairs glide upwards as avatar steps down
+      const offset = tau * stepD;
+      const yOffset = tau * stepH;
+      for (let i = 0; i < stepCount; i++) {
+        const idx = i - 3;
+        stepMeshes[i].position.set(0, idx * stepH + yOffset + 0.12, idx * stepD + offset);
+      }
+
+    } else if (activity === 4) {
+      // SITTING ON CHAIR
+      joints.pelvis.position.set(0, 0.52, 0.05);
+      joints.spine.rotation.x = 0.06;
+
+      joints.leftThigh.rotation.x = -Math.PI / 2 + 0.08;
+      joints.rightThigh.rotation.x = -Math.PI / 2 + 0.08;
+      joints.leftCalf.rotation.x = Math.PI / 2 - 0.08;
+      joints.rightCalf.rotation.x = Math.PI / 2 - 0.08;
+
+      joints.leftUpperArm.rotation.x = 0.35;
+      joints.rightUpperArm.rotation.x = 0.35;
+      joints.leftForearm.rotation.x = -1.1;
+      joints.rightForearm.rotation.x = -1.1;
+
+    } else if (activity === 5) {
+      // STANDING
+      joints.pelvis.position.set(0, 0.95, 0);
+      joints.spine.rotation.x = Math.sin(t * 1.5) * 0.012;
+
+      joints.leftThigh.rotation.x = 0.02;
+      joints.rightThigh.rotation.x = 0.02;
+      joints.leftCalf.rotation.x = 0.02;
+      joints.rightCalf.rotation.x = 0.02;
+
+      joints.leftUpperArm.rotation.x = 0.06;
+      joints.rightUpperArm.rotation.x = 0.06;
+      joints.leftForearm.rotation.x = -0.12;
+      joints.rightForearm.rotation.x = -0.12;
+
+    } else if (activity === 6) {
+      // LAYING ON BED
+      avatarGroup.position.set(0, 0.32, 0);
+      avatarGroup.rotation.x = -Math.PI / 2;
+
+      joints.leftThigh.rotation.x = 0.04;
+      joints.rightThigh.rotation.x = 0.04;
+      joints.leftCalf.rotation.x = 0.04;
+      joints.rightCalf.rotation.x = 0.04;
+
+      joints.leftUpperArm.rotation.x = 0.08;
+      joints.rightUpperArm.rotation.x = 0.08;
+    }
+
+    // DYNAMIC ACCELERATION VECTOR ARROW
+    const accRows = getSignalRows('total_acc');
+    const gyroRows = getSignalRows('body_gyro');
+    if (accRows.length > state.frame) {
+      const acc = accRows[state.frame];
+      const ax = acc[1], ay = acc[2], az = acc[3];
+      const mag = Math.hypot(ax, ay, az);
+
+      if (mag > 0.01) {
+        const dir = new THREE.Vector3(ax, ay, az).normalize();
+        accArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        const arrowScale = Math.min(2.0, Math.max(0.4, mag * 0.85));
+        accArrow.scale.set(1, arrowScale, 1);
+      }
+
+      if (gyroRows.length > state.frame) {
+        const gyro = gyroRows[state.frame];
+        const gx = gyro[1], gy = gyro[2], gz = gyro[3];
+        gyroRingX.rotation.x += gx * 0.05;
+        gyroRingY.rotation.y += gy * 0.05;
+        gyroRingZ.rotation.z += gz * 0.05;
+      }
+    }
+  }
+
+  // --- CAMERA LERP & PRESETS ---
+  function applyCameraCoords() {
+    const x = camCurrent.target.x + camCurrent.radius * Math.sin(camCurrent.yaw) * Math.cos(camCurrent.pitch);
+    const y = camCurrent.target.y + camCurrent.radius * Math.sin(camCurrent.pitch);
+    const z = camCurrent.target.z + camCurrent.radius * Math.cos(camCurrent.yaw) * Math.cos(camCurrent.pitch);
+    camera.position.set(x, y, z);
+    camera.lookAt(camCurrent.target.x, camCurrent.target.y, camCurrent.target.z);
+  }
+
+  function setup3DControls(canvas, container) {
+    canvas.addEventListener('pointerdown', e => {
+      isDragging = true;
+      prevPointerX = e.clientX;
+      prevPointerY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevPointerX;
+      const dy = e.clientY - prevPointerY;
+      camDesired.yaw -= dx * 0.01;
+      camDesired.pitch = Math.max(-0.2, Math.min(1.2, camDesired.pitch + dy * 0.008));
+      prevPointerX = e.clientX;
+      prevPointerY = e.clientY;
+    });
+
+    canvas.addEventListener('pointerup', () => isDragging = false);
+    canvas.addEventListener('pointercancel', () => isDragging = false);
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      camDesired.radius = Math.max(0.4, Math.min(6.5, camDesired.radius + e.deltaY * 0.003));
+    }, { passive: false });
+
+    // Preset buttons
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      if (btn.id === 'btn-auto-rotate' || btn.id === 'btn-reset-cam') return;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.dataset.cam;
+
+        if (mode === 'perspective') {
+          camDesired.target.set(0, 0.95, 0);
+          camDesired.radius = 3.5; camDesired.yaw = 0.55; camDesired.pitch = 0.22;
+        } else if (mode === 'phone') {
+          // TRUE MACRO CLOSE-UP ON WAIST & SMARTPHONE SENSOR
+          camDesired.target.set(0.18, 0.95, 0.04);
+          camDesired.radius = 0.65; camDesired.yaw = 0.35; camDesired.pitch = 0.12;
+        } else if (mode === 'side') {
+          camDesired.target.set(0, 0.95, 0);
+          camDesired.radius = 3.6; camDesired.yaw = Math.PI / 2; camDesired.pitch = 0.05;
+        } else if (mode === 'front') {
+          camDesired.target.set(0, 0.95, 0);
+          camDesired.radius = 3.5; camDesired.yaw = 0; camDesired.pitch = 0.08;
+        } else if (mode === 'top') {
+          camDesired.target.set(0, 0, 0);
+          camDesired.radius = 3.8; camDesired.yaw = 0; camDesired.pitch = 1.35;
+        }
+      });
+    });
+
+    btnAutoRotate.addEventListener('click', () => {
+      state.autoRotate = !state.autoRotate;
+      btnAutoRotate.classList.toggle('active', state.autoRotate);
+    });
+
+    btnResetCam.addEventListener('click', () => {
+      camDesired.target.set(0, 0.95, 0);
+      camDesired.radius = 3.5; camDesired.yaw = 0.55; camDesired.pitch = 0.22;
+      document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+      const defBtn = document.querySelector('.cam-btn[data-cam="perspective"]');
+      if (defBtn) defBtn.classList.add('active');
+    });
+  }
+
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+
+    if (state.autoRotate && !isDragging) {
+      camDesired.yaw += 0.005;
+    }
+
+    // Smooth LERP camera interpolation
+    camCurrent.yaw += (camDesired.yaw - camCurrent.yaw) * 0.12;
+    camCurrent.pitch += (camDesired.pitch - camCurrent.pitch) * 0.12;
+    camCurrent.radius += (camDesired.radius - camCurrent.radius) * 0.12;
+    camCurrent.target.lerp(camDesired.target, 0.12);
+
+    applyCameraCoords();
+    updatePose();
+
+    if (renderer && scene && camera) {
+      renderer.render(scene, camera);
+    }
+  }
+
+  // ==========================================
+  // REAL-TIME SIGNAL CHARTS (SVG ENGINE)
+  // ==========================================
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const signalGraphs = [];
+
+  function initSignals() {
+    signalGraphs.push(createSignal('svg-acc-wrap', 'total_acc', [-2.5, 2.5]));
+    signalGraphs.push(createSignal('svg-gyro-wrap', 'body_gyro', [-3.5, 3.5]));
+  }
+
+  function createSignal(containerId, sensor, defaultDomain) {
+    const wrap = el(containerId);
+    wrap.innerHTML = '';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'signal-svg');
+    wrap.appendChild(svg);
+
+    const graph = { wrap, svg, sensor, defaultDomain, rows: [] };
+
+    let isScrubbingSvg = false;
+    function handleSvgScrub(e) {
+      const rect = svg.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (graph.pxInv) {
+        pausePlayback();
+        const t = graph.pxInv(clickX);
+        state.frame = Math.max(0, Math.min(graph.rows.length - 1, Math.round(t * 50)));
+        syncAllUI();
+      }
+    }
+
+    svg.addEventListener('pointerdown', e => {
+      isScrubbingSvg = true;
+      svg.setPointerCapture(e.pointerId);
+      handleSvgScrub(e);
+    });
+    svg.addEventListener('pointermove', e => {
+      if (isScrubbingSvg) handleSvgScrub(e);
+    });
+    svg.addEventListener('pointerup', () => isScrubbingSvg = false);
+    svg.addEventListener('pointercancel', () => isScrubbingSvg = false);
+
+    const ro = new ResizeObserver(() => drawSignalChart(graph));
+    ro.observe(wrap);
+
+    return graph;
+  }
+
+  function drawSignalChart(g) {
+    const config = data.configs[`signal-${state.sample}-${g.sensor}`];
+    if (!config || !config.rows) return;
+
+    g.rows = config.rows;
+    const w = g.wrap.clientWidth || 340;
+    const h = g.wrap.clientHeight || 75;
+    const left = 28, right = Math.max(left + 20, w - 8), top = 6, bottom = h - 14;
+
+    g.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    g.svg.replaceChildren();
+
+    const [lo, hi] = config.spec ? config.spec.yDomain : g.defaultDomain;
+    const px = t => left + (t / 2.54) * (right - left);
+    const py = v => bottom - ((v - lo) / (hi - lo)) * (bottom - top);
+    const pxInv = x => ((x - left) / (right - left)) * 2.54;
+    g.px = px; g.py = py; g.pxInv = pxInv;
+
+    // Grid lines
+    [lo, 0, hi].forEach(val => {
+      const line = document.createElementNS(svgNS, 'line');
+      line.setAttribute('x1', left);
+      line.setAttribute('y1', py(val));
+      line.setAttribute('x2', right);
+      line.setAttribute('y2', py(val));
+      line.setAttribute('class', val === 0 ? 'signal-zero' : 'signal-grid');
+      g.svg.appendChild(line);
+
+      const label = document.createElementNS(svgNS, 'text');
+      label.setAttribute('x', left - 3);
+      label.setAttribute('y', py(val) + 3);
+      label.setAttribute('text-anchor', 'end');
+      label.setAttribute('class', 'signal-axis-text');
+      label.textContent = val.toFixed(1);
+      g.svg.appendChild(label);
+    });
+
+    // Time marks
+    [0, 1.28, 2.54].forEach(t => {
+      const text = document.createElementNS(svgNS, 'text');
+      text.setAttribute('x', px(t));
+      text.setAttribute('y', h - 2);
+      text.setAttribute('text-anchor', t === 0 ? 'start' : t === 2.54 ? 'end' : 'middle');
+      text.setAttribute('class', 'signal-axis-text');
+      text.textContent = t.toFixed(2) + 's';
+      g.svg.appendChild(text);
+    });
+
+    // Tri-axial Curves
+    const axisColors = ['var(--axis-x)', 'var(--axis-y)', 'var(--axis-z)'];
+    for (let axis = 0; axis < 3; axis++) {
+      const path = document.createElementNS(svgNS, 'path');
+      const d = g.rows.map((r, i) => `${i ? 'L' : 'M'}${px(r[0]).toFixed(1)},${py(r[axis + 1]).toFixed(1)}`).join(' ');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', axisColors[axis]);
+      path.setAttribute('stroke-width', '1.5');
+      path.setAttribute('stroke-linejoin', 'round');
+      g.svg.appendChild(path);
+    }
+
+    // Playhead cursor
+    g.cursor = document.createElementNS(svgNS, 'line');
+    g.cursor.setAttribute('y1', top);
+    g.cursor.setAttribute('y2', bottom);
+    g.cursor.setAttribute('class', 'signal-cursor');
+    g.svg.appendChild(g.cursor);
+
+    // Live coordinate markers
+    g.markers = [0, 1, 2].map(axis => {
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('r', '3');
+      dot.setAttribute('fill', 'var(--bg-page)');
+      dot.setAttribute('stroke', axisColors[axis]);
+      dot.setAttribute('stroke-width', '1.8');
+      g.svg.appendChild(dot);
+      return dot;
+    });
+
+    updateSignalCursor(g);
+  }
+
+  function updateSignalCursor(g) {
+    if (!g.cursor || !g.rows || g.rows.length === 0) return;
+    const idx = Math.max(0, Math.min(g.rows.length - 1, state.frame));
+    const row = g.rows[idx];
+    const x = g.px(row[0]);
+
+    g.cursor.setAttribute('x1', x);
+    g.cursor.setAttribute('x2', x);
+
+    g.markers.forEach((dot, axis) => {
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', g.py(row[axis + 1]));
+    });
+  }
+
+  function syncAllSignals() {
+    signalGraphs.forEach(g => updateSignalCursor(g));
+  }
+
+  // ==========================================
+  // READOUTS, PREDICTION & ANALYTICS UI
+  // ==========================================
+  function updateTelemetryReadouts() {
+    const accRows = getSignalRows('total_acc');
+    const gyroRows = getSignalRows('body_gyro');
+    const idx = state.frame;
+
+    if (accRows.length > idx) {
+      const ax = accRows[idx][1], ay = accRows[idx][2], az = accRows[idx][3];
+      el('val-ax').textContent = numFmt.format(ax);
+      el('val-ay').textContent = numFmt.format(ay);
+      el('val-az').textContent = numFmt.format(az);
+      const accMag = Math.hypot(ax, ay, az);
+      el('hud-acc-mag').textContent = accMag.toFixed(2) + ' g';
+    }
+
+    if (gyroRows.length > idx) {
+      const gx = gyroRows[idx][1], gy = gyroRows[idx][2], gz = gyroRows[idx][3];
+      el('val-gx').textContent = numFmt.format(gx);
+      el('val-gy').textContent = numFmt.format(gy);
+      el('val-gz').textContent = numFmt.format(gz);
+      const gyroMag = Math.hypot(gx, gy, gz);
+      el('hud-gyro-mag').textContent = gyroMag.toFixed(2) + ' rad/s';
+    }
+
+    slider.value = idx;
+    frameText.textContent = `${idx + 1}/128`;
+    timeText.textContent = `${(idx / 50).toFixed(2)}s`;
+  }
+
+  function updatePredictionCard() {
+    const sample = data.samples[state.sample];
+    if (!sample) return;
+
+    const actualClass = sample.actual;
+    const predClass = sample.prediction[state.method];
+    const isCorrect = (actualClass === predClass);
+
+    const banner = el('prediction-banner');
+    const badge = el('pred-badge');
+    const className = el('pred-class-name');
+    const explanation = el('pred-explanation-text');
+    const modelName = el('pred-model-name');
+
+    modelName.textContent = state.method === 'RandomForest' ? 'Random Forest (150 cây)' : 'KNN (15 láng giềng)';
+
+    if (isCorrect) {
+      banner.className = 'prediction-banner correct';
+      badge.className = 'pred-badge badge-correct';
+      badge.textContent = 'Chính xác';
+      className.textContent = data.labels[predClass];
+    } else {
+      banner.className = 'prediction-banner incorrect';
+      badge.className = 'pred-badge badge-incorrect';
+      badge.textContent = 'Sai lệch';
+      className.textContent = `${data.labels[predClass]} (Thực tế: ${data.labels[actualClass]})`;
+    }
+
+    const explanations = {
+      1: 'Đi bộ: Tín hiệu gia tốc dao động tuần hoàn nhịp bước (~1.7 Hz), biên độ cân bằng giữa các sải chân.',
+      2: 'Lên cầu thang: Lực tác động dọc thân tăng mạnh khi nhấc gối đẩy cơ thể lên bậc thang trên.',
+      3: 'Xuống cầu thang: Lực tiếp đất có độ giật cao hơn khi chân tiếp chạm bậc thang dưới.',
+      4: 'Ngồi: Trọng lực 1g giữ ổn định, rung lắc động gần bằng 0. Dễ nhầm với Đứng nếu góc nghiêng thắt lưng tương đồng.',
+      5: 'Đứng: Tư thế thẳng đứng với trọng lực 1g hướng chủ yếu dọc trục Y của điện thoại. Độ rung rất thấp.',
+      6: 'Nằm: Trục trọng lực 1g xoay 90 độ sang trục ngang hoặc trước/sau, giúp AI nhận diện chính xác 100%!'
+    };
+
+    if (state.sample === 6) {
+      explanation.textContent = 'Mẫu nhầm lẫn thực tế: Người ngồi thẳng lưng, góc nghiêng điện thoại ở thắt lưng tương đồng với Đứng, dẫn đến mô hình dự đoán nhầm.';
+    } else {
+      explanation.textContent = explanations[actualClass] || 'Mô hình phân loại dựa trên 561 đặc trưng thời gian và tần số.';
+    }
+
+    // Probabilities
+    const probConfig = data.configs[`model-${state.sample}-${state.method}`];
+    const barsWrap = el('probability-bars');
+    barsWrap.innerHTML = '';
+
+    if (probConfig && probConfig.rows) {
+      probConfig.rows.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+
+        const label = document.createElement('span');
+        const isTarget = (r['Hoạt động'] === data.labels[predClass]);
+        label.className = `bar-label ${isTarget ? 'active-label' : ''}`;
+        label.textContent = r['Hoạt động'];
+
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        const fill = document.createElement('div');
+        fill.className = `bar-fill ${isTarget ? 'active-fill' : ''}`;
+        fill.style.width = (r['Điểm'] * 100).toFixed(1) + '%';
+        track.appendChild(fill);
+
+        const val = document.createElement('span');
+        val.className = `bar-val ${isTarget ? 'active-val' : ''}`;
+        val.textContent = pctFmt.format(r['Điểm']);
+
+        row.append(label, track, val);
+        barsWrap.appendChild(row);
+      });
+    }
+
+    // Global Test Accuracy Note
+    const expKey = state.method === 'RandomForest' ? 'RandomForest_standardized' : 'KNN_original';
+    const metric = data.metrics.find(m => m.experiment === expKey);
+    if (metric) {
+      el('global-metrics-note').innerHTML = `
+        <strong>Độ chính xác toàn tập Test:</strong> ${pctFmt.format(metric.accuracy)} (F1 Macro ${pctFmt.format(metric.f1_macro)})
+      `;
+    }
+
+    // 3 Key Features
+    const featConfig = data.configs[`features-${state.sample}`];
+    const featWrap = el('features-display');
+    featWrap.innerHTML = '';
+    if (featConfig && featConfig.rows) {
+      featConfig.rows.forEach(f => {
+        const card = document.createElement('div');
+        card.className = 'feature-card';
+        card.innerHTML = `
+          <span class="feature-label">${f['Dấu hiệu']}</span>
+          <span class="feature-val">${numFmt.format(f['Giá trị'])}</span>
+        `;
+        featWrap.appendChild(card);
+      });
+    }
+
+    subjectInfo.textContent = `${data.labels[actualClass]} · Người #${sample.subject} · Cửa sổ #${sample.row + 1}`;
+  }
+
+  function updateAnalyticalCards() {
+    // 1. Classes Distribution (Compact)
+    const classesCfg = data.configs.classes;
+    const distWrap = el('classes-distribution-bars');
+    distWrap.innerHTML = '';
+    if (classesCfg && classesCfg.rows) {
+      const maxCount = Math.max(...classesCfg.rows.map(r => r['Cửa sổ']));
+      classesCfg.rows.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+
+        const label = document.createElement('span');
+        label.className = 'bar-label';
+        label.textContent = r['Hoạt động'];
+
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = (r['Cửa sổ'] / maxCount * 100).toFixed(1) + '%';
+        track.appendChild(fill);
+
+        const val = document.createElement('span');
+        val.className = 'bar-val';
+        val.textContent = intFmt.format(r['Cửa sổ']);
+
+        row.append(label, track, val);
+        distWrap.appendChild(row);
+      });
+    }
+
+    // 2. People Chips
+    const trainWrap = el('train-people-chips');
+    const testWrap = el('test-people-chips');
+    trainWrap.innerHTML = '';
+    testWrap.innerHTML = '';
+
+    const currentSubject = data.samples[state.sample] ? data.samples[state.sample].subject : -1;
+
+    data.trainPeople.forEach(id => {
+      const chip = document.createElement('span');
+      chip.className = `person-chip train ${id === currentSubject ? 'active-subject' : ''}`;
+      chip.textContent = id;
+      trainWrap.appendChild(chip);
+    });
+
+    data.testPeople.forEach(id => {
+      const chip = document.createElement('span');
+      chip.className = `person-chip test ${id === currentSubject ? 'active-subject' : ''}`;
+      chip.textContent = id;
+      testWrap.appendChild(chip);
+    });
+
+    // 3. Benchmark Table
+    const tbody = el('benchmark-tbody');
+    tbody.innerHTML = '';
+    const variants = [
+      { key: 'original', label: '561 gốc' },
+      { key: 'standardized', label: '561 chuẩn hóa' },
+      { key: 'selected', label: '120 chọn lọc (ANOVA)' }
+    ];
+
+    variants.forEach(v => {
+      const tr = document.createElement('tr');
+      if (v.key === 'standardized') tr.className = 'highlight';
+
+      const knnMetric = data.metrics.find(m => m.family === 'KNN' && m.variant === v.key);
+      const rfMetric = data.metrics.find(m => m.family === 'RandomForest' && m.variant === v.key);
+
+      tr.innerHTML = `
+        <td>${v.label}</td>
+        <td class="num">${knnMetric ? pctFmt.format(knnMetric.accuracy) : '—'}</td>
+        <td class="num">${rfMetric ? pctFmt.format(rfMetric.accuracy) : '—'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function syncAllUI() {
+    normalizeState();
+    updateTelemetryReadouts();
+    syncAllSignals();
+    updatePose();
+  }
+
+  function onActivityOrModelChange() {
+    normalizeState();
+    signalGraphs.forEach(g => drawSignalChart(g));
+    updatePredictionCard();
+    updateAnalyticalCards();
+    syncAllUI();
+  }
+
+  // ==========================================
+  // PLAYBACK CONTROLLER
+  // ==========================================
+  function pausePlayback() {
+    state.playing = false;
+    cancelAnimationFrame(state.raf);
+    btnPlay.classList.remove('playing');
+    playSvg.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+    playText.textContent = 'Phát';
+  }
+
+  function startPlayback() {
+    const len = normalizeState();
+    if (state.frame >= len - 1) state.frame = 0;
+    state.startFrame = state.frame;
+    state.startTime = null;
+    state.playing = true;
+    btnPlay.classList.add('playing');
+    playSvg.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    playText.textContent = 'Dừng';
+    state.raf = requestAnimationFrame(timelineTick);
+  }
+
+  function timelineTick(now) {
+    if (!state.playing) return;
+    if (state.startTime === null) state.startTime = now;
+
+    const elapsedSec = (now - state.startTime) / 1000 * state.speed;
+    const len = normalizeState();
+    const currentFrame = Math.round(state.startFrame + elapsedSec * 50);
+
+    if (currentFrame < len) {
+      state.frame = currentFrame;
+      updateTelemetryReadouts();
+      syncAllSignals();
+      updatePose();
+      state.raf = requestAnimationFrame(timelineTick);
+    } else {
+      state.frame = len - 1;
+      syncAllUI();
+      pausePlayback();
+    }
+  }
+
+  btnPlay.addEventListener('click', () => {
+    if (state.playing) pausePlayback();
+    else startPlayback();
+  });
+
+  slider.addEventListener('input', e => {
+    pausePlayback();
+    state.frame = parseInt(e.target.value, 10);
+    syncAllUI();
+  });
+
+  selectActivity.addEventListener('change', e => {
+    pausePlayback();
+    state.sample = parseInt(e.target.value, 10);
+    onActivityOrModelChange();
+  });
+
+  selectModel.addEventListener('change', e => {
+    pausePlayback();
+    state.method = e.target.value;
+    onActivityOrModelChange();
+  });
+
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.speed = parseFloat(btn.dataset.speed) || 1.0;
+    });
+  });
+
+  // INIT
+  initTheme();
+  init3D();
+  initSignals();
+  onActivityOrModelChange();
+
+})();
+</script>
+</body>
+</html>

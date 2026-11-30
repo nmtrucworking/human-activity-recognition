@@ -1,0 +1,37 @@
+feature,activity,median
+f001_tBodyAcc-mean()-X,Đi bộ,0.27458217500000004
+f001_tBodyAcc-mean()-X,Lên cầu thang,0.26666563
+f001_tBodyAcc-mean()-X,Xuống cầu thang,0.28495505
+f001_tBodyAcc-mean()-X,Ngồi,0.27730597
+f001_tBodyAcc-mean()-X,Đứng,0.277506935
+f001_tBodyAcc-mean()-X,Nằm,0.27694629
+f004_tBodyAcc-std()-X,Đi bộ,-0.325331645
+f004_tBodyAcc-std()-X,Lên cầu thang,-0.23449858
+f004_tBodyAcc-std()-X,Xuống cầu thang,0.14280763
+f004_tBodyAcc-std()-X,Ngồi,-0.99349021
+f004_tBodyAcc-std()-X,Đứng,-0.99417199
+f004_tBodyAcc-std()-X,Nằm,-0.98277486
+f041_tGravityAcc-mean()-X,Đi bộ,0.94325517
+f041_tGravityAcc-mean()-X,Lên cầu thang,0.89064402
+f041_tGravityAcc-mean()-X,Xuống cầu thang,0.931674635
+f041_tGravityAcc-mean()-X,Ngồi,0.925536735
+f041_tGravityAcc-mean()-X,Đứng,0.9534983
+f041_tGravityAcc-mean()-X,Nằm,-0.35827174
+f042_tGravityAcc-mean()-Y,Đi bộ,-0.21157004499999998
+f042_tGravityAcc-mean()-Y,Lên cầu thang,-0.30375896
+f042_tGravityAcc-mean()-Y,Xuống cầu thang,-0.17283069499999998
+f042_tGravityAcc-mean()-Y,Ngồi,0.0919516765
+f042_tGravityAcc-mean()-Y,Đứng,-0.18543965
+f042_tGravityAcc-mean()-Y,Nằm,0.7127728
+f124_tBodyGyro-std()-X,Đi bộ,-0.4874386
+f124_tBodyGyro-std()-X,Lên cầu thang,-0.48077263
+f124_tBodyGyro-std()-X,Xuống cầu thang,-0.34036065
+f124_tBodyGyro-std()-X,Ngồi,-0.992828445
+f124_tBodyGyro-std()-X,Đứng,-0.977275525
+f124_tBodyGyro-std()-X,Nằm,-0.98539782
+f266_fBodyAcc-mean()-X,Đi bộ,-0.2960861
+f266_fBodyAcc-mean()-X,Lên cầu thang,-0.29880176
+f266_fBodyAcc-mean()-X,Xuống cầu thang,0.07935381550000001
+f266_fBodyAcc-mean()-X,Ngồi,-0.99287685
+f266_fBodyAcc-mean()-X,Đứng,-0.99289441
+f266_fBodyAcc-mean()-X,Nằm,-0.98524884

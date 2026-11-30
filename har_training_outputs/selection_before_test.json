@@ -1,0 +1,46 @@
+{
+  "criterion": "mean grouped CV macro-F1; tie: fewer features then experiment ID",
+  "family_champions": {
+    "KNN": "KNN_original",
+    "RandomForest": "RandomForest_standardized"
+  },
+  "overall_champion": "RandomForest_standardized",
+  "experiments": [
+    {
+      "experiment": "KNN_original",
+      "n_features": 561,
+      "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"distance\"}",
+      "cv_f1_macro": 0.8918208257224226
+    },
+    {
+      "experiment": "KNN_standardized",
+      "n_features": 561,
+      "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"distance\"}",
+      "cv_f1_macro": 0.8668135822946806
+    },
+    {
+      "experiment": "KNN_selected",
+      "n_features": 120,
+      "best_params": "{\"classifier__n_neighbors\": 7, \"classifier__weights\": \"distance\", \"selection__k\": 120}",
+      "cv_f1_macro": 0.8636967131675447
+    },
+    {
+      "experiment": "RandomForest_original",
+      "n_features": 561,
+      "best_params": "{\"classifier__max_depth\": 20, \"classifier__min_samples_leaf\": 1}",
+      "cv_f1_macro": 0.9005090876629622
+    },
+    {
+      "experiment": "RandomForest_standardized",
+      "n_features": 561,
+      "best_params": "{\"classifier__max_depth\": null, \"classifier__min_samples_leaf\": 2}",
+      "cv_f1_macro": 0.9010147799036803
+    },
+    {
+      "experiment": "RandomForest_selected",
+      "n_features": 120,
+      "best_params": "{\"classifier__max_depth\": 20, \"classifier__min_samples_leaf\": 1, \"selection__k\": 120}",
+      "cv_f1_macro": 0.8670023661325379
+    }
+  ]
+}
