@@ -1,2 +1,29 @@
-data
-.venv
+# Dataset & raw storage
+data/
+uci_har_data/
+*.zip
+
+# Virtual environment & IDE
+.venv/
+venv/
+ENV/
+env/
+.env
+.idea/
+.vscode/
+
+# OS specific files
+.DS_Store
+*/.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Python cache & build
+__pycache__/
+*.py[cod]
+*$py.class
+*.ipynb_checkpoints/
+.pytest_cache/
+
+# Node modules
+node_modules/

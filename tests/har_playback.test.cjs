@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'har-de-hieu.inline.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'har-de-hieu.inline.html'), 'utf8');
 function helper(name) {
   const match = html.match(new RegExp(`    function ${name}\\([^]*?\\n    \\}`));
   assert.ok(match, `Missing ${name}`);
@@ -21,7 +21,7 @@ test('first animation callback cannot select the -1 row (reported TypeError)', (
   const reading = data.configs['signal-2-total_acc'].rows[frame];
   assert.equal(reading[1], data.configs['signal-2-total_acc'].rows[0][1]);
   assert.ok(!html.includes('startTime=performance.now()'));
-  assert.ok(html.includes('if(startTime===null)startTime=now;'));
+  assert.ok(html.includes('if (state.startTime === null) state.startTime = now;'));
 });
 
 test('playback supports resume and clamps a delayed callback to the last measurement', () => {

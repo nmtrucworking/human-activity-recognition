@@ -57,7 +57,13 @@ class HARSignals:
 def locate_dataset(root: str | Path) -> Path:
     """Accept dataset root OR its parent containing 'UCI HAR Dataset'."""
     root = Path(root).expanduser()
-    choices = [root, root / 'UCI HAR Dataset', root / 'UCI_HAR_Dataset']
+    choices = [
+        root,
+        root / 'UCI HAR Dataset',
+        root / 'UCI_HAR_Dataset',
+        Path('..') / root,
+        Path('..') / root / 'UCI HAR Dataset',
+    ]
     for candidate in choices:
         if (candidate / 'train' / 'Inertial Signals' / 'total_acc_x_train.txt').is_file():
             return candidate
@@ -305,11 +311,19 @@ def save_fig(fig, output: str | Path):
     return p
 
 
-def create_all_figures(root: str | Path = 'data', output_dir: str | Path = 'uci_har_figures',
+def default_output_dir() -> Path:
+    if Path('outputs/figures').exists() or Path('outputs').exists():
+        return Path('outputs/figures')
+    if Path('../outputs/figures').exists() or Path('../outputs').exists():
+        return Path('../outputs/figures')
+    return Path('outputs/figures')
+
+
+def create_all_figures(root: str | Path = 'data', output_dir: str | Path | None = None,
                        split: str = 'train', index: int = 0):
     """Save figures sourced from actual UCI HAR, except labeled timing schematic."""
     data = load_uci_har(root, split=split)
-    output_dir = Path(output_dir)
+    output_dir = Path(output_dir) if output_dir is not None else default_output_dir()
     plots = {
         '01_accelerometer_xyz.png': plot_sensor_xyz(data, index, 'total_acc'),
         '02_gyroscope_xyz.png': plot_sensor_xyz(data, index, 'body_gyro'),
@@ -338,7 +352,7 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Vẽ biểu đồ tín hiệu gốc UCI HAR')
     parser.add_argument('--data', default='data', help='Đường dẫn thư mục chứa UCI HAR Dataset')
-    parser.add_argument('--out', default='uci_har_figures', help='Thư mục lưu hình PNG')
+    parser.add_argument('--out', default=None, help='Thư mục lưu hình PNG (mặc định: outputs/figures)')
     parser.add_argument('--split', choices=['train', 'test'], default='train')
     parser.add_argument('--index', type=int, default=0, help='Index cửa sổ cần vẽ')
     args = parser.parse_args()

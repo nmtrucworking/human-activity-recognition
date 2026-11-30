@@ -1330,6 +1330,25 @@
   });
 
   // Signal rows lookup
+    function boundedIndex(val, length, fallback) {
+      if (!Number.isFinite(length) || length <= 0) {
+        throw new RangeError('Invalid length');
+      }
+      var target = (typeof val === 'number' && Number.isFinite(val)) ? val : fallback;
+      if (typeof target !== 'number' || !Number.isFinite(target)) target = 0;
+      var idx = Math.floor(target);
+      return Math.max(0, Math.min(length - 1, idx));
+    }
+
+    function frameForTimestamp(now, startTime, startFrame, length) {
+      if (!Number.isFinite(now) || !Number.isFinite(startTime) || !Number.isFinite(length) || length <= 0) {
+        return 0;
+      }
+      var elapsedSec = Math.max(0, (now - startTime) / 1000);
+      var currentFrame = Math.floor((startFrame || 0) + elapsedSec * 50);
+      return Math.max(0, Math.min(length - 1, currentFrame));
+    }
+
   function getSignalRows(sensor) {
     const cfg = data.configs[`signal-${state.sample}-${sensor}`];
     return cfg ? cfg.rows : [];
