@@ -1,0 +1,36 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt,oneside]{report}
+\input{config/metadata}
+\input{config/preamble}
+\begin{document}
+\pagenumbering{roman}
+\hypersetup{pageanchor=false}
+\input{frontmatter/cover}
+\clearpage
+\hypersetup{pageanchor=true}
+\setcounter{page}{2}
+\input{frontmatter/cover-inner}
+\input{frontmatter/acknowledgements}
+\input{frontmatter/evaluation}
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{MỤC LỤC}
+\tableofcontents
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}
+\listoftables
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{DANH MỤC HÌNH}
+\listoffigures
+\input{frontmatter/abbreviations}
+\input{frontmatter/task}
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/01-introduction}
+\input{chapters/02-theory}
+\input{chapters/03-methodology}
+\input{chapters/04-results}
+\input{chapters/05-conclusion}
+\clearpage
+\printbibliography[heading=bibintoc,title={DANH MỤC TÀI LIỆU THAM KHẢO}]
+\input{appendices/appendix}
+\end{document}

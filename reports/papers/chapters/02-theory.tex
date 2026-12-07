@@ -1,0 +1,31 @@
+\chapter{Cơ sở lý thuyết}\label{ch:theory}
+\section{Nhận diện hoạt động con người và dữ liệu cảm biến}
+\subsection{Gia tốc kế và con quay hồi chuyển}
+Gia tốc kế ghi nhận gia tốc theo các trục; con quay hồi chuyển đo vận tốc góc. Hai nhóm tín hiệu hỗ trợ phân biệt chuyển động và tư thế. \todo{Mô tả trục đo, đơn vị, tần số lấy mẫu và cách đeo điện thoại theo README UCI-HAR.}
+\subsection{Trích xuất đặc trưng và lựa chọn đặc trưng}
+Trích xuất đặc trưng biến đổi tín hiệu thành biểu diễn mới; lựa chọn đặc trưng giữ lại một tập con các biến đã có. \todo{Giải thích miền thời gian, miền tần số và các thống kê của bộ dữ liệu.}
+\section{Tiền xử lý dữ liệu}
+\subsection{Thống kê mô tả và chất lượng dữ liệu}
+Các độ đo trung bình, phương sai, tứ phân vị và IQR hỗ trợ nhận diện phân phối, nhiễu và ngoại lệ \cite{lecture-cleaning}. Quy tắc IQR xác định các quan sát cần khảo sát thêm qua khoảng $[Q_1-1.5IQR,Q_3+1.5IQR]$ với $IQR=Q_3-Q_1$; không mặc nhiên xem mọi điểm ngoài khoảng là lỗi.
+\subsection{Chuẩn hóa đặc trưng}
+Với đặc trưng $j$, phép chuẩn hóa Z-score \cite{lecture-scaling} được biểu diễn bằng
+\begin{equation}z_{ij}=\frac{x_{ij}-\mu_j}{\sigma_j}.\label{eq:zscore}\end{equation}
+Trong đó $\mu_j$ và $\sigma_j$ được ước lượng từ dữ liệu huấn luyện. \todo{Trình bày StandardScaler, thuộc tính phương sai bằng 0 và sự khác biệt với Min-Max Scaling.}
+\subsection{Tương quan Pearson và lựa chọn đặc trưng}
+\begin{equation}r_{xy}=\frac{\sum_{i=1}^{n}(x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^{n}(x_i-\bar x)^2\sum_{i=1}^{n}(y_i-\bar y)^2}}.\label{eq:pearson}\end{equation}
+Tương quan Pearson phản ánh liên hệ tuyến tính; tương quan cao không đủ để khẳng định một biến không có giá trị dự báo. \todo{Nêu quy tắc giữ/bỏ biến và phương pháp lựa chọn dự kiến.}
+\section{Mô hình phân loại}
+\subsection{K-Nearest Neighbors}
+KNN phân loại dựa trên các láng giềng gần nhất. Với khoảng cách Euclid:
+\begin{equation}d(\mathbf{x},\mathbf{z})=\sqrt{\sum_{j=1}^{p}(x_j-z_j)^2}.\end{equation}
+\todo{Mô tả k, trọng số, quy tắc dự đoán và ảnh hưởng của số chiều.}
+\subsection{Random Forest}
+Random Forest kết hợp dự đoán của nhiều cây quyết định. \todo{Trình bày bootstrap, tập đặc trưng ngẫu nhiên tại nút, n\_estimators và max\_depth.}
+\section{Các độ đo đánh giá}
+Với bài toán nhiều lớp, Precision, Recall và F1 được tính theo từng lớp theo cách one-vs-rest:
+\begin{align}
+\mathrm{Accuracy}&=\frac{\sum_c TP_c}{N},\\
+P_c&=\frac{TP_c}{TP_c+FP_c},\qquad R_c=\frac{TP_c}{TP_c+FN_c},\\
+F1_c&=\frac{2P_cR_c}{P_c+R_c},\qquad F1_{\mathrm{macro}}=\frac{1}{C}\sum_{c=1}^{C}F1_c.
+\end{align}
+\todo{Giải thích mẫu số bằng 0, macro-average và confusion matrix; ghi cấu hình đo thời gian.}

@@ -1,0 +1,14 @@
+\appendix
+\clearpage
+\chapter*{PHỤ LỤC}\phantomsection\addcontentsline{toc}{chapter}{PHỤ LỤC}
+\section*{PHỤ LỤC A. DANH MỤC ĐẶC TRƯNG}
+\phantomsection\addcontentsline{toc}{section}{PHỤ LỤC A. DANH MỤC ĐẶC TRƯNG}
+\todo{Bổ sung danh sách đặc trưng được chọn, chỉ số gốc, tên, nhóm tín hiệu và lý do giữ/bỏ; có thể nhập bảng longtable từ tệp xuất tự động.}
+\section*{PHỤ LỤC B. MÃ NGUỒN VÀ TÁI LẬP}
+\phantomsection\addcontentsline{toc}{section}{PHỤ LỤC B. MÃ NGUỒN VÀ TÁI LẬP}
+\noindent Kho mã nguồn:\par\noindent\url{https://github.com/nmtrucworking/human-activity-recognition}.
+\todo{Ghi commit SHA thực tế, hướng dẫn chạy từ README, tham số, môi trường và đường dẫn kết quả. Không xem URL repository là bằng chứng đã chạy thực nghiệm.}
+\begin{lstlisting}[caption={Mẫu kiểm tra tách đối tượng (minh họa, chưa chạy trên dữ liệu)}]
+import numpy as np
+assert not np.intersect1d(subject_train, subject_test).size
+\end{lstlisting}

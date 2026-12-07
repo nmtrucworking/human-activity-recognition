@@ -1,0 +1,32 @@
+\chapter{Kết quả thực nghiệm và thảo luận}\label{ch:results}
+\section{Kết quả kiểm định chéo và lựa chọn cấu hình}
+\todo{Điền mean và độ lệch chuẩn macro-F1 qua các fold theo subject; ghi tham số được chọn trước khi xem test.}
+\section{Kết quả đánh giá trên tập kiểm tra}
+\begin{table}[H]\centering\caption{Mẫu bảng kết quả trên test độc lập}\label{tab:results}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lcccccc@{}}\toprule
+Mô hình & Cấu hình & Số chiều & Acc. & P macro & R macro & F1 macro\\\midrule
+KNN & A & \pending & \pending & \pending & \pending & \pending\\
+KNN & B & \pending & \pending & \pending & \pending & \pending\\
+KNN & C & \pending & \pending & \pending & \pending & \pending\\
+KNN & D & \pending & \pending & \pending & \pending & \pending\\\midrule
+RF & A & \pending & \pending & \pending & \pending & \pending\\
+RF & B & \pending & \pending & \pending & \pending & \pending\\
+RF & C & \pending & \pending & \pending & \pending & \pending\\
+RF & D & \pending & \pending & \pending & \pending & \pending\\\bottomrule
+\end{tabularx}\end{table}
+\todo{Điền kết quả thật; xác định đơn vị (tỷ lệ hoặc phần trăm), số chữ số và cách tính macro. Nếu báo cáo mọi cấu hình trên test, không dùng test để chọn lại cấu hình.}
+\section{Ma trận nhầm lẫn và phân tích sai số}
+\evidencefigure{figures/confusion-knn.png}{Ma trận nhầm lẫn KNN}{fig:cm-knn}
+\evidencefigure{figures/confusion-rf.png}{Ma trận nhầm lẫn Random Forest}{fig:cm-rf}
+\todo{Phân tích Precision/Recall/F1 từng lớp, cặp nhầm lẫn, nguyên nhân khả dĩ; không khẳng định nguyên nhân khi chưa có bằng chứng.}
+\section{So sánh chi phí tính toán và ảnh hưởng tiền xử lý}
+\begin{table}[H]\centering\caption{Mẫu bảng chi phí tính toán}\label{tab:cost}
+\begin{tabularx}{\linewidth}{@{}Xcccc@{}}\toprule Mô hình/cấu hình & Số chiều & Fit (s) & Predict (s) & Macro-F1\\\midrule
+KNN baseline & \pending & \pending & \pending & \pending\\
+KNN chọn đặc trưng & \pending & \pending & \pending & \pending\\
+RF baseline & \pending & \pending & \pending & \pending\\
+RF chọn đặc trưng & \pending & \pending & \pending & \pending\\\bottomrule\end{tabularx}\end{table}
+\todo{Định lượng chênh lệch B--A, C--A, D--B và tương tác; bổ sung đầy đủ cấu hình, thời gian trung vị/độ phân tán nếu đã đo.}
+\section{Thảo luận và giới hạn thực nghiệm}
+\todo{Đánh giá giới hạn do đối tượng, thiết bị/vị trí đeo, dữ liệu đã tiền xử lý, sự phụ thuộc giữa cửa sổ; phân biệt tổng quát hóa trên test UCI với triển khai ngoài thực tế.}

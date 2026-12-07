@@ -83,8 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 421.2800712585449,
-    "collapsed": true
+    "width": 421.2800712585449
   },
   "right": {
     "id": "572f2a9f3851eead",
@@ -203,9 +202,20 @@
   },
   "active": "11620e92a0a53d5a",
   "lastOpenFiles": [
-    "reports/UCI_HAR_EDA_Report.html",
-    "web/har-de-hieu.inline.html",
-    "web/har-de-hieu.html",
+    "reports/papers/README.md",
+    "reports/papers/appendices/appendix.tex",
+    "reports/papers/appendices",
+    "reports/papers/assets/logo-nttu.png",
+    "reports/papers/assets/cover-frame.png",
+    "reports/papers/assets",
+    "reports/papers/chapters/05-conclusion.tex",
+    "reports/papers/chapters/04-results.tex",
+    "reports/papers/chapters/03-methodology.tex",
+    "reports/papers/chapters/02-theory.tex",
+    "reports/papers/chapters/01-introduction.tex",
+    "reports/papers/chapters",
+    "reports/papers/config/preamble.tex",
+    "reports/papers/figures/README.md",
     "outputs/figures/10_verified_overlap.png",
     "outputs/figures/09_activity_distribution.png",
     "outputs/figures/08_fft_psd.png",
@@ -214,16 +224,6 @@
     "outputs/figures/05_window_timing_schematic.png",
     "outputs/figures/04_window_128_points.png",
     "outputs/figures/03_nine_sensor_channels.png",
-    "outputs/figures/02_gyroscope_xyz.png",
-    "outputs/figures/01_accelerometer_xyz.png",
-    "outputs/training/training_receipt.json",
-    "outputs/training/test_results.csv",
-    "outputs/training/test_predictions.csv",
-    "outputs/training/subject_metrics.csv",
-    "outputs/training/selection_before_test.json",
-    "outputs/training/selected_features_RandomForest.csv",
-    "outputs/training/selected_features_KNN.csv",
-    "outputs/training/progress.json",
     "docs/Dataset.md",
     "Mentor và GVHD.md",
     "programming.md",
@@ -248,7 +248,6 @@
     "NIIC_Research_Technical_Package/03_MULTI_SURFACE_AND_DEPLOYMENT.md",
     "NIIC_Research_Technical_Package/02_DOMAIN_ARCHITECTURE.md",
     "NIIC_Research_Technical_Package/01_THUYET_MINH_DE_TAI_FULL.md",
-    "NIIC_Research_Technical_Package/00_SCOPE_STATUS_AND_SOURCE_RULES.md",
     "tools/Chưa đặt tên.canvas",
     "Chưa đặt tên.canvas"
   ]

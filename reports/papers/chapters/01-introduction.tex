@@ -1,0 +1,20 @@
+\chapter{Giới thiệu}\label{ch:intro}
+\section{Giới thiệu đề tài}
+Nhận diện hoạt động con người (Human Activity Recognition -- HAR) từ điện thoại thông minh là bài toán phân loại hoạt động dựa trên thông tin chuyển động do cảm biến ghi nhận. Đề tài sử dụng bộ dữ liệu Human Activity Recognition Using Smartphones của UCI \cite{uci-har}, tập trung đánh giá ảnh hưởng của tiền xử lý và lựa chọn đặc trưng đến hiệu quả phân loại.
+\section{Lý do chọn đề tài}
+Các đặc trưng cảm biến có thể khác nhau về phân phối, mức độ tương quan và khả năng phân biệt hoạt động. Việc sử dụng toàn bộ đặc trưng không nhất thiết tạo ra mô hình tốt nhất; số chiều lớn còn có thể làm tăng chi phí tính toán. Nghiên cứu thực nghiệm có đối chứng giúp kiểm tra các nhận định này thay vì giả định trước hiệu quả của một kỹ thuật.
+\section{Mục tiêu của đề tài}
+\subsection{Mục tiêu tổng quát}
+Đánh giá ảnh hưởng của chuẩn hóa và lựa chọn đặc trưng đến chất lượng phân loại, khả năng tổng quát hóa trên người dùng chưa quan sát và chi phí tính toán của KNN và Random Forest.
+\subsection{Mục tiêu cụ thể và câu hỏi nghiên cứu}
+\begin{enumerate}
+\item Chuẩn hóa bổ sung có thay đổi hiệu quả phân loại trên dữ liệu UCI-HAR hay không?
+\item Lựa chọn đặc trưng có thể giảm số chiều và thời gian tính toán trong khi duy trì chất lượng phân loại không?
+\item KNN và Random Forest khác nhau như thế nào về kết quả và những lớp thường bị nhầm lẫn?
+\end{enumerate}
+\section{Công nghệ áp dụng}
+Python, Pandas, NumPy và Matplotlib phục vụ xử lý và trực quan hóa; scikit-learn phục vụ chuẩn hóa, lựa chọn đặc trưng, xây dựng và đánh giá mô hình. \todo{Ghi phiên bản thư viện thực tế; bổ sung công cụ EDA nếu sử dụng.}
+\section{Đối tượng và phạm vi nghiên cứu}
+Nghiên cứu sáu lớp hoạt động trong bộ dữ liệu UCI-HAR; ưu tiên ma trận 561 đặc trưng đã trích xuất sẵn. Phạm vi chính là lựa chọn đặc trưng, không mặc nhiên đồng nhất với việc trích xuất đặc trưng mới từ tín hiệu gốc.
+\section{Bố cục báo cáo}
+Chương 2 trình bày cơ sở lý thuyết; Chương 3 mô tả dữ liệu, tiền xử lý và thiết kế thực nghiệm; Chương 4 phân tích kết quả; Chương 5 tổng kết và đề xuất hướng phát triển.

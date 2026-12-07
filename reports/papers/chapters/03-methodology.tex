@@ -1,0 +1,80 @@
+\chapter{Xây dựng thuật giải/mô hình}\label{ch:method}
+% Phần trọng tâm: 50--53% dung lượng theo thông tin đề tài.
+\section{Quy trình nghiên cứu thực nghiệm có đối chứng}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm,box/.style={draw,rounded corners=2pt,align=center,text width=10.5cm,minimum height=8mm,font=\small},arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (a) {Thu thập và kiểm tra nguồn UCI-HAR};
+\node[box,below=of a] (b) {Kiểm tra dữ liệu, khảo sát EDA trên tập train};
+\node[box,below=of b] (c) {Giữ test độc lập theo subject; CV theo nhóm trên train};
+\node[box,below=of c] (d) {Pipeline: chuẩn hóa / lựa chọn đặc trưng / mô hình};
+\node[box,below=of d] (e) {Chọn cấu hình bằng CV, huấn luyện lại trên train};
+\node[box,below=of e] (f) {Đánh giá trên test cố định và phân tích sai số};
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);\draw[arr](d)--(e);\draw[arr](e)--(f);
+\end{tikzpicture}
+\caption{Quy trình thực nghiệm đề xuất}\label{fig:pipeline}
+\end{figure}
+\section{Thu thập và khảo sát bộ dữ liệu}
+\subsection{Nguồn dữ liệu và cấu trúc tệp}
+Dữ liệu được lấy từ UCI Machine Learning Repository \cite{uci-har}. Bảng~\ref{tab:files} liệt kê các tệp cần đối chiếu với bản dữ liệu đã tải.
+\begin{table}[H]\centering\caption{Các tệp đầu vào dự kiến của UCI-HAR}\label{tab:files}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Tệp}&\textbf{Vai trò}\\\midrule
+\texttt{train/X\_train.txt}&Ma trận đặc trưng huấn luyện\\
+\texttt{train/y\_train.txt}&Nhãn huấn luyện\\
+\texttt{train/subject\_train.txt}&Định danh đối tượng huấn luyện\\
+\texttt{test/X\_test.txt}&Ma trận đặc trưng kiểm tra\\
+\texttt{test/y\_test.txt}&Nhãn kiểm tra\\
+\texttt{test/subject\_test.txt}&Định danh đối tượng kiểm tra\\
+\texttt{features.txt}&Danh sách 561 đặc trưng\\
+\texttt{activity\_labels.txt}&Ánh xạ mã lớp hoạt động\\\bottomrule
+\end{tabularx}\end{table}
+\subsection{Các lớp hoạt động và cấu trúc mẫu}
+\begin{table}[H]\centering\caption{Các lớp hoạt động}\label{tab:activities}
+\begin{tabularx}{\linewidth}{@{}clX@{}}\toprule Mã & Nhãn & Ý nghĩa\\\midrule
+1 & WALKING & Đi bộ\\
+2 & WALKING\_UPSTAIRS & Đi lên cầu thang\\
+3 & WALKING\_DOWNSTAIRS & Đi xuống cầu thang\\
+4 & SITTING & Ngồi\\
+5 & STANDING & Đứng\\
+6 & LAYING & Nằm\\\bottomrule\end{tabularx}\end{table}
+\todo{Kiểm chứng mã lớp, số mẫu từng tập, số subject, tần số lấy mẫu, cửa sổ và tỷ lệ chồng lấn bằng dữ liệu/README.}
+\subsection{Từ điển đặc trưng}
+\todo{Phân nhóm theo tín hiệu, miền thời gian/tần số, trục, phép thống kê; đối chiếu features\_info.txt. Bảo đảm tên cột duy nhất mà vẫn truy vết được chỉ số gốc.}
+\section{Kiểm tra chất lượng dữ liệu}
+\begin{table}[H]\centering\caption{Nhật ký kiểm tra chất lượng dữ liệu (chưa điền kết quả)}\label{tab:quality}
+\begin{tabularx}{\linewidth}{@{}Xcc@{}}\toprule Tiêu chí & Train & Test\\\midrule
+Số mẫu & \pending & \pending\\
+Số đặc trưng & \pending & \pending\\
+Số giá trị thiếu & \pending & \pending\\
+Số giá trị không hữu hạn & \pending & \pending\\
+Số hàng trùng đặc trưng & \pending & \pending\\
+Số cột phương sai bằng 0 & \pending & \pending\\\bottomrule\end{tabularx}\end{table}
+\subsection{Dữ liệu thiếu, trùng lặp và nhất quán}
+\todo{Kiểm tra kích thước X, y, subject; nhãn hợp lệ; số bản ghi trùng; phân biệt trùng vector đặc trưng với trùng quan sát vật lý. Báo cáo quyết định xử lý và lý do.}
+\subsection{Ngoại lệ và dữ liệu nhiễu}
+\todo{Tính IQR trên tập huấn luyện và phân tích theo nhóm hoạt động. Không xóa ngoại lệ hợp lệ chỉ vì vượt ngưỡng.}
+\section{Phân tích khám phá dữ liệu (EDA)}
+\subsection{Phân phối lớp và đối tượng}
+\evidencefigure{figures/class-distribution.png}{Phân phối lớp hoạt động trên tập huấn luyện}{fig:classes}
+\todo{Nhận xét mất cân bằng theo lớp và subject, so sánh số mẫu tuyệt đối/tỷ lệ.}
+\subsection{Phân phối đặc trưng và tương quan}
+\evidencefigure{figures/correlation.png}{Ma trận tương quan của nhóm đặc trưng khảo sát}{fig:corr}
+\todo{Chọn nhóm đại diện, nêu tiêu chí lựa chọn biểu đồ; bổ sung thống kê mô tả, histogram/boxplot và kết quả profiling nếu có.}
+\section{Tiền xử lý và lựa chọn đặc trưng}
+\subsection{Chuẩn hóa bằng StandardScaler}
+So sánh giữ nguyên giá trị đặc trưng do UCI cung cấp với chuẩn hóa Z-score bổ sung theo Công thức~\eqref{eq:zscore}. StandardScaler chỉ được fit trên phần train của từng fold.
+\subsection{Loại bỏ dư thừa và lựa chọn đặc trưng}
+\todo{Đề xuất bộ lọc tương quan tuyệt đối và ngưỡng được chọn qua CV; mô tả quy tắc chọn đại diện, thứ tự scaler/selector, số chiều trước và sau. Có thể so sánh SelectKBest nếu thực sự triển khai.}
+\section{Thiết kế thực nghiệm}
+\subsection{Phân chia dữ liệu và kiểm soát rò rỉ}
+Ưu tiên sử dụng phân chia train/test chính thức, kiểm tra giao hai tập định danh subject bằng rỗng. Trên train, dùng kiểm định chéo theo nhóm subject; mọi bước học tham số tiền xử lý hoặc lựa chọn đặc trưng phải nằm trong pipeline của từng fold. Test không được sử dụng để chọn ngưỡng hay siêu tham số.
+\subsection{Các cấu hình đối chứng}
+Thiết kế nhân tố $2\times 2$ được đề xuất cho từng mô hình, cố định quy trình chia tập và metric chính (macro-F1).
+\begin{table}[H]\centering\caption{Ma trận cấu hình đối chứng đề xuất}\label{tab:design}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Cấu hình & StandardScaler bổ sung & Lựa chọn đặc trưng\\\midrule
+A & Không & Không\\ B & Có & Không\\ C & Không & Có\\ D & Có & Có\\\bottomrule\end{tabularx}\end{table}
+\todo{Nêu rõ lưới siêu tham số, số fold, seed, quy tắc chọn mô hình và giao thức đo thời gian. Cấu hình A là baseline dữ liệu đặc trưng UCI, không phải tín hiệu thô.}
+\subsection{Xây dựng KNN và Random Forest}
+\todo{Mô tả pipeline thực tế và mã nguồn tương ứng; giải thích k, weights, metric, n\_estimators, max\_depth và các tham số đã khảo sát.}
+\subsection{Kiểm tra tái lập và chi phí tính toán}
+\todo{Ghi phiên bản dữ liệu, mã commit, Python/thư viện, phần cứng, số luồng, số lần đo và quy tắc tính thời gian fit/predict. Không so sánh thời gian từ môi trường khác nhau.}
