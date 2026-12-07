@@ -1,0 +1,42 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,line cap=round,line join=round,
+ person/.style={draw=black!85,line width=1.7pt},phone/.style={draw=blue!65!black,fill=blue!20,line width=.7pt}]
+\foreach \x/\y/\lab in {0/0/Walking,4.2/0/Walking upstairs,8.4/0/Walking downstairs,0/-3.5/Sitting,4.2/-3.5/Standing,8.4/-3.5/Laying}{
+ \draw[rounded corners=4pt,fill=gray!4,draw=gray!35] (\x-1.85,\y-1.55) rectangle (\x+1.85,\y+1.55);
+ \node[font=\small\bfseries] at (\x,\y-1.25) {\lab};}
+\begin{scope}
+\draw[person] (0,.95) circle (.19) (0,.75)--(0,.02)--(-.55,-.73) (0,.02)--(.6,-.73) (0,.55)--(-.42,.1) (0,.55)--(.44,.2);
+\draw[phone] (.03,-.07) rectangle (.22,.22);
+\draw[gray] (-1,-.76)--(1,-.76);
+\end{scope}
+\begin{scope}[shift={(4.2,0)}]
+\draw[gray,thick] (-1.25,-.85)--(-.5,-.85)--(-.5,-.45)--(.2,-.45)--(.2,-.05)--(1,-.05);
+\draw[person] (-.08,1.06) circle (.19) (-.08,.87)--(-.08,.22)--(-.55,-.44)--(-.75,-.84) (-.08,.22)--(.42,.25)--(.42,-.04) (-.08,.66)--(.35,.5) (-.08,.66)--(-.48,.3);
+\draw[phone] (-.04,.13) rectangle (.15,.42);
+\end{scope}
+\begin{scope}[shift={(8.4,0)}]
+\draw[gray,thick] (-1.25,-.05)--(-.5,-.05)--(-.5,-.45)--(.2,-.45)--(.2,-.85)--(1,-.85);
+\draw[person] (-.15,1.06) circle (.19) (-.15,.87)--(-.15,.22)--(-.55,-.05) (-.15,.22)--(.43,-.18)--(.43,-.84) (-.15,.66)--(.35,.43) (-.15,.66)--(-.5,.34);
+\draw[phone] (-.11,.13) rectangle (.08,.42);
+\end{scope}
+\begin{scope}[shift={(0,-3.5)}]
+\draw[gray,thick] (-.6,.35)--(-.6,-.05)--(.55,-.05)--(.55,-.83) (-.6,-.05)--(-.6,-.83);
+\draw[person] (-.4,1.02) circle (.19) (-.4,.83)--(-.4,.06)--(.42,.06)--(.42,-.8) (-.4,.62)--(.12,.28);
+\draw[phone] (-.36,-.03) rectangle (-.17,.26);
+\end{scope}
+\begin{scope}[shift={(4.2,-3.5)}]
+\draw[person] (0,1.05) circle (.19) (0,.86)--(0,.12)--(-.22,-.82) (0,.12)--(.22,-.82) (0,.62)--(-.35,.08) (0,.62)--(.35,.08);
+\draw[phone] (.04,.03) rectangle (.23,.32);
+\draw[gray] (-1,-.85)--(1,-.85);
+\end{scope}
+\begin{scope}[shift={(8.4,-3.5)}]
+\draw[gray,thick] (-1.5,-.37)--(1.5,-.37);
+\draw[person] (-1.05,-.13) circle (.19) (-.86,-.13)--(.04,-.13)--(1.15,-.13) (-.65,-.13)--(-.1,.15);
+\draw[phone] (-.12,-.04) rectangle (.17,.15);
+\end{scope}
+\node[phone,minimum width=3mm,minimum height=4mm] at (3.4,-5.5) {};
+\node[anchor=west,font=\footnotesize] at (3.65,-5.5) {Waist-mounted smartphone};
+\end{tikzpicture}
+\caption[Sáu hoạt động trong UCI-HAR]{Sáu hoạt động và vị trí điện thoại minh họa. Tác giả tự dựng theo giao thức UCI-HAR \cite{uci-har,anguita2013public}; không phải ảnh chụp người tham gia.}\label{fig:har-poses}
+\end{figure}

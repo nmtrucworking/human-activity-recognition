@@ -1,0 +1,55 @@
+\begin{figure}[htbp]
+\centering
+% Data: outputs/training/computational_benchmark.csv at 513f3f8656b82af96ce6036500382569217daa7c
+\begin{tikzpicture}[font=\small,y=.57cm]
+\node[font=\footnotesize\bfseries] at (1.8,8) {Macro-F1 (\%)};
+\node[font=\footnotesize\bfseries] at (6.49,8) {Batch prediction (ms)};
+\node[font=\footnotesize\bfseries] at (11.09,8) {Model size (MiB)};
+\foreach \tick in {84,88,92,96}{
+\pgfmathsetmacro{\pos}{(\tick-84)*.30}
+\draw[gray!25] (\pos,-.9)--(\pos,7.5);
+\node[font=\footnotesize,anchor=north] at (\pos,-.95) {\tick};}
+\foreach \tick in {0,60,120,180}{
+\pgfmathsetmacro{\pos}{4.6+\tick*.021}
+\draw[gray!25] (\pos,-.9)--(\pos,7.5);
+\node[font=\footnotesize,anchor=north] at (\pos,-.95) {\tick};}
+\foreach \tick in {0,10,20,30,35}{
+\pgfmathsetmacro{\pos}{9.25+\tick*.105}
+\draw[gray!25] (\pos,-.9)--(\pos,7.5);
+\node[font=\footnotesize,anchor=north] at (\pos,-.95) {\tick};}
+\draw[gray!40,dashed] (-1.25,3.33)--(12.93,3.33);
+\node[anchor=east] at (-.15,7) {KNN A};
+\fill[orange!85!black] (1.827,7) circle (2.4pt);
+\fill[orange!85!black] (8.027,7) circle (2.4pt);
+\fill[orange!85!black] (12.560,7) circle (2.4pt);
+\node[anchor=east] at (-.15,6) {KNN B};
+\fill[orange!85!black] (1.406,6) circle (2.4pt);
+\fill[orange!85!black] (8.296,6) circle (2.4pt);
+\fill[orange!85!black] (12.561,6) circle (2.4pt);
+\node[anchor=east] at (-.15,5) {KNN C};
+\fill[orange!85!black] (1.565,5) circle (2.4pt);
+\fill[orange!85!black] (6.482,5) circle (2.4pt);
+\fill[orange!85!black] (10.729,5) circle (2.4pt);
+\node[anchor=east] at (-.15,4) {KNN D};
+\fill[orange!85!black] (1.407,4) circle (2.4pt);
+\fill[orange!85!black] (6.589,4) circle (2.4pt);
+\fill[orange!85!black] (10.731,4) circle (2.4pt);
+\node[anchor=east] at (-.15,2.65) {RF A};
+\fill[blue!70!black] (2.613,2.65) circle (2.4pt);
+\fill[blue!70!black] (5.559,2.65) circle (2.4pt);
+\fill[blue!70!black] (10.148,2.65) circle (2.4pt);
+\node[anchor=east] at (-.15,1.65) {RF B};
+\fill[blue!70!black] (2.600,1.65) circle (2.4pt);
+\fill[blue!70!black] (5.615,1.65) circle (2.4pt);
+\fill[blue!70!black] (10.146,1.65) circle (2.4pt);
+\node[anchor=east] at (-.15,0.65) {RF C};
+\fill[blue!70!black] (2.054,0.65) circle (2.4pt);
+\fill[blue!70!black] (5.539,0.65) circle (2.4pt);
+\fill[blue!70!black] (10.030,0.65) circle (2.4pt);
+\node[anchor=east] at (-.15,-0.35) {RF D};
+\fill[blue!70!black] (1.664,-0.35) circle (2.4pt);
+\fill[blue!70!black] (5.604,-0.35) circle (2.4pt);
+\fill[blue!70!black] (10.131,-0.35) circle (2.4pt);
+\end{tikzpicture}
+\caption[Đánh đổi chất lượng, thời gian và dung lượng]{Đánh đổi giữa Macro-F1, trung vị thời gian dự đoán 2.947 cửa sổ và dung lượng tệp của tám cấu hình chính. Tác giả dựng từ \texttt{computational\_benchmark.csv}; dung lượng quy đổi từ KB (1.024 byte) sang MiB.}\label{fig:benchmark-tradeoff}
+\end{figure}
