@@ -5,12 +5,64 @@
 \subsection{Nguyên lý đo của gia tốc kế và con quay hồi chuyển}
 Trong hệ thống HAR dùng điện thoại thông minh đeo cố định ở thắt lưng, hai cảm biến cơ điện tử vi mô chính cung cấp thông tin động học là gia tốc kế ba trục và con quay hồi chuyển ba trục \cite{anguita2013public}. Gia tốc kế đo gia tốc tuyến tính tổng hợp tác động lên thiết bị theo ba trục không gian trực giao $(X, Y, Z)$ gắn với khung quy chiếu thân máy, được biểu diễn theo đơn vị gia tốc trọng trường chuẩn $g$ ($1\,g = 9{,}80665\,\text{m/s}^2$). Tín hiệu thu được từ gia tốc kế là tổng hợp của hai thành phần vật lý: thành phần gia tốc trọng trường biến thiên rất chậm phản ánh góc nghiêng tĩnh của cơ thể so với phương thẳng đứng, và thành phần gia tốc tuyến tính của cơ thể phát sinh do lực cơ học khi người dùng di chuyển.
 
-Con quay hồi chuyển đo vận tốc góc quay tức thời quanh ba trục $(X, Y, Z)$ của thiết bị với đơn vị radian trên giây ($\text{rad/s}$). Khác với gia tốc kế, con quay hồi chuyển không chịu tác động trực tiếp của trường trọng lực tĩnh mà nhạy với các chuyển động xoay hông và đổi hướng thân người, chẳng hạn trong pha bước lên hoặc bước xuống cầu thang. Sự kết hợp đồng thời hai nguồn tín hiệu ở tần số lấy mẫu 50 Hz cho phép nắm bắt cả tư thế tĩnh (ngồi, đứng, nằm) lẫn dao động có tính chu kỳ của các hoạt động động (đi bộ, lên cầu thang, xuống cầu thang), với tần số vận động chủ đạo của con người thường nằm dưới ngưỡng 15--20 Hz \cite{anguita2013public}.
+Con quay hồi chuyển đo vận tốc góc quay tức thời quanh ba trục $(X, Y, Z)$ của thiết bị với đơn vị radian trên giây ($\text{rad/s}$). Khác với gia tốc kế, con quay hồi chuyển không chịu tác động trực tiếp của trường trọng lực tĩnh mà nhạy với các chuyển động xoay hông và đổi hướng thân người, chẳng hạn trong pha bước lên hoặc bước xuống cầu thang. Sự kết hợp đồng thời hai nguồn tín hiệu ở tần số lấy mẫu 50 Hz cho phép nắm bắt cả tư thế tĩnh (ngồi, đứng, nằm) lẫn dao động có tính chu kỳ của các hoạt động động (đi bộ, lên cầu thang, xuống cầu thang), trong điều kiện thu thập của UCI-HAR \cite{uci-har}.
+
+Hình~\ref{fig:theory-sensors} mô tả vị trí điện thoại ở thắt lưng và hai nhóm đại lượng đo. Các trục trong sơ đồ chỉ mang tính minh họa khung tọa độ thiết bị, không xác định hướng gắn thực tế của từng người tham gia. Hình~\ref{fig:theory-acc} và Hình~\ref{fig:theory-gyro} là các đồ thị được sinh từ dữ liệu cửa sổ của UCI-HAR bằng \texttt{scripts/uci\_har\_signal\_plots.py}; chúng không phải tín hiệu mô phỏng.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+\draw[thick,fill=gray!8] (0,2.65) circle (.40);
+\draw[thick,rounded corners=6pt,fill=gray!12] (-.53,.75) rectangle (.53,2.18);
+\draw[thick,line width=2pt] (-.53,1.94)--(-.87,1.12) (.53,1.94)--(.87,1.12);
+\draw[line width=3pt] (-.26,.75)--(-.36,-.48) (.26,.75)--(.36,-.48);
+\draw[thick,rounded corners=2pt,fill=blue!12] (.21,.72) rectangle (.64,1.36);
+\draw[->,thick,blue!70!black] (.43,1.04)--(1.27,1.04) node[right] {$X$};
+\draw[->,thick,blue!70!black] (.43,1.04)--(.43,1.76) node[above] {$Y$};
+\draw[->,thick,blue!70!black] (.43,1.04)--(.93,.61) node[right] {$Z$};
+\node[align=center] at (0,-.9) {Waist-mounted phone};
+\node[draw,rounded corners,fill=blue!6,align=left,text width=3.4cm] (acc) at (5.1,2.1) {Accelerometer\\$a_x,a_y,a_z$ (g)\\Gravity + body motion};
+\node[draw,rounded corners,fill=blue!6,align=left,text width=3.4cm] (gyro) at (5.1,.35) {Gyroscope\\$\omega_x,\omega_y,\omega_z$ (rad/s)\\Angular velocity};
+\draw[->,thick] (1.6,1.45)--(acc.west);
+\draw[->,thick] (1.6,.85)--(gyro.west);
+\end{tikzpicture}
+\caption{Sơ đồ minh họa điện thoại gắn ở thắt lưng và đại lượng đo của hai cảm biến; tác giả tổng hợp theo \cite{uci-har}.}\label{fig:theory-sensors}
+\end{figure}
+
+\evidencefigure{figures/theory-accelerometer-xyz.png}{Ba trục gia tốc từ một cửa sổ tín hiệu UCI-HAR; nguồn: biểu đồ thực nghiệm của đề tài}{fig:theory-acc}
+\evidencefigure{figures/theory-gyroscope-xyz.png}{Ba trục vận tốc góc từ một cửa sổ tín hiệu UCI-HAR; nguồn: biểu đồ thực nghiệm của đề tài}{fig:theory-gyro}
+
+Ví dụ khi đi bộ, chuyển động lặp theo bước chân có thể tạo dao động trong các kênh gia tốc. Khi ngồi hoặc đứng yên, thành phần chuyển động thường nhỏ hơn, nhưng hướng của trọng lực vẫn cung cấp thông tin về tư thế thiết bị. Vì vậy, hai loại cảm biến bổ sung thông tin cho nhau; không thể dựa vào một trục riêng lẻ để xác định chắc chắn mọi hoạt động.
 
 \subsection{Phân biệt trích xuất đặc trưng, lựa chọn đặc trưng và giảm chiều}
 Dữ liệu chuỗi thời gian đa kênh thô không thích hợp để đưa trực tiếp vào các bộ phân loại dạng bảng nếu chưa qua bước biến đổi biểu diễn. Quá trình cắt chuỗi đo liên tục thành các cửa sổ trượt có độ dài cố định $W = 128$ mẫu (tương ứng $2{,}56$ giây ở tần số 50 Hz) với độ chồng lấn 50\% (64 mẫu) rồi tính toán các đại lượng thống kê miền thời gian và miền tần số qua biến đổi Fourier nhanh (Fast Fourier Transform, FFT) được gọi là trích xuất đặc trưng. Cụ thể, trích xuất đặc trưng là ánh xạ tạo ra không gian biến mới $\mathbf{x} \in \mathbb{R}^p$ từ tín hiệu gốc nhằm cô đọng thông tin hình học và phổ năng lượng của mỗi cửa sổ quan sát. Tương tự, phân tích thành phần chính (Principal Component Analysis, PCA) cũng thuộc nhóm biến đổi tạo đặc trưng mới thông qua tổ hợp tuyến tính trực giao của các biến ban đầu để thu giảm số chiều.
 
 Ngược lại, lựa chọn đặc trưng không tạo ra biến toán học mới mà tìm cách xác định một tập con chỉ số $S \subset \{1, 2, \dots, p\}$ có lực lượng $k = |S| < p$ sao cho ma trận con $\mathbf{X}_S$ vẫn bảo toàn phần lớn thông tin phân biệt lớp trong khi loại bỏ các biến nhiễu hoặc dư thừa \cite{lecture-cleaning}. Ưu điểm của lựa chọn đặc trưng so với phép chiếu không gian như PCA là giữ nguyên ý nghĩa vật lý của từng biến được chọn (ví dụ: thành phần trọng trường theo trục $X$ hay độ lệch chuẩn gia tốc giật), tạo điều kiện thuận lợi cho việc giải thích cơ chế nhận dạng sai của mô hình. Trong đề tài này, PCA chỉ được sử dụng trong giai đoạn EDA để khảo sát cấu trúc phương sai, còn thực nghiệm phân loại tập trung vào các phương pháp lựa chọn đặc trưng trên không gian 561 biến gốc của UCI-HAR.
+
+Hình~\ref{fig:theory-window} minh họa cách chia tín hiệu 50 Hz thành các cửa sổ 128 điểm, bước dịch 64 điểm (1,28 giây). Hai cửa sổ kế tiếp có thể dùng chung một nửa số điểm đo, là lý do phải đặc biệt chú ý khi chia tập theo người tham gia. Hình~\ref{fig:theory-representation} phân biệt các bước xử lý đã có từ nguồn UCI với các bước mà đề tài thực sự đánh giá.
+
+\evidencefigure{figures/theory-window-timing.png}{Sơ đồ thời gian của cửa sổ 128 mẫu và độ chồng lấn 50\%; nguồn: mã minh họa của đề tài}{fig:theory-window}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,node distance=5mm,
+  stage/.style={draw,rounded corners=3pt,align=center,minimum height=9mm,text width=3.55cm,fill=blue!6}]
+\node[stage] (raw) {IMU signals\\50 Hz};
+\node[stage,right=of raw] (win) {Windowing\\128 samples, 50\% overlap};
+\node[stage,right=of win] (ext) {Feature extraction\\561 features};
+\draw[->,thick] (raw)--(win);
+\draw[->,thick] (win)--(ext);
+\node[stage,below=8mm of ext,fill=green!9] (prep) {Optional scaling\\and feature selection};
+\node[stage,left=of prep,fill=green!9] (clf) {KNN / Random Forest};
+\node[stage,left=of clf,fill=green!9] (pred) {Activity prediction\\6 classes};
+\draw[->,thick] (ext)--(prep);
+\draw[->,thick] (prep)--(clf);
+\draw[->,thick] (clf)--(pred);
+\node[font=\footnotesize,above=2mm of win] {Dataset authors};
+\node[font=\footnotesize,below=2mm of clf] {Experimental scope of this study};
+\end{tikzpicture}
+\caption{Phân biệt quy trình trích xuất đặc trưng của UCI với tiền xử lý và phân loại trong đề tài.}\label{fig:theory-representation}
+\end{figure}
 
 \section{Các kỹ thuật tiền xử lý và lựa chọn đặc trưng}
 \subsection{Kiểm tra chất lượng dữ liệu và quy tắc khoảng tứ phân vị}
@@ -21,11 +73,11 @@ Trước khi xây dựng mô hình, dữ liệu cần được kiểm tra tính 
 trong đó $Q_{1,j}$ và $Q_{3,j}$ lần lượt là phân vị thứ 25 và phân vị thứ 75 được ước lượng trên tập huấn luyện. Một giá trị $x_{ij}$ của cửa sổ thứ $i$ tại đặc trưng $j$ được gắn cờ là ngoại lệ thống kê đơn biến nếu nằm ngoài đoạn $[Q_{1,j} - 1{,}5\,\mathrm{IQR}_j,\; Q_{3,j} + 1{,}5\,\mathrm{IQR}_j]$. Trong bài toán đa lớp nhiều chiều với cả trạng thái tĩnh và động, phân phối tổng hợp trên toàn tập huấn luyện thường có dạng đa đỉnh (một cụm hẹp gần $-1$ cho các trạng thái tĩnh và một đuôi trải rộng cho các hoạt động mạnh). Do đó, việc vượt ngưỡng $1{,}5\,\mathrm{IQR}_j$ phản ánh độ lệch thống kê so với trung tâm phân phối chung chứ không đồng nghĩa với lỗi đo lường cảm biến.
 
 \subsection{Chuẩn hóa điểm chuẩn bằng StandardScaler}
-Phép chuẩn hóa điểm chuẩn (Z-score standardization) đưa từng đặc trưng về trung bình bằng 0 và độ lệch chuẩn bằng 1 dựa trên thống kê của tập huấn luyện \cite{lecture-scaling}:
+Phép chuẩn hóa điểm chuẩn (Z-score standardization) đưa từng đặc trưng không hằng về trung bình bằng 0 và độ lệch chuẩn bằng 1 trên tập dùng để khớp tham số \cite{lecture-scaling}:
 \begin{equation}
 z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}, \label{eq:zscore}
 \end{equation}
-trong đó $x_{ij}$ là giá trị gốc của mẫu thứ $i$ ở đặc trưng $j$, $\mu_j = \frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} x_{ij}$ là trung bình mẫu và $\sigma_j = \sqrt{\frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} (x_{ij} - \mu_j)^2}$ là độ lệch chuẩn mẫu tính riêng trên phần dữ liệu huấn luyện (nếu $\sigma_j = 0$, thư viện \texttt{scikit-learn} đặt hệ số chia bằng 1 để tránh phép chia cho không). Khác với chuẩn hóa cực trị (\texttt{MinMaxScaler}) vốn ánh xạ tuyến tính miền giá trị vào đoạn cố định $[a, b]$ và nhạy với các điểm cực biên, \texttt{StandardScaler} cân bằng phương sai giữa tất cả các chiều. Tuy nhiên, nếu tập đặc trưng ban đầu đã nằm trên cùng thang đo $[-1, 1]$ nhưng một số biến nhiễu có phương sai rất nhỏ được phóng đại lên phương sai đơn vị ngang bằng với các biến mang tín hiệu phân lớp mạnh, phép chuẩn hóa điểm chuẩn có thể làm suy giảm tỷ số tín hiệu trên nhiễu trong phép tính khoảng cách hình học.
+trong đó $x_{ij}$ là giá trị gốc của mẫu thứ $i$ ở đặc trưng $j$, $\mu_j = \frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} x_{ij}$ là trung bình mẫu và $\sigma_j = \sqrt{\frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} (x_{ij} - \mu_j)^2}$ là độ lệch chuẩn với mẫu số $N_{\mathrm{tr}}$ tính riêng trên phần dữ liệu huấn luyện (nếu $\sigma_j = 0$, thư viện \texttt{scikit-learn} đặt hệ số chia bằng 1 để tránh phép chia cho không). Khác với chuẩn hóa cực trị (\texttt{MinMaxScaler}) vốn ánh xạ tuyến tính miền giá trị vào đoạn cố định $[a, b]$ và nhạy với các điểm cực biên, \texttt{StandardScaler} cân bằng phương sai giữa tất cả các chiều. Tuy nhiên, nếu tập đặc trưng ban đầu đã nằm trên cùng thang đo $[-1, 1]$ nhưng một số biến nhiễu có phương sai rất nhỏ được phóng đại lên phương sai đơn vị ngang bằng với các biến mang tín hiệu phân lớp mạnh, phép chuẩn hóa điểm chuẩn có thể làm suy giảm tỷ số tín hiệu trên nhiễu trong phép tính khoảng cách hình học.
 
 \subsection{Phân tích tương quan tuyến tính và các tiêu chuẩn lựa chọn đặc trưng}
 Để định lượng mức độ dư thừa tuyến tính giữa hai đặc trưng $x$ và $y$ trên $N_{\mathrm{tr}}$ mẫu huấn luyện, hệ số tương quan mẫu Pearson được xác định bởi:
@@ -44,7 +96,7 @@ Tiêu chuẩn thứ hai là MI (\texttt{mutual\_info\_classif}), định lượn
 \begin{equation}
 I(X_j; Y) = \sum_{c=1}^{C} \int_{\mathbb{R}} p(x_j, c) \log \frac{p(x_j, c)}{p(x_j)\,P(Y=c)}\,\mathrm{d}x_j, \label{eq:mi}
 \end{equation}
-trong đó $p(x_j, c)$ và $p(x_j)$ được ước lượng phi tham số dựa trên khoảng cách láng giềng gần nhất trong \texttt{scikit-learn} \cite{pedregosa2011scikit}. Khác với kiểm định $F$, MI nhận diện được cả mối phụ thuộc phi tuyến và phân phối đa đỉnh nhưng đòi hỏi chi phí tính toán lớn hơn đáng kể và vẫn là phép đánh giá đơn biến độc lập.
+trong đó $thông tin tương hỗ được ước lượng phi tham số dựa trên khoảng cách láng giềng gần nhất trong \texttt{scikit-learn} \cite{pedregosa2011scikit}. Khác với kiểm định $F$, MI nhận diện được cả mối phụ thuộc phi tuyến và phân phối đa đỉnh nhưng đòi hỏi chi phí tính toán lớn hơn đáng kể và vẫn là phép đánh giá đơn biến độc lập.
 
 Tiêu chuẩn thứ ba là bộ lọc tương quan có định hướng giám sát (\nolinkurl{CorrelationThresholdSelector}). Thay vì loại bỏ ngẫu nhiên một biến trong cặp có $|r_{xy}| > \tau$, các đặc trưng được sắp xếp giảm dần theo điểm $F_j$ tính trên tập huấn luyện, sau đó duyệt tuần tự và chỉ giữ lại đặc trưng mới nếu hệ số tương quan tuyệt đối của nó với mọi đặc trưng đã giữ đều không vượt quá ngưỡng $\tau$. Cách thiết kế này kết hợp trực tiếp phát hiện dư thừa trong EDA với mục tiêu bảo toàn biến đại diện có khả năng phân biệt lớp cao hơn.
 
@@ -58,7 +110,7 @@ Nhãn dự đoán $\hat{y}$ được xác định theo biểu quyết có trọn
 \begin{equation}
 \hat{y} = \arg\max_{c \in \{1,\dots,C\}} \sum_{i \in \mathcal{N}_k(\mathbf{z})} w_i \,\mathbb{I}(y_i = c), \label{eq:knn_vote}
 \end{equation}
-trong đó $\mathbb{I}(\cdot)$ là hàm chỉ báo, $w_i = 1$ đối với cấu hình trọng số đồng nhất (\texttt{uniform}) và $w_i = 1 / d(\mathbf{x}_i, \mathbf{z})$ đối với cấu hình trọng số nghịch đảo khoảng cách (\texttt{distance}). Do KNN lưu trữ toàn bộ ma trận huấn luyện kích thước $N_{\mathrm{tr}} \times p$ và phải tính khoảng cách tới mọi mẫu huấn luyện khi suy luận vét cạn (\texttt{brute}), độ phức tạp lưu trữ và độ phức tạp thời gian dự đoán cho một mẫu đều tỷ lệ tuyến tính với tích $N_{\mathrm{tr}} \cdot p$. Đồng thời, công thức~\eqref{eq:euclid} cộng dồn bình phương hiệu trên mọi tọa độ nên rất nhạy cảm với thang đo của từng chiều và hiện tượng tập trung khoảng cách khi số chiều $p$ lớn.
+trong đó $\mathbb{I}(\cdot)$ là hàm chỉ báo, $w_i = 1$ đối với cấu hình trọng số đồng nhất (\texttt{uniform}) và $w_i = 1 / d(\mathbf{x}_i, \mathbf{z})$ đối với cấu hình trọng số nghịch đảo khoảng cách (\texttt{distance}) khi khoảng cách khác 0; nếu có mẫu cách điểm truy vấn đúng 0, triển khai chỉ cho các mẫu có khoảng cách 0 đóng góp vào biểu quyết. Do KNN lưu trữ toàn bộ ma trận huấn luyện kích thước $N_{\mathrm{tr}} \times p$ và phải tính khoảng cách tới mọi mẫu huấn luyện khi suy luận vét cạn (\texttt{brute}), độ phức tạp lưu trữ và độ phức tạp thời gian dự đoán cho một mẫu đều tỷ lệ tuyến tính với tích $N_{\mathrm{tr}} \cdot p$. Đồng thời, công thức~\eqref{eq:euclid} cộng dồn bình phương hiệu trên mọi tọa độ nên rất nhạy cảm với thang đo của từng chiều và hiện tượng tập trung khoảng cách khi số chiều $p$ lớn.
 
 \subsection{Thuật toán rừng ngẫu nhiên}
 RF là phương pháp học kết hợp gồm $B$ cây quyết định phân loại được huấn luyện độc lập trên các mẫu tái chọn có hoàn lại (bootstrap) từ tập huấn luyện \cite{breiman2001random}. Tại mỗi nút phân tách của một cây, thay vì xét toàn bộ $p$ đặc trưng, thuật toán chỉ lấy ngẫu nhiên một tập con gồm $m_{\mathrm{try}} = \lfloor\sqrt{p}\rfloor$ đặc trưng ứng viên và chọn ngưỡng chia $t$ làm cực đại hóa độ giảm tạp chất Gini:
