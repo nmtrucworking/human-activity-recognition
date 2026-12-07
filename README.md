@@ -1,246 +1,147 @@
-# 🏃 Human Activity Recognition Using Smartphones (UCI HAR)
+# Nhận diện hoạt động con người từ cảm biến điện thoại thông minh (UCI-HAR)
 
-Dự án nghiên cứu và xây dựng mô hình Học máy (Machine Learning) nhận diện hoạt động của con người (**Human Activity Recognition - HAR**) dựa trên dữ liệu chuỗi thời gian thu thập từ cảm biến gia tốc kế (**Accelerometer**) và con quay hồi chuyển (**Gyroscope**) tích hợp trên điện thoại thông minh (Samsung Galaxy S II).
-
----
-
-## 📌 Mục lục
-- [Giới thiệu bài toán & Bộ dữ liệu](#-giới-thiệu-bài-toán--bộ-dữ-liệu)
-- [Cấu trúc thư mục dự án](#-cấu-trúc-thư-mục-dự-án)
-- [Quy trình phân tích & Pipeline](#-quy-trình-phân-tích--pipeline)
-- [Kết quả thực nghiệm & Mô hình](#-kết-quả-thực-nghiệm--mô-hình)
-- [Ứng dụng Web 3D trực quan tương tác](#-ứng-dụng-web-3d-trực-quan-tương-tác)
-- [Hướng dẫn cài đặt & Sử dụng](#-hướng-dẫn-cài-đặt--sử-dụng)
-- [Kiểm thử tự động](#-kiểm-thử-tự-động)
-- [Trích dẫn & Bản quyền](#-trích-dẫn--bản-quyền)
+Dự án nghiên cứu thực nghiệm có đối chứng đánh giá tác động của chuẩn hóa đặc trưng và các phương pháp lựa chọn đặc trưng đến chất lượng phân loại, khả năng tổng quát hóa trên đối tượng mới và chi phí tính toán của hai mô hình **K-Nearest Neighbors (KNN)** và **Random Forest (RF)** trên bộ dữ liệu **Human Activity Recognition Using Smartphones (UCI-HAR)**.
 
 ---
 
-## 📖 Giới thiệu bài toán & Bộ dữ liệu
+## Mục lục
+- [Giới thiệu bài toán và bộ dữ liệu](#giới-thiệu-bài-toán-và-bộ-dữ-liệu)
+- [Cấu trúc thư mục dự án](#cấu-trúc-thư-mục-dự-án)
+- [Quy trình nghiên cứu và kiểm soát rò rỉ dữ liệu](#quy-trình-nghiên-cứu-và-kiểm-soát-rò-rỉ-dữ-liệu)
+- [Kết quả thực nghiệm đối chứng](#kết-quả-thực-nghiệm-đối-chứng)
+- [Ứng dụng Web 3D minh họa phát lại](#ứng-dụng-web-3d-minh-họa-phát-lại)
+- [Hướng dẫn cài đặt và tái lập thực nghiệm](#hướng-dẫn-cài-đặt-và-tái-lập-thực-nghiệm)
+- [Kiểm thử tự động](#kiểm-thử-tự-động)
+- [Trích dẫn và bản quyền](#trích-dẫn-và-bản-quyền)
 
-Bộ dữ liệu chính thức: [UCI Machine Learning Repository — Dataset 240](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones).
+---
 
-- **Mục tiêu cốt lõi**: Phân loại chính xác 6 trạng thái hoạt động của người dùng từ tín hiệu cảm biến chuyển động đeo ở thắt lưng.
-- **6 Hoạt động được nhận diện**:
-  - 🚶 **Đi bộ** (`WALKING`)
-  - 🧗 **Đi lên cầu thang** (`WALKING_UPSTAIRS`)
-  - 🏃‍♂️ **Đi xuống cầu thang** (`WALKING_DOWNSTAIRS`)
-  - 🪑 **Ngồi** (`SITTING`)
-  - 🧍 **Đứng** (`STANDING`)
-  - 🛌 **Nằm** (`LAYING`)
-- **Đối tượng tham gia**: 30 tình nguyện viên (độ tuổi 19–48).
-- **Tín hiệu cảm biến & Xử lý cửa sổ**:
-  - Tần số lấy mẫu: **50 Hz**.
-  - Chia cửa sổ trượt: **2.56 giây (128 điểm mẫu)** với độ chồng lấp **50% (64 điểm mẫu - 1.28 giây)**.
-  - 9 kênh tín hiệu quán tính gốc: Tổng gia tốc (3 trục $X, Y, Z$), Gia tốc chuyển động cơ thể (3 trục), Vận tốc góc con quay hồi chuyển (3 trục).
-  - Trích xuất đặc trưng: **561 đặc trưng thống kê** trong cả miền thời gian (*time domain*) và miền tần số (*frequency domain*).
+## Giới thiệu bài toán và bộ dữ liệu
 
-| Phân vùng | Số mẫu cửa sổ | Số người tham gia | Tỷ lệ |
+Bộ dữ liệu gốc: [UCI Machine Learning Repository — Dataset 240](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones).
+
+- **Đối tượng thu thập**: 30 tình nguyện viên (19–48 tuổi) đeo điện thoại Samsung Galaxy S II ở vị trí thắt lưng.
+- **Sáu lớp hoạt động**: Đi bộ (`WALKING`), Đi lên cầu thang (`WALKING_UPSTAIRS`), Đi xuống cầu thang (`WALKING_DOWNSTAIRS`), Ngồi (`SITTING`), Đứng (`STANDING`) và Nằm (`LAYING`).
+- **Đặc trưng đầu vào**: Tín hiệu gia tốc kế và con quay hồi chuyển lấy mẫu ở tần số **50 Hz**, cắt cửa sổ trượt **2,56 giây (128 mẫu)** với độ chồng lấn **50% (64 mẫu)**. Mỗi cửa sổ được nhóm tác giả UCI trích xuất thành **561 đặc trưng** miền thời gian và miền tần số, quy chuẩn trong đoạn `[-1, 1]`. Nghiên cứu này khai thác ma trận 561 đặc trưng có sẵn để đánh giá thực nghiệm các bước chuẩn hóa bổ sung và lựa chọn đặc trưng.
+
+| Phân vùng | Số cửa sổ | Số người tham gia | Tỷ lệ cửa sổ |
 | :--- | :---: | :---: | :---: |
-| **Train** | 7,352 | 21 người | ~70% |
-| **Test** | 2,947 | 9 người | ~30% |
-| **Tổng cộng** | **10,299** | **30 người** | **100%** |
+| **Huấn luyện (`train`)** | 7.352 | 21 người | 71,39% |
+| **Kiểm tra độc lập (`test`)** | 2.947 | 9 người | 28,61% |
+| **Tổng cộng** | **10.299** | **30 người** | **100,00%** |
 
 ---
 
-## 📂 Cấu trúc thư mục dự án
-
-Dự án được sắp xếp theo cấu trúc chuẩn module hóa cho nghiên cứu Khoa học dữ liệu / Học máy:
+## Cấu trúc thư mục dự án
 
 ```text
 human_activity_recognition_using_smartphones/
-├── data/                             # Dữ liệu gốc UCI HAR Dataset (gitignored)
-│   ├── features.txt                  # Danh mục 561 tên đặc trưng
-│   ├── features_info.txt             # Mô tả kỹ thuật trích xuất đặc trưng
-│   ├── activity_labels.txt           # 6 nhãn hoạt động
-│   ├── train/                        # Dữ liệu huấn luyện (X_train, y_train, subject_train)
-│   └── test/                         # Dữ liệu kiểm thử độc lập (X_test, y_test, subject_test)
-│
-├── notebooks/                        # Jupyter Notebooks thực nghiệm & nghiên cứu
-│   ├── 01_UCI_HAR_Thu_thap_Tien_xu_ly.ipynb  # Bước 1: Thu thập và tiền xử lý dữ liệu
-│   ├── 02_UCI_HAR_Doc_du_lieu_cuc_bo.ipynb   # Bước 2: Đọc và tìm hiểu dữ liệu chi tiết
-│   ├── 03_HAR_EDA.ipynb                      # Bước 3: Khám phá & phân tích thống kê (EDA)
-│   ├── 04_HAR_Training.ipynb                 # Bước 4: Huấn luyện KNN, Random Forest, GroupKFold
-│   ├── dataset_understanding.ipynb           # Khám phá cấu trúc ma trận đặc trưng
-│   ├── signal_diagrams.ipynb                 # Trực quan hóa tín hiệu quán tính
-│   ├── eda_profiling.ipynb                   # Sinh báo cáo phân tích tự động bằng profiling
-│   └── test_loading.ipynb                    # Kiểm tra nhanh nạp dữ liệu
-│
-├── scripts/                          # Script Python dòng lệnh (CLI)
-│   └── uci_har_signal_plots.py       # Script trích xuất & vẽ 10 biểu đồ tín hiệu cảm biến gốc
-│
-├── outputs/                          # Kết quả đầu ra từ EDA và mô hình hóa
-│   ├── eda/                          # Thống kê phân phối nhãn, ngoại lai IQR, PCA, tương quan (CSV & PNG)
-│   │   ├── figures/                  # 10 biểu đồ phân tích khám phá dữ liệu
-│   │   └── *.csv                     # Các bảng số liệu thống kê chi tiết
-│   ├── training/                     # Checkpoints mô hình, ma trận nhầm lẫn, báo cáo F1
-│   │   ├── models/                   # Trọng số mô hình đã huấn luyện (.joblib)
-│   │   │   └── chosen_model.joblib   # Pipeline mô hình quán quân đã chọn
-│   │   ├── figures/                  # Biểu đồ đánh giá cross-validation & confusion matrix
-│   │   └── *.csv, *.json             # Kết quả phân loại, dự đoán test, receipt kiểm chứng
-│   └── figures/                      # 10 biểu đồ tín hiệu cảm biến sinh từ scripts/
-│
-├── web/                              # Ứng dụng web 3D tương tác mô phỏng chuyển động
-│   ├── har-de-hieu.html              # Ứng dụng Three.js xem avatar 3D và tín hiệu cảm biến thời gian thực
-│   └── har-de-hieu.inline.html       # Bản standalone inline
-│
-├── reports/                          # Báo cáo kết quả tổng hợp
-│   └── UCI_HAR_EDA_Report.html       # Báo cáo HTML EDA tương tác sinh từ ydata-profiling
-│
-├── docs/                             # Tài liệu chi tiết về dự án và dữ liệu
-│   └── Dataset.md                    # Tài liệu giải thích chuyên sâu về bộ dữ liệu UCI HAR
-│
-├── attachments/                      # Hình ảnh minh họa cấu trúc dữ liệu và ma trận
-│   ├── feature_matrix.jpg
-│   └── features-name.jpg
-│
-├── tests/                            # Kiểm thử tự động (Unit tests)
-│   └── har_playback.test.cjs         # Test logic đồng bộ thời gian và bounds của Web 3D
-│
-├── requirements.txt                  # Danh mục thư viện Python phụ thuộc
-├── .gitignore                        # Quy tắc bỏ qua dữ liệu nặng, cache và môi trường ảo
-└── README.md                         # Tài liệu hướng dẫn dự án (tệp hiện tại)
+├── data/                             # Dữ liệu gốc UCI-HAR (gitignored)
+├── notebooks/                        # Jupyter Notebooks khảo sát, EDA và huấn luyện
+│   ├── 01_UCI_HAR_Thu_thap_Tien_xu_ly.ipynb
+│   ├── 02_UCI_HAR_Doc_du_lieu_cuc_bo.ipynb
+│   ├── 03_HAR_EDA.ipynb              # Phân tích khám phá dữ liệu (EDA)
+│   └── 04_HAR_Training.ipynb         # Thực nghiệm đối chứng 2×2 và phân tích mô hình
+├── scripts/                          # Kịch bản dòng lệnh tái lập thực nghiệm
+│   ├── run_har_experiments.py        # Quy trình thực nghiệm 2×2, quét k, lọc tương quan & benchmark
+│   └── uci_har_signal_plots.py       # Trực quan hóa 10 biểu đồ tín hiệu quán tính
+├── outputs/
+│   ├── eda/                          # Bảng thống kê, kiểm định chất lượng và biểu đồ EDA
+│   ├── training/                     # Kết quả CV, test, benchmark chi phí, mô hình (.joblib)
+│   └── figures/                      # Biểu đồ tín hiệu cảm biến
+├── reports/
+│   ├── UCI_HAR_EDA_Report.html       # Báo cáo hồ sơ dữ liệu HTML
+│   └── papers/                       # Mã nguồn báo cáo học thuật LaTeX (5 chương & phụ lục)
+├── web/                              # Ứng dụng Web 3D phát lại và minh họa kết quả dự đoán
+├── docs/                             # Tài liệu giải thích cấu trúc bộ dữ liệu
+├── tests/                            # Kiểm thử tự động cho pipeline học máy và logic phát lại web
+├── requirements.txt                  # Phiên bản thư viện Python đã khóa để tái lập
+└── README.md
 ```
 
 ---
 
-## ⚙️ Quy trình phân tích & Pipeline
+## Quy trình nghiên cứu và kiểm soát rò rỉ dữ liệu
 
 ```mermaid
 flowchart TD
-    A["Dữ liệu cảm biến 50Hz\n(Accelerometer & Gyroscope)"] --> B["Cắt cửa sổ trượt 2.56s (128 mẫu)\nĐộ chồng lấp 50% (64 mẫu)"]
-    B --> C["Trích xuất 561 đặc trưng\n(Miền thời gian & tần số)"]
-    C --> D["Khám phá dữ liệu (EDA)\n- Kiểm tra cân bằng nhãn\n- Phân tích tương quan & ngoại lai\n- Giảm chiều PCA"]
-    D --> E["Thiết kế Cross-Validation\nGroupKFold (5 Folds theo Subject ID)\nTránh rò rỉ dữ liệu (Data Leakage)"]
-    E --> F["Huấn luyện & Tối ưu Siêu tham số\n- K-Nearest Neighbors (KNN)\n- Random Forest\n(So sánh: Gốc, Chuẩn hóa, Chọn đặc trưng)"]
-    F --> G["Đánh giá trên tập Test độc lập\n(9 đối tượng chưa từng xuất hiện)"]
-    G --> H["Lựa chọn Mô hình quán quân\nRandomForest_standardized (Acc ~93%)"]
+    A["Ma trận 561 đặc trưng UCI-HAR\n(Train: 7.352 mẫu / 21 người | Test: 2.947 mẫu / 9 người)"] --> B["Kiểm tra chất lượng dữ liệu & EDA trên tập huấn luyện\n(Thiếu, trùng, ngoại lệ IQR, tương quan Pearson, PCA)"]
+    B --> C["Kiểm định chéo phân tầng theo nhóm đối tượng\nStratifiedGroupKFold (5 phần chia theo subject_id)"]
+    C --> D["Thiết kế đối chứng nhân tố 2×2 trong Pipeline\nA: Gốc | B: StandardScaler | C: Chọn đặc trưng | D: Cả hai"]
+    D --> E["Chốt cấu hình tốt nhất theo CV Macro-F1\n(Lưu selection_before_test.json trước khi đọc nhãn Test)"]
+    E --> F["Huấn luyện lại trên toàn bộ Train & Đánh giá trên Test độc lập\n(Bootstrap theo đối tượng, phân tích sai số & đo chi phí đơn luồng)"]
 ```
 
-> [!IMPORTANT]
-> **Chiến lược kiểm định không rò rỉ dữ liệu (GroupKFold Cross-Validation)**:
-> Không chia ngẫu nhiên từng dòng dữ liệu! Vì các cửa sổ chồng lấp 50% của cùng một người có tương quan rất cao, việc chia ngẫu nhiên sẽ gây hiện tượng rò rỉ dữ liệu (*Data Leakage*), dẫn đến kết quả ảo. Dự án sử dụng `GroupKFold` 5-fold theo `subject_id` để đảm bảo mỗi fold kiểm định một nhóm người hoàn toàn mới.
+- **Kiểm soát rò rỉ theo đối tượng**: Sử dụng `StratifiedGroupKFold(n_splits=5)` theo `subject_id` trên 21 người của tập huấn luyện. Tập đối tượng kiểm định ở mọi phần chia hoàn toàn tách biệt với tập huấn luyện.
+- **Đóng gói biến đổi trong `Pipeline`**: Mọi bước học tham số của `StandardScaler`, `SelectKBest` (`f_classif`, `mutual_info_classif`) và bộ lọc tương quan `CorrelationThresholdSelector` chỉ được ước lượng trên phần huấn luyện của từng lượt kiểm định.
+- **Lựa chọn mô hình trước khi kiểm tra**: Cấu hình đại diện mỗi họ mô hình được chốt hoàn toàn bằng `CV Macro-F1` và ghi nhận tại `outputs/training/selection_before_test.json` trước bước đánh giá trên tập kiểm tra 9 người độc lập.
 
 ---
 
-## 📊 Kết quả thực nghiệm & Mô hình
+## Kết quả thực nghiệm đối chứng
 
-6 thực nghiệm được so sánh độc lập trên tập Test (2,947 mẫu / 9 đối tượng):
+### 1. Thiết kế nhân tố 2×2 trên tập kiểm tra độc lập (2.947 cửa sổ / 9 người)
 
-| Thuật toán | Tiền xử lý dữ liệu | Accuracy | F1-Macro | Precision-Macro | Recall-Macro | Đánh giá |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest** | **StandardScaler (Chuẩn hóa)** | **92.98%** | **92.78%** | **93.06%** | **92.67%** | 🏆 **Mô hình quán quân** |
-| Random Forest | Dữ liệu gốc (Original) | 92.87% | 92.71% | 93.00% | 92.59% | Hiệu năng tương đương |
-| Random Forest | Feature Selection (120 features) | 90.77% | 90.55% | 91.09% | 90.39% | Giảm chiều tốt, tốc độ cao |
-| KNN | Dữ liệu gốc (Original) | 90.50% | 90.17% | 91.04% | 90.00% | Khá tốt trên khoảng cách gốc |
-| KNN | StandardScaler (Chuẩn hóa) | 89.04% | 88.69% | 90.17% | 88.47% | Nhạy cảm với phân phối nền |
-| KNN | Feature Selection (120 features) | 88.63% | 88.31% | 89.16% | 88.16% | Nhẹ hơn nhưng giảm độ chính xác |
+| Mô hình | Mã | Cấu hình tiền xử lý | Số biến | CV Macro-F1 | Test Accuracy | Test Macro-F1 (KTC 95%) | Dự đoán trung vị (ms) | Kích thước tệp |
+| :--- | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest** | **A** | **Gốc (không chuẩn hóa bổ sung)** | **561** | **90,25% ± 5,18%** | **92,87%** | **92,71% [89,63%; 95,34%]** | **45,69** | **8.757,8 KB** |
+| Random Forest | B | `StandardScaler` | 561 | 90,06% ± 5,41% | 92,84% | 92,67% [89,38%; 95,44%] | 48,31 | 8.734,1 KB |
+| Random Forest | C | `SelectKBest(ANOVA)` | 350 | 89,73% ± 5,30% | 91,04% | 90,85% [87,16%; 94,17%] | 44,70 | 7.609,6 KB |
+| Random Forest | D | `StandardScaler` + `SelectKBest` | 250 | 89,62% ± 4,71% | 89,75% | 89,55% [84,65%; 93,96%] | 47,83 | 8.594,5 KB |
+| **KNN** | **A** | **Gốc (không chuẩn hóa bổ sung)** | **561** | **89,39% ± 2,71%** | **90,43%** | **90,09% [87,76%; 92,16%]** | **163,20** | **32.280,8 KB** |
+| KNN | B | `StandardScaler` | 561 | 88,02% ± 3,01% | 89,04% | 88,69% [85,86%; 91,29%] | 175,99 | 32.294,3 KB |
+| KNN | C | `SelectKBest(ANOVA)` | 250 | 88,80% ± 1,42% | 89,51% | 89,22% [85,60%; 92,61%] | 89,61 | 14.426,8 KB |
+| KNN | D | `StandardScaler` + `SelectKBest` | 250 | 87,49% ± 1,61% | 89,07% | 88,69% [84,70%; 92,69%] | 94,74 | 14.440,2 KB |
 
-### Chi tiết F1-Score theo từng hoạt động (Mô hình quán quân)
-- 🚶 **Đi bộ (`Walking`)**: `93.67%`
-- 🧗 **Lên cầu thang (`Walking Upstairs`)**: `90.99%`
-- 🏃‍♂️ **Xuống cầu thang (`Walking Downstairs`)**: `90.29%`
-- 🪑 **Ngồi (`Sitting`)**: `90.38%`
-- 🧍 **Đứng (`Standing`)**: `91.38%`
-- 🛌 **Nằm (`Laying`)**: `100.00%`
+*(KTC 95%: khoảng tin cậy phân vị từ 1.000 lượt bootstrap cụm theo đối tượng kiểm tra; thời gian dự đoán đo đơn luồng `n_jobs=1` qua 15 lượt lặp trên toàn bộ 2.947 cửa sổ trên Apple M5).*
 
-Pipeline mô hình hoàn chỉnh được lưu trữ sẵn sàng suy luận tại:
-`outputs/training/models/chosen_model.joblib`.
+### 2. Các phát hiện thực nghiệm chính
+- **Tác động của `StandardScaler`**: Trên đặc trưng UCI-HAR vốn đã quy chuẩn trong `[-1, 1]`, chuẩn hóa Z-score bổ sung làm giảm `Test Macro-F1` của KNN `1,40` điểm phần trăm (`90,09%` xuống `88,69%`, KTC 95% của hiệu `B - A` là `[-2,66%; -0,44%]`) do phóng đại phương sai của các biến nhiễu biên độ nhỏ trong khoảng cách Euclid, trong khi hầu như không làm thay đổi Random Forest (`-0,04` điểm phần trăm).
+- **Lọc dư thừa tương quan so với lọc đơn biến**: Kiểm định đơn biến `ANOVA` chọn trùng các đặc trưng có tương quan tuyến tính rất cao. Khi áp dụng bộ lọc tương quan có định hướng giám sát (`CorrelationThresholdSelector` với ngưỡng `|r| <= 0,90`), số chiều giảm **60,07%** (`561` còn `224` biến) đồng thời nâng `CV Macro-F1` của Random Forest lên **91,12%** và `Test Macro-F1` đạt **94,39%** (`Accuracy` đạt **94,54%**).
+- **Đánh đổi chi phí tính toán**: Giảm số biến từ `561` xuống `250` ở cấu hình `C` giúp KNN giảm **45,09%** thời gian dự đoán (`163,20 ms` còn `89,61 ms`) và **55,31%** kích thước lưu trữ (`32,28 MB` còn `14,43 MB`), trong khi thời gian dự đoán của Random Forest hầu như giữ ổn định quanh ngưỡng `44,7–48,3 ms` do chi phí duyệt cây phụ thuộc vào độ sâu cây thay vì tổng số chiều đầu vào.
 
 ---
 
-## 🌐 Ứng dụng Web 3D trực quan tương tác
+## Ứng dụng Web 3D minh họa phát lại
 
-Dự án cung cấp giao diện Web tương tác 3D sử dụng **Three.js** đặt tại [web/har-de-hieu.html](web/har-de-hieu.html):
-- **Mô phỏng avatar 3D**: Chuyển động động học thời gian thực mô phỏng 6 hoạt động tương ứng với dữ liệu cảm biến thực tế.
-- **Biểu đồ sóng tín hiệu trực tiếp**: Hiển thị đồng thời trục $X, Y, Z$ của gia tốc kế và con quay hồi chuyển theo từng khung thời gian.
-- **Dự đoán thời gian thực**: Trực quan hóa xác suất dự đoán và độ tự tin của mô hình máy học đối với từng khung mẫu.
-- **Hỗ trợ giao diện sáng/tối (Dark/Light Mode)** và điều chỉnh tốc độ phát lại (0.5x, 1x, 2x).
-
-> Để trải nghiệm, bạn chỉ cần mở trực tiếp tệp `web/har-de-hieu.html` bằng trình duyệt web bất kỳ (Chrome, Safari, Firefox, Edge).
+Thư mục `web/` cung cấp giao diện trực quan hóa 3D bằng Three.js tại [web/har-de-hieu.html](web/har-de-hieu.html) nhằm minh họa chuyển động cơ thể đồng bộ với dạng sóng gia tốc kế, con quay hồi chuyển và xác suất dự đoán đã trích xuất sẵn từ mô hình. Lưu ý: đây là công cụ trực quan hóa và phát lại dữ liệu phục vụ giải thích bài toán, **không phải** hệ thống thu nhận cảm biến và suy luận trực tiếp theo thời gian thực trên điện thoại.
 
 ---
 
-## 🚀 Hướng dẫn cài đặt & Sử dụng
-
-### 1. Chuẩn bị môi trường
-Yêu cầu **Python 3.10 trở lên**:
+## Hướng dẫn cài đặt và tái lập thực nghiệm
 
 ```bash
-# Khởi tạo môi trường ảo
+# 1. Khởi tạo môi trường ảo (Python 3.10+, thực nghiệm gốc chạy trên Python 3.13.15)
 python3 -m venv .venv
-
-# Kích hoạt môi trường ảo
-# Trên macOS / Linux:
 source .venv/bin/activate
-# Trên Windows:
-# .venv\Scripts\activate
-
-# Cài đặt các thư viện cần thiết
 pip install -r requirements.txt
-```
 
-### 2. Tải dữ liệu UCI HAR
-Bộ dữ liệu chuẩn được đặt trong thư mục `data/`. Nếu chưa có, tải bộ dữ liệu từ UCI và giải nén sao cho cấu trúc:
-```text
-data/
-├── features.txt
-├── activity_labels.txt
-├── train/
-└── test/
-```
+# 2. Chạy toàn bộ thực nghiệm đối chứng 2×2, quét k, lọc tương quan và benchmark chi phí
+python scripts/run_har_experiments.py
 
-### 3. Chạy script trực quan hóa tín hiệu cảm biến
-Tự động trích xuất và lưu 10 biểu đồ sóng cảm biến vào `outputs/figures/`:
+# (Tùy chọn) Chạy tiếp từ các mô hình 2×2 đã lưu để cập nhật phân tích mở rộng & biểu đồ
+python scripts/run_har_experiments.py --resume
 
-```bash
+# 3. Sinh 10 biểu đồ minh họa tín hiệu cảm biến gốc
 python scripts/uci_har_signal_plots.py
 ```
 
-Tuỳ chọn tham số dòng lệnh:
-```bash
-python scripts/uci_har_signal_plots.py --help
-python scripts/uci_har_signal_plots.py --split test --index 10 --out outputs/figures
-```
-
-### 4. Chạy các Jupyter Notebooks
-Khởi động Jupyter Lab hoặc Jupyter Notebook:
-```bash
-jupyter lab
-```
-Khuyến nghị mở và chạy tuần tự các notebook trong thư mục `notebooks/`:
-1. `01_UCI_HAR_Thu_thap_Tien_xu_ly.ipynb`: Tìm hiểu cách tải, giải nén và tiền xử lý dữ liệu.
-2. `02_UCI_HAR_Doc_du_lieu_cuc_bo.ipynb`: Khảo sát chi tiết định dạng tệp và các kênh quán tính.
-3. `03_HAR_EDA.ipynb`: Chạy quy trình phân tích thống kê khám phá dữ liệu (EDA).
-4. `04_HAR_Training.ipynb`: Thực nghiệm huấn luyện mô hình KNN và Random Forest với GroupKFold.
-
 ---
 
-## 🧪 Kiểm thử tự động
-
-Dự án bao gồm bộ kiểm thử tự động viết bằng NodeJS Test Runner để xác minh độ tin cậy của thuật toán tính toán khung thời gian và kiểm soát biên độ dữ liệu trong ứng dụng Web 3D:
+## Kiểm thử tự động
 
 ```bash
+# Kiểm thử tính toàn vẹn dữ liệu, chống rò rỉ subject và bộ lọc tương quan (Python)
+python -m unittest discover -s tests -p "test_*.py" -v
+
+# Kiểm thử logic đồng bộ khung thời gian của ứng dụng phát lại 3D (Node.js)
 node --test tests/har_playback.test.cjs
 ```
 
-Kết quả:
-```text
-✔ first animation callback cannot select the -1 row
-✔ playback supports resume and clamps a delayed callback to the last measurement
-✔ invalid indices never produce an undefined measurement in any actual window
-✔ nonfinite clocks remain safe and an empty dataset fails explicitly
-ℹ tests 4 | pass 4 | fail 0
-```
-
 ---
 
-## 📚 Trích dẫn & Bản quyền
-
-Bộ dữ liệu được phát triển và công bố bởi Đại học Genoa (University of Genoa):
+## Trích dẫn và bản quyền
 
 > Davide Anguita, Alessandro Ghio, Luca Oneto, Xavier Parra and Jorge L. Reyes-Ortiz.  
 > **A Public Domain Dataset for Human Activity Recognition Using Smartphones**.  
-> *21th European Symposium on Artificial Neural Networks, Computational Intelligence and Machine Learning (ESANN 2013)*. Bruges, Belgium 24-26 April 2013.
-
-Chi tiết bản quyền gốc và điều khoản sử dụng xem tại `data/README.txt`.
+> *Proceedings of the 21st European Symposium on Artificial Neural Networks, Computational Intelligence and Machine Learning (ESANN 2013)*, Bruges, Belgium, pp. 437–442, 2013.

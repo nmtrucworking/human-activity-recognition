@@ -1,19 +1,19 @@
-family,experiment,actual,predicted,count,pct_of_actual_class
-KNN,KNN_original,Ngồi,Đứng,98,19.95926680244399
-KNN,KNN_original,Xuống cầu thang,Đi bộ,49,11.666666666666666
-KNN,KNN_original,Xuống cầu thang,Lên cầu thang,42,10.0
-KNN,KNN_original,Lên cầu thang,Đi bộ,37,7.855626326963907
-KNN,KNN_original,Đứng,Ngồi,31,5.827067669172932
-KNN,KNN_original,Đi bộ,Xuống cầu thang,10,2.0161290322580645
-KNN,KNN_original,Lên cầu thang,Xuống cầu thang,7,1.48619957537155
-KNN,KNN_original,Ngồi,Lên cầu thang,4,0.8146639511201629
-KNN,KNN_original,Nằm,Ngồi,1,0.186219739292365
-KNN,KNN_original,Nằm,Đứng,1,0.186219739292365
-RandomForest,RandomForest_standardized,Ngồi,Đứng,54,10.9979633401222
-RandomForest,RandomForest_standardized,Xuống cầu thang,Lên cầu thang,42,10.0
-RandomForest,RandomForest_standardized,Đứng,Ngồi,39,7.330827067669173
-RandomForest,RandomForest_standardized,Lên cầu thang,Đi bộ,30,6.369426751592357
-RandomForest,RandomForest_standardized,Xuống cầu thang,Đi bộ,20,4.761904761904762
-RandomForest,RandomForest_standardized,Đi bộ,Xuống cầu thang,8,1.6129032258064515
-RandomForest,RandomForest_standardized,Đi bộ,Lên cầu thang,7,1.411290322580645
-RandomForest,RandomForest_standardized,Lên cầu thang,Xuống cầu thang,7,1.48619957537155
+family,experiment,actual,predicted,count,actual_class_total,rate_in_actual_class
+KNN,KNN_original,SITTING,STANDING,98,491,0.19959266802443992
+KNN,KNN_original,WALKING_DOWNSTAIRS,WALKING,51,420,0.12142857142857143
+KNN,KNN_original,WALKING_DOWNSTAIRS,WALKING_UPSTAIRS,44,420,0.10476190476190476
+KNN,KNN_original,WALKING_UPSTAIRS,WALKING,39,471,0.08280254777070063
+KNN,KNN_original,STANDING,SITTING,31,532,0.05827067669172932
+KNN,KNN_original,WALKING,WALKING_DOWNSTAIRS,8,496,0.016129032258064516
+KNN,KNN_original,WALKING_UPSTAIRS,WALKING_DOWNSTAIRS,5,471,0.010615711252653927
+KNN,KNN_original,SITTING,WALKING_UPSTAIRS,4,491,0.008146639511201629
+KNN,KNN_original,LAYING,SITTING,1,537,0.00186219739292365
+KNN,KNN_original,LAYING,STANDING,1,537,0.00186219739292365
+RandomForest,RandomForest_original,SITTING,STANDING,54,491,0.109979633401222
+RandomForest,RandomForest_original,STANDING,SITTING,42,532,0.07894736842105263
+RandomForest,RandomForest_original,WALKING_UPSTAIRS,WALKING,38,471,0.08067940552016985
+RandomForest,RandomForest_original,WALKING_DOWNSTAIRS,WALKING_UPSTAIRS,38,420,0.09047619047619047
+RandomForest,RandomForest_original,WALKING_DOWNSTAIRS,WALKING,20,420,0.047619047619047616
+RandomForest,RandomForest_original,WALKING,WALKING_DOWNSTAIRS,7,496,0.014112903225806451
+RandomForest,RandomForest_original,WALKING_UPSTAIRS,WALKING_DOWNSTAIRS,6,471,0.012738853503184714
+RandomForest,RandomForest_original,WALKING,WALKING_UPSTAIRS,5,496,0.010080645161290322

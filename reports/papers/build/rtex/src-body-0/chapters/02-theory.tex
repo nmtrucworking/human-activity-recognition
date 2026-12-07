@@ -1,0 +1,79 @@
+% !TeX root = ../main.tex
+\chapter{Cơ sở lý thuyết}\label{ch:theory}
+
+\section{Dữ liệu cảm biến quán tính và biểu diễn đặc trưng trong nhận diện hoạt động}
+\subsection{Nguyên lý đo của gia tốc kế và con quay hồi chuyển}
+Trong hệ thống HAR dùng điện thoại thông minh đeo cố định ở thắt lưng, hai cảm biến cơ điện tử vi mô chính cung cấp thông tin động học là gia tốc kế ba trục và con quay hồi chuyển ba trục \cite{anguita2013public}. Gia tốc kế đo gia tốc tuyến tính tổng hợp tác động lên thiết bị theo ba trục không gian trực giao $(X, Y, Z)$ gắn với khung quy chiếu thân máy, được biểu diễn theo đơn vị gia tốc trọng trường chuẩn $g$ ($1\,g = 9{,}80665\,\text{m/s}^2$). Tín hiệu thu được từ gia tốc kế là tổng hợp của hai thành phần vật lý: thành phần gia tốc trọng trường biến thiên rất chậm phản ánh góc nghiêng tĩnh của cơ thể so với phương thẳng đứng, và thành phần gia tốc tuyến tính của cơ thể phát sinh do lực cơ học khi người dùng di chuyển.
+
+Con quay hồi chuyển đo vận tốc góc quay tức thời quanh ba trục $(X, Y, Z)$ của thiết bị với đơn vị radian trên giây ($\text{rad/s}$). Khác với gia tốc kế, con quay hồi chuyển không chịu tác động trực tiếp của trường trọng lực tĩnh mà nhạy với các chuyển động xoay hông và đổi hướng thân người, chẳng hạn trong pha bước lên hoặc bước xuống cầu thang. Sự kết hợp đồng thời hai nguồn tín hiệu ở tần số lấy mẫu 50 Hz cho phép nắm bắt cả tư thế tĩnh (ngồi, đứng, nằm) lẫn dao động có tính chu kỳ của các hoạt động động (đi bộ, lên cầu thang, xuống cầu thang), với tần số vận động chủ đạo của con người thường nằm dưới ngưỡng 15--20 Hz \cite{anguita2013public}.
+
+\subsection{Phân biệt trích xuất đặc trưng, lựa chọn đặc trưng và giảm chiều}
+Dữ liệu chuỗi thời gian đa kênh thô không thích hợp để đưa trực tiếp vào các bộ phân loại dạng bảng nếu chưa qua bước biến đổi biểu diễn. Quá trình cắt chuỗi đo liên tục thành các cửa sổ trượt có độ dài cố định $W = 128$ mẫu (tương ứng $2{,}56$ giây ở tần số 50 Hz) với độ chồng lấn 50\% (64 mẫu) rồi tính toán các đại lượng thống kê miền thời gian và miền tần số qua biến đổi Fourier nhanh (Fast Fourier Transform, FFT) được gọi là trích xuất đặc trưng. Cụ thể, trích xuất đặc trưng là ánh xạ tạo ra không gian biến mới $\mathbf{x} \in \mathbb{R}^p$ từ tín hiệu gốc nhằm cô đọng thông tin hình học và phổ năng lượng của mỗi cửa sổ quan sát. Tương tự, phân tích thành phần chính (Principal Component Analysis, PCA) cũng thuộc nhóm biến đổi tạo đặc trưng mới thông qua tổ hợp tuyến tính trực giao của các biến ban đầu để thu giảm số chiều.
+
+Ngược lại, lựa chọn đặc trưng không tạo ra biến toán học mới mà tìm cách xác định một tập con chỉ số $S \subset \{1, 2, \dots, p\}$ có lực lượng $k = |S| < p$ sao cho ma trận con $\mathbf{X}_S$ vẫn bảo toàn phần lớn thông tin phân biệt lớp trong khi loại bỏ các biến nhiễu hoặc dư thừa \cite{lecture-cleaning}. Ưu điểm của lựa chọn đặc trưng so với phép chiếu không gian như PCA là giữ nguyên ý nghĩa vật lý của từng biến được chọn (ví dụ: thành phần trọng trường theo trục $X$ hay độ lệch chuẩn gia tốc giật), tạo điều kiện thuận lợi cho việc giải thích cơ chế nhận dạng sai của mô hình. Trong đề tài này, PCA chỉ được sử dụng trong giai đoạn EDA để khảo sát cấu trúc phương sai, còn thực nghiệm phân loại tập trung vào các phương pháp lựa chọn đặc trưng trên không gian 561 biến gốc của UCI-HAR.
+
+\section{Các kỹ thuật tiền xử lý và lựa chọn đặc trưng}
+\subsection{Kiểm tra chất lượng dữ liệu và quy tắc khoảng tứ phân vị}
+Trước khi xây dựng mô hình, dữ liệu cần được kiểm tra tính toàn vẹn thông qua việc rà soát giá trị thiếu, giá trị vô cực, bản ghi trùng lặp và các biến có phương sai bằng không \cite{lecture-cleaning}. Đối với phân phối thực nghiệm của từng đặc trưng thứ $j$, mức độ phân tán bền vững và sự xuất hiện của các quan sát cực trị được đánh giá thông qua khoảng tứ phân vị (Interquartile Range, IQR):
+\begin{equation}
+\mathrm{IQR}_j = Q_{3,j} - Q_{1,j}, \label{eq:iqr}
+\end{equation}
+trong đó $Q_{1,j}$ và $Q_{3,j}$ lần lượt là phân vị thứ 25 và phân vị thứ 75 được ước lượng trên tập huấn luyện. Một giá trị $x_{ij}$ của cửa sổ thứ $i$ tại đặc trưng $j$ được gắn cờ là ngoại lệ thống kê đơn biến nếu nằm ngoài đoạn $[Q_{1,j} - 1{,}5\,\mathrm{IQR}_j,\; Q_{3,j} + 1{,}5\,\mathrm{IQR}_j]$. Trong bài toán đa lớp nhiều chiều với cả trạng thái tĩnh và động, phân phối tổng hợp trên toàn tập huấn luyện thường có dạng đa đỉnh (một cụm hẹp gần $-1$ cho các trạng thái tĩnh và một đuôi trải rộng cho các hoạt động mạnh). Do đó, việc vượt ngưỡng $1{,}5\,\mathrm{IQR}_j$ phản ánh độ lệch thống kê so với trung tâm phân phối chung chứ không đồng nghĩa với lỗi đo lường cảm biến.
+
+\subsection{Chuẩn hóa điểm chuẩn bằng StandardScaler}
+Phép chuẩn hóa điểm chuẩn (Z-score standardization) đưa từng đặc trưng về trung bình bằng 0 và độ lệch chuẩn bằng 1 dựa trên thống kê của tập huấn luyện \cite{lecture-scaling}:
+\begin{equation}
+z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}, \label{eq:zscore}
+\end{equation}
+trong đó $x_{ij}$ là giá trị gốc của mẫu thứ $i$ ở đặc trưng $j$, $\mu_j = \frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} x_{ij}$ là trung bình mẫu và $\sigma_j = \sqrt{\frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} (x_{ij} - \mu_j)^2}$ là độ lệch chuẩn mẫu tính riêng trên phần dữ liệu huấn luyện (nếu $\sigma_j = 0$, thư viện \texttt{scikit-learn} đặt hệ số chia bằng 1 để tránh phép chia cho không). Khác với chuẩn hóa cực trị (\texttt{MinMaxScaler}) vốn ánh xạ tuyến tính miền giá trị vào đoạn cố định $[a, b]$ và nhạy với các điểm cực biên, \texttt{StandardScaler} cân bằng phương sai giữa tất cả các chiều. Tuy nhiên, nếu tập đặc trưng ban đầu đã nằm trên cùng thang đo $[-1, 1]$ nhưng một số biến nhiễu có phương sai rất nhỏ được phóng đại lên phương sai đơn vị ngang bằng với các biến mang tín hiệu phân lớp mạnh, phép chuẩn hóa điểm chuẩn có thể làm suy giảm tỷ số tín hiệu trên nhiễu trong phép tính khoảng cách hình học.
+
+\subsection{Phân tích tương quan tuyến tính và các tiêu chuẩn lựa chọn đặc trưng}
+Để định lượng mức độ dư thừa tuyến tính giữa hai đặc trưng $x$ và $y$ trên $N_{\mathrm{tr}}$ mẫu huấn luyện, hệ số tương quan mẫu Pearson được xác định bởi:
+\begin{equation}
+r_{xy} = \frac{\sum_{i=1}^{N_{\mathrm{tr}}}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{N_{\mathrm{tr}}}(x_i - \bar{x})^2}\sqrt{\sum_{i=1}^{N_{\mathrm{tr}}}(y_i - \bar{y})^2}}, \label{eq:pearson}
+\end{equation}
+trong đó $\bar{x}, \bar{y}$ là trung bình mẫu và $r_{xy} \in [-1, 1]$. Giá trị tuyệt đối $|r_{xy}|$ tiến sát 1 cho thấy hai biến mang thông tin tuyến tính gần trùng nhau, song không hàm ý quan hệ nhân quả và cũng chưa cho biết biến nào có khả năng phân tách nhãn hoạt động tốt hơn.
+
+Để đối sánh cơ chế lựa chọn đặc trưng một cách có hệ thống, nghiên cứu xem xét ba tiêu chuẩn lọc có nguyên lý khác nhau. Tiêu chuẩn thứ nhất là thống kê $F$ một nhân tố trong ANOVA (\texttt{f\_classif}), đo tỷ số giữa phương sai liên lớp và phương sai nội lớp của từng đặc trưng $j$ đối với $C$ lớp hoạt động:
+\begin{equation}
+F_j = \frac{\sum_{c=1}^{C} n_c (\bar{x}_{c,j} - \bar{x}_j)^2 / (C - 1)}{\sum_{c=1}^{C}\sum_{i \in \mathcal{I}_c} (x_{ij} - \bar{x}_{c,j})^2 / (N_{\mathrm{tr}} - C)}, \label{eq:anova}
+\end{equation}
+với $\mathcal{I}_c$ và $n_c$ là tập chỉ số và số mẫu thuộc lớp $c$, $\bar{x}_{c,j}$ là trung bình đặc trưng $j$ trong lớp $c$, và $\bar{x}_j$ là trung bình toàn cục. Thống kê $F_j$ có chi phí tính toán thấp và phát hiện tốt sự tách biệt trung bình tuyến tính giữa các lớp, nhưng bỏ qua tương tác đa biến và có thể chọn đồng thời nhiều đặc trưng tương quan cao với nhau.
+
+Tiêu chuẩn thứ hai là MI (\texttt{mutual\_info\_classif}), định lượng mức giảm độ bất định của biến nhãn rời rạc $Y$ khi biết giá trị đặc trưng liên tục $X_j$:
+\begin{equation}
+I(X_j; Y) = \sum_{c=1}^{C} \int_{\mathbb{R}} p(x_j, c) \log \frac{p(x_j, c)}{p(x_j)\,P(Y=c)}\,\mathrm{d}x_j, \label{eq:mi}
+\end{equation}
+trong đó $p(x_j, c)$ và $p(x_j)$ được ước lượng phi tham số dựa trên khoảng cách láng giềng gần nhất trong \texttt{scikit-learn} \cite{pedregosa2011scikit}. Khác với kiểm định $F$, MI nhận diện được cả mối phụ thuộc phi tuyến và phân phối đa đỉnh nhưng đòi hỏi chi phí tính toán lớn hơn đáng kể và vẫn là phép đánh giá đơn biến độc lập.
+
+Tiêu chuẩn thứ ba là bộ lọc tương quan có định hướng giám sát (\nolinkurl{CorrelationThresholdSelector}). Thay vì loại bỏ ngẫu nhiên một biến trong cặp có $|r_{xy}| > \tau$, các đặc trưng được sắp xếp giảm dần theo điểm $F_j$ tính trên tập huấn luyện, sau đó duyệt tuần tự và chỉ giữ lại đặc trưng mới nếu hệ số tương quan tuyệt đối của nó với mọi đặc trưng đã giữ đều không vượt quá ngưỡng $\tau$. Cách thiết kế này kết hợp trực tiếp phát hiện dư thừa trong EDA với mục tiêu bảo toàn biến đại diện có khả năng phân biệt lớp cao hơn.
+
+\section{Mô hình phân loại có giám sát}
+\subsection{Thuật toán K láng giềng gần nhất}
+KNN là thuật toán học dựa trên thực thể không tham số, thực hiện phân loại một điểm truy vấn $\mathbf{z} \in \mathbb{R}^p$ bằng cách tìm tập $\mathcal{N}_k(\mathbf{z})$ gồm $k_{\mathrm{nn}}$ mẫu huấn luyện gần nhất theo khoảng cách Euclid \cite{cover1967nearest}:
+\begin{equation}
+d(\mathbf{x}_i, \mathbf{z}) = \sqrt{\sum_{j=1}^{p} (x_{ij} - z_j)^2}. \label{eq:euclid}
+\end{equation}
+Nhãn dự đoán $\hat{y}$ được xác định theo biểu quyết có trọng số:
+\begin{equation}
+\hat{y} = \arg\max_{c \in \{1,\dots,C\}} \sum_{i \in \mathcal{N}_k(\mathbf{z})} w_i \,\mathbb{I}(y_i = c), \label{eq:knn_vote}
+\end{equation}
+trong đó $\mathbb{I}(\cdot)$ là hàm chỉ báo, $w_i = 1$ đối với cấu hình trọng số đồng nhất (\texttt{uniform}) và $w_i = 1 / d(\mathbf{x}_i, \mathbf{z})$ đối với cấu hình trọng số nghịch đảo khoảng cách (\texttt{distance}). Do KNN lưu trữ toàn bộ ma trận huấn luyện kích thước $N_{\mathrm{tr}} \times p$ và phải tính khoảng cách tới mọi mẫu huấn luyện khi suy luận vét cạn (\texttt{brute}), độ phức tạp lưu trữ và độ phức tạp thời gian dự đoán cho một mẫu đều tỷ lệ tuyến tính với tích $N_{\mathrm{tr}} \cdot p$. Đồng thời, công thức~\eqref{eq:euclid} cộng dồn bình phương hiệu trên mọi tọa độ nên rất nhạy cảm với thang đo của từng chiều và hiện tượng tập trung khoảng cách khi số chiều $p$ lớn.
+
+\subsection{Thuật toán rừng ngẫu nhiên}
+RF là phương pháp học kết hợp gồm $B$ cây quyết định phân loại được huấn luyện độc lập trên các mẫu tái chọn có hoàn lại (bootstrap) từ tập huấn luyện \cite{breiman2001random}. Tại mỗi nút phân tách của một cây, thay vì xét toàn bộ $p$ đặc trưng, thuật toán chỉ lấy ngẫu nhiên một tập con gồm $m_{\mathrm{try}} = \lfloor\sqrt{p}\rfloor$ đặc trưng ứng viên và chọn ngưỡng chia $t$ làm cực đại hóa độ giảm tạp chất Gini:
+\begin{equation}
+G(\mathcal{D}) = 1 - \sum_{c=1}^{C} \hat{p}_c^2, \label{eq:gini}
+\end{equation}
+với $\hat{p}_c$ là tỷ lệ mẫu thuộc lớp $c$ tại nút dữ liệu $\mathcal{D}$. Trong cài đặt của \texttt{scikit-learn}, xác suất lớp dự đoán của rừng là trung bình cộng xác suất dự đoán của $B$ cây thành phần \cite{pedregosa2011scikit}. Vì điều kiện phân nhánh trên cây quyết định dạng $x_{ij} \le t$ chỉ phụ thuộc vào thứ tự sắp xếp của từng biến đơn lẻ, mọi phép biến đổi tuyến tính đơn điệu dương như \texttt{StandardScaler} về mặt lý thuyết không làm thay đổi cấu trúc phân chia tối ưu tại nút (ngoại trừ sai số dấu phẩy động ở các điểm biên trùng nhau). Thời gian dự đoán của một cây bị chặn trên bởi độ sâu tối đa $D_{\max}$ thay vì tổng số chiều $p$, dẫn đến đặc tính chi phí suy luận khác biệt căn bản so với KNN.
+
+\section{Hệ thống độ đo đánh giá chất lượng và chi phí}
+Trong bài toán phân loại đa lớp gồm $C = 6$ hoạt động trên tập kiểm tra $N_{\mathrm{te}}$ mẫu, gọi $TP_c$, $FP_c$ và $FN_c$ lần lượt là số dương tính thật, dương tính giả và âm tính giả của lớp $c$ theo quy ước một đối tất cả (one-vs-rest). Độ chính xác toàn cục (\texttt{Accuracy}), độ chính xác dương theo lớp ($P_c$), độ nhạy theo lớp ($R_c$), điểm $F_{1,c}$ và điểm $F_1$ trung bình vĩ mô ($F_{1,\mathrm{macro}}$) được định nghĩa như sau:
+\begin{align}
+\mathrm{Accuracy} &= \frac{\sum_{c=1}^{C} TP_c}{N_{\mathrm{te}}}, \label{eq:acc}\\
+P_c &= \frac{TP_c}{TP_c + FP_c}, \qquad R_c = \frac{TP_c}{TP_c + FN_c}, \label{eq:pr}\\
+F_{1,c} &= \frac{2 P_c R_c}{P_c + R_c}, \qquad F_{1,\mathrm{macro}} = \frac{1}{C}\sum_{c=1}^{C} F_{1,c}. \label{eq:f1macro}
+\end{align}
+Trong trường hợp mẫu số bằng 0 (không có dự đoán hoặc không có mẫu thực thuộc lớp $c$), giá trị độ đo tương ứng được quy ước bằng 0 (\texttt{zero\_division = 0}). Nghiên cứu sử dụng $F_{1,\mathrm{macro}}$ làm tiêu chuẩn chính để lựa chọn cấu hình trên CV vì độ đo này gán trọng số bằng nhau ($1/6$) cho mỗi hoạt động, tránh việc các lớp có nhiều cửa sổ hơn (như nằm hoặc đứng) che lấp sai số ở các lớp ít cửa sổ hơn (như đi xuống cầu thang). Ma trận nhầm lẫn kích thước $6\times 6$ với phần tử $M_{uv}$ biểu thị số cửa sổ có nhãn thực $u$ được dự đoán thành nhãn $v$ được dùng để phân tích có hướng các cặp hoạt động dễ nhầm lẫn.
+
+Do các cửa sổ trượt liên tiếp của cùng một người có độ chồng lấn 50\% nên không thỏa mãn giả định độc lập thống kê từng hàng, việc ước lượng độ bất định trên tập kiểm tra được thực hiện bằng phương pháp tái lấy mẫu cụm theo đối tượng (subject-level cluster bootstrap): lấy mẫu có hoàn lại 9 đối tượng kiểm tra qua $B_{\mathrm{boot}} = 1.000$ lượt để xác định khoảng phân vị $[2{,}5\%;\, 97{,}5\%]$. Về chi phí tính toán, bốn chỉ số được đo lường trong điều kiện đơn luồng (\texttt{n\_jobs = 1}) sau bước khởi động bộ nhớ đệm gồm: trung vị và IQR của thời gian huấn luyện cuối cùng ($T_{\mathrm{fit}}$, tính bằng giây), trung vị và IQR của thời gian dự đoán toàn tập kiểm tra ($T_{\mathrm{pred}}$, tính bằng mili giây) cùng độ trễ trung bình mỗi cửa sổ, lượng RAM cấp phát đỉnh trong Python ghi nhận qua mô-đun \texttt{tracemalloc} (MB), và dung lượng tệp mô hình đã tuần tự hóa trên đĩa (KB).

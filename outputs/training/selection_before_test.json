@@ -1,46 +1,74 @@
 {
-  "criterion": "mean grouped CV macro-F1; tie: fewer features then experiment ID",
+  "criterion": "mean 5-fold StratifiedGroupKFold macro-F1; tie: fewer features then experiment ID",
   "family_champions": {
     "KNN": "KNN_original",
-    "RandomForest": "RandomForest_standardized"
+    "RandomForest": "RandomForest_original"
   },
-  "overall_champion": "RandomForest_standardized",
+  "overall_champion": "RandomForest_original",
   "experiments": [
     {
       "experiment": "KNN_original",
+      "code": "A",
       "n_features": 561,
-      "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"distance\"}",
-      "cv_f1_macro": 0.8918208257224226
+      "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"uniform\"}",
+      "cv_f1_mean": 0.8938822618536676,
+      "cv_f1_std": 0.027090637763321667
     },
     {
       "experiment": "KNN_standardized",
+      "code": "B",
       "n_features": 561,
       "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"distance\"}",
-      "cv_f1_macro": 0.8668135822946806
+      "cv_f1_mean": 0.8801532952069409,
+      "cv_f1_std": 0.030061690908685323
     },
     {
-      "experiment": "KNN_selected",
-      "n_features": 120,
-      "best_params": "{\"classifier__n_neighbors\": 7, \"classifier__weights\": \"distance\", \"selection__k\": 120}",
-      "cv_f1_macro": 0.8636967131675447
+      "experiment": "KNN_selection_only",
+      "code": "C",
+      "n_features": 250,
+      "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"uniform\", \"selection__k\": 250}",
+      "cv_f1_mean": 0.8879823894584506,
+      "cv_f1_std": 0.014202644319621514
+    },
+    {
+      "experiment": "KNN_scaled_selected",
+      "code": "D",
+      "n_features": 250,
+      "best_params": "{\"classifier__n_neighbors\": 15, \"classifier__weights\": \"uniform\", \"selection__k\": 250}",
+      "cv_f1_mean": 0.8749140320398897,
+      "cv_f1_std": 0.01608821534009419
     },
     {
       "experiment": "RandomForest_original",
+      "code": "A",
       "n_features": 561,
       "best_params": "{\"classifier__max_depth\": 20, \"classifier__min_samples_leaf\": 1}",
-      "cv_f1_macro": 0.9005090876629622
+      "cv_f1_mean": 0.9024640072901665,
+      "cv_f1_std": 0.051839058141356975
     },
     {
       "experiment": "RandomForest_standardized",
+      "code": "B",
       "n_features": 561,
-      "best_params": "{\"classifier__max_depth\": null, \"classifier__min_samples_leaf\": 2}",
-      "cv_f1_macro": 0.9010147799036803
+      "best_params": "{\"classifier__max_depth\": null, \"classifier__min_samples_leaf\": 1}",
+      "cv_f1_mean": 0.9006405931334485,
+      "cv_f1_std": 0.054095319142266174
     },
     {
-      "experiment": "RandomForest_selected",
-      "n_features": 120,
-      "best_params": "{\"classifier__max_depth\": 20, \"classifier__min_samples_leaf\": 1, \"selection__k\": 120}",
-      "cv_f1_macro": 0.8670023661325379
+      "experiment": "RandomForest_selection_only",
+      "code": "C",
+      "n_features": 350,
+      "best_params": "{\"classifier__max_depth\": null, \"classifier__min_samples_leaf\": 2, \"selection__k\": 350}",
+      "cv_f1_mean": 0.8972559209361302,
+      "cv_f1_std": 0.053046677231378334
+    },
+    {
+      "experiment": "RandomForest_scaled_selected",
+      "code": "D",
+      "n_features": 250,
+      "best_params": "{\"classifier__max_depth\": 20, \"classifier__min_samples_leaf\": 1, \"selection__k\": 250}",
+      "cv_f1_mean": 0.8961890004090138,
+      "cv_f1_std": 0.047121255224401006
     }
   ]
 }

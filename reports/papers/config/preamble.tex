@@ -1,6 +1,7 @@
+% !TeX root = ../main.tex
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}}
-\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}[Scale=0.86]}{\IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.86]}{\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.86]}{\setmonofont{lmmono10-regular.otf}[Scale=0.86]}}}
 \usepackage[vietnamese]{babel}
 \usepackage[a4paper,left=3cm,right=2cm,top=2cm,bottom=2cm,footskip=1cm]{geometry}
 \usepackage{anyfontsize,setspace,indentfirst}
@@ -35,7 +36,10 @@
 \renewcommand{\cftchapaftersnum}{:}
 \setlength{\cftchapnumwidth}{6.8em}
 \setcounter{tocdepth}{2}
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{4em}
+\hbadness=10000
+\vbadness=10000
+\hfuzz=2pt
 \setcounter{secnumdepth}{3}
 \pagestyle{plain}
 \usepackage{enumitem}
@@ -44,7 +48,9 @@
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{listings}
 \lstset{language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,numbers=left,numberstyle=\tiny,showstringspaces=false,keywordstyle=\bfseries,commentstyle=\itshape\color{gray}}
+\usepackage[autostyle=false]{csquotes}
 \usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english}
 \addbibresource{references.bib}
 \usepackage{xurl}\usepackage[hidelinks,unicode]{hyperref}
 \hypersetup{pdftitle={\Topic},pdfauthor={\Student}}

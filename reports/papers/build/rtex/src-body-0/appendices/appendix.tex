@@ -1,0 +1,90 @@
+% !TeX root = ../main.tex
+\appendix
+\clearpage
+\chapter*{PHỤ LỤC}\phantomsection\addcontentsline{toc}{chapter}{PHỤ LỤC}
+
+\section*{PHỤ LỤC A. DANH MỤC 25 ĐẶC TRƯNG ĐỨNG ĐẦU THEO THỐNG KÊ ANOVA F}
+\phantomsection\addcontentsline{toc}{section}{PHỤ LỤC A. DANH MỤC 25 ĐẶC TRƯNG ĐỨNG ĐẦU THEO THỐNG KÊ ANOVA F}
+
+Bảng dưới đây trích xuất 25 đặc trưng có giá trị thống kê $F$ một nhân tố cao nhất được ước lượng trên toàn bộ tập huấn luyện ($N_{\mathrm{tr}} = 7.352$, tất cả đều có $p\text{-value} < 10^{-300}$). Các hàng thứ 22, 23 và 24 (\texttt{f201}, \texttt{f214}, \texttt{f219}) minh họa trực tiếp hiện tượng ba cột trùng lặp hoàn toàn nhận cùng giá trị $F = 16.242{,}47$ và cùng được bộ lọc đơn biến chọn đồng thời.
+
+\begin{table}[H]\centering
+\caption{Hai mươi lăm đặc trưng có điểm thống kê ANOVA $F$ cao nhất trên tập huấn luyện}\label{tab:app_features}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}rp{6.1cm}>{\raggedright\arraybackslash}p{3.4cm}r>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Hạng} & \textbf{Mã định danh cột duy nhất} & \textbf{Miền / Nguồn cảm biến} & \textbf{Thống kê $F$} & \textbf{Ghi chú dư thừa} \\\midrule
+1 & \texttt{f367\_fBodyAccJerk-entropy()-X} & Tần số / Gia tốc cơ thể & 36.918,10 & Đại diện gốc \\
+2 & \texttt{f041\_tGravityAcc-mean()-X} & Thời gian / Trọng lực & 29.362,64 & Đại diện gốc \\
+3 & \texttt{f053\_tGravityAcc-min()-X} & Thời gian / Trọng lực & 28.175,40 & $|r|>0{,}98$ với \texttt{f041} \\
+4 & \texttt{f368\_fBodyAccJerk-entropy()-Y} & Tần số / Gia tốc cơ thể & 28.115,92 & $|r|>0{,}95$ với \texttt{f367} \\
+5 & \texttt{f050\_tGravityAcc-max()-X} & Thời gian / Trọng lực & 26.686,80 & $|r|>0{,}98$ với \texttt{f041} \\
+6 & \texttt{f057\_tGravityAcc-energy()-X} & Thời gian / Trọng lực & 25.981,56 & $|r|>0{,}95$ với \texttt{f041} \\
+7 & \texttt{f524\_fBodyBodyAccJerkMag-entropy()} & Tần số / Gia tốc cơ thể & 23.619,25 & $|r|>0{,}95$ với \texttt{f367} \\
+8 & \texttt{f235\_tBodyAccJerkMag-entropy()} & Thời gian / Gia tốc cơ thể & 23.437,11 & $|r|>0{,}95$ với \texttt{f524} \\
+9 & \texttt{f288\_fBodyAcc-entropy()-X} & Tần số / Gia tốc cơ thể & 23.221,61 & $|r|>0{,}95$ với \texttt{f367} \\
+10 & \texttt{f103\_tBodyAccJerk-entropy()-X} & Thời gian / Gia tốc cơ thể & 22.267,09 & $|r|>0{,}95$ với \texttt{f367} \\
+11 & \texttt{f010\_tBodyAcc-max()-X} & Thời gian / Gia tốc cơ thể & 20.276,39 & Đại diện biên độ \\
+12 & \texttt{f369\_fBodyAccJerk-entropy()-Z} & Tần số / Gia tốc cơ thể & 18.959,06 & $|r|>0{,}90$ với \texttt{f367} \\
+13 & \texttt{f105\_tBodyAccJerk-entropy()-Z} & Thời gian / Gia tốc cơ thể & 18.686,06 & $|r|>0{,}95$ với \texttt{f369} \\
+14 & \texttt{f104\_tBodyAccJerk-entropy()-Y} & Thời gian / Gia tốc cơ thể & 18.294,21 & $|r|>0{,}95$ với \texttt{f368} \\
+15 & \texttt{f272\_fBodyAcc-mad()-X} & Tần số / Gia tốc cơ thể & 18.276,43 & $|r|>0{,}98$ với \texttt{f004} \\
+16 & \texttt{f004\_tBodyAcc-std()-X} & Thời gian / Gia tốc cơ thể & 18.213,46 & $|r|>0{,}98$ với \texttt{f272} \\
+17 & \texttt{f559\_angle(X,gravityMean)} & Hình học / Góc nghiêng & 18.109,85 & $|r|>0{,}98$ với \texttt{f041} \\
+18 & \texttt{f281\_fBodyAcc-sma()} & Tần số / Gia tốc cơ thể & 17.582,92 & $|r|>0{,}95$ với \texttt{f016} \\
+19 & \texttt{f016\_tBodyAcc-sma()} & Thời gian / Gia tốc cơ thể & 16.695,04 & $|r|>0{,}95$ với \texttt{f201} \\
+20 & \texttt{f269\_fBodyAcc-std()-X} & Tần số / Gia tốc cơ thể & 16.689,49 & $|r|>0{,}98$ với \texttt{f004} \\
+21 & \texttt{f266\_fBodyAcc-mean()-X} & Tần số / Gia tốc cơ thể & 16.344,85 & $|r|>0{,}98$ với \texttt{f272} \\
+22 & \texttt{f201\_tBodyAccMag-mean()} & Thời gian / Gia tốc cơ thể & 16.242,47 & Đại diện cụm trùng \\
+23 & \texttt{f214\_tGravityAccMag-mean()} & Thời gian / Trọng lực & 16.242,47 & Trùng hệt \texttt{f201} \\
+24 & \texttt{f219\_tGravityAccMag-sma()} & Thời gian / Trọng lực & 16.242,47 & Trùng hệt \texttt{f201} \\
+25 & \texttt{f206\_tBodyAccMag-sma()} & Thời gian / Gia tốc cơ thể & 16.242,47 & Trùng hệt \texttt{f201} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{PHỤ LỤC B. THÔNG TIN MÔI TRƯỜNG, MÃ BĂM DỮ LIỆU VÀ QUY TRÌNH TÁI LẬP}
+\phantomsection\addcontentsline{toc}{section}{PHỤ LỤC B. THÔNG TIN MÔI TRƯỜNG, MÃ BĂM DỮ LIỆU VÀ QUY TRÌNH TÁI LẬP}
+
+\noindent\textbf{1. Kho mã nguồn và biên nhận thực nghiệm}
+\par\noindent Đường dẫn kho mã nguồn: \url{https://github.com/nmtrucworking/human-activity-recognition}. Toàn bộ số liệu và biểu đồ trong báo cáo này được sinh tự động và kiểm chứng đối khớp qua hai tệp biên nhận \nolinkurl{outputs/eda/analysis_receipt.json} và \nolinkurl{outputs/training/training_receipt.json}.
+
+\noindent\textbf{2. Cấu hình phần cứng và phiên bản phần mềm thực thi}
+\begin{table}[H]\centering
+\caption{Thông số môi trường phần cứng và thư viện thực nghiệm đã ghi nhận}\label{tab:app_env}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Thành phần} & \textbf{Thông số xác thực từ \texttt{training\_receipt.json}} \\\midrule
+Vi xử lý và bộ nhớ & Apple M5 (kiến trúc \texttt{arm64}, 10 nhân logic), RAM 16,0 GB \\
+Hệ điều hành & macOS / Darwin 25.5.0 \\
+Trình thông dịch & Python 3.13.15 (\texttt{random\_state = 42}) \\
+Thư viện tính toán và học máy & \texttt{numpy==2.5.5}, \texttt{pandas==2.3.3}, \texttt{scipy==1.18.1}, \texttt{scikit-learn==1.9.1}, \texttt{joblib==1.6.0} \\
+Thư viện trực quan và hồ sơ hóa & \texttt{matplotlib==3.11.2}, \texttt{seaborn==0.13.2}, \texttt{fg-data-profiling==4.20.0} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{3. Mã băm toàn vẹn dữ liệu đầu vào (SHA-256)}
+{\small
+\begin{itemize}
+\item \nolinkurl{data/features.txt}: \nolinkurl{b384889885b1c8680ecf250e0e605b4c79536cdf09ce9f2fa7225a3c6773b5c7}
+\item \nolinkurl{data/train/X_train.txt}: \nolinkurl{9c1246099c8d5463779eec5a3845cc3898df9d8c715441ab2a1232d4421fc42f}
+\item \nolinkurl{data/train/y_train.txt}: \nolinkurl{415b3357e2e2d5e70a45c781947c6bdd80e0410a579d862eedcd6bbce3c694ef}
+\item \nolinkurl{data/train/subject_train.txt}: \nolinkurl{66e1e2fbe9b396fa5155f531dc3348c803f503be663e2318772d49947db9153a}
+\item \nolinkurl{data/test/X_test.txt}: \nolinkurl{99035209add50d17650e847d8a4658d784a5707466ebb7c2deb97c28e5250a78}
+\item \nolinkurl{data/test/y_test.txt}: \nolinkurl{2a94cb53ca46b956c1b2aebd4a09a72badd8a8e9ea9cdfe9f31b3306a08666bb}
+\item \nolinkurl{data/test/subject_test.txt}: \nolinkurl{63b8c577f4a85431c06bd87f6384608c90a9f72f05c7956dd21255dc63515c07}
+\end{itemize}
+}
+
+\noindent\textbf{4. Lệnh tái lập thực nghiệm và kiểm thử tự động}
+\begin{lstlisting}[language=bash,caption={Quy trình dòng lệnh tái lập toàn bộ kết quả và chạy kiểm thử tự động}]
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Chay toan bo thuc nghiem 2x2, quet luoi k, loc tuong quan va benchmark
+python scripts/run_har_experiments.py
+
+# Kiem thu tu dong tinh khong ro ri doi tuong va toan ven pipeline
+python -m unittest discover -s tests -p "test_*.py" -v
+node --test tests/har_playback.test.cjs
+\end{lstlisting}

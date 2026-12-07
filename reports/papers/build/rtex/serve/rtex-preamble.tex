@@ -1,0 +1,101 @@
+\documentclass[a4paper,12pt,oneside]{report}
+% !TeX root = ../main.tex
+% Sửa thông tin tại đây; không cần sửa hai bìa.
+\newcommand{\University}{TRƯỜNG ĐẠI HỌC NGUYỄN TẤT THÀNH}
+\newcommand{\Faculty}{KHOA CÔNG NGHỆ THÔNG TIN}
+\newcommand{\Course}{Chuyên đề chuyên sâu KTCNTT 1}
+\newcommand{\ReportType}{TIỂU LUẬN HỌC PHẦN}
+\newcommand{\Topic}{Phân tích hiệu quả các phương pháp trích xuất đặc trưng trong nhận diện hoạt động con người từ cảm biến điện thoại}
+% Tên tiếng Anh đã sửa lỗi chính tả Preoprocessing trong phiếu đề tài.
+\newcommand{\TopicEnglish}{Evaluating Feature Selection and Preprocessing Techniques for Smartphone-Based Human Activity Recognition}
+\newcommand{\Supervisor}{[CẦN BỔ SUNG DỮ LIỆU]}
+\newcommand{\Student}{NGUYỄN MINH TRÚC}
+\newcommand{\StudentID}{2400003987}
+\newcommand{\Cohort}{24}
+\newcommand{\Major}{Hệ thống Thông tin}
+\newcommand{\ClassCode}{[CẦN BỔ SUNG DỮ LIỆU]}
+\newcommand{\Semester}{[CẦN BỔ SUNG DỮ LIỆU]}
+\newcommand{\AcademicYear}{2026--2027}
+\newcommand{\ReportMonth}{12}
+\newcommand{\ReportYear}{2026}
+% Đổi \drafttrue thành \draftfalse sau khi hoàn thiện toàn bộ dữ liệu thực nghiệm.
+\newif\ifdraft
+\draftfalse
+
+
+% !TeX root = ../main.tex
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}[Scale=0.86]}{\IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.86]}{\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.86]}{\setmonofont{lmmono10-regular.otf}[Scale=0.86]}}}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,left=3cm,right=2cm,top=2cm,bottom=2cm,footskip=1cm]{geometry}
+\usepackage{anyfontsize,setspace,indentfirst}
+\AtBeginDocument{\fontsize{13}{15.6}\selectfont}
+\setstretch{1.3}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array,longtable,multirow,float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=centering}
+\usepackage{titlesec,tocloft,fancyhdr}
+\titleformat{\chapter}[hang]{\centering\bfseries\fontsize{16}{20}\selectfont}{\chaptername\ \thechapter:}{0.5em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]{\centering\bfseries\fontsize{16}{20}\selectfont}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\bfseries\fontsize{14}{17}\selectfont}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries\fontsize{13}{16}\selectfont}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{3pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\addto\captionsvietnamese{\renewcommand{\chaptername}{CHƯƠNG}\renewcommand{\contentsname}{MỤC LỤC}\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}\renewcommand{\listfigurename}{DANH MỤC HÌNH}\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}\renewcommand{\appendixname}{PHỤ LỤC}}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\fontsize{16}{20}\selectfont}
+\renewcommand{\cftaftertoctitle}{\hfill\mbox{}}
+\renewcommand{\cftlottitlefont}{\hfill\bfseries\fontsize{16}{20}\selectfont}
+\renewcommand{\cftafterlottitle}{\hfill\mbox{}}
+\renewcommand{\cftloftitlefont}{\hfill\bfseries\fontsize{16}{20}\selectfont}
+\renewcommand{\cftafterloftitle}{\hfill\mbox{}}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+\renewcommand{\cftchappresnum}{CHƯƠNG\ }
+\renewcommand{\cftchapaftersnum}{:}
+\setlength{\cftchapnumwidth}{6.8em}
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{4em}
+\hbadness=10000
+\vbadness=10000
+\hfuzz=2pt
+\setcounter{secnumdepth}{3}
+\pagestyle{plain}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single,numbers=left,numberstyle=\tiny,showstringspaces=false,keywordstyle=\bfseries,commentstyle=\itshape\color{gray}}
+\usepackage[autostyle=false]{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{references.bib}
+\usepackage{xurl}\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={\Topic},pdfauthor={\Student}}
+\newcommand{\frontchapter}[1]{\chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\todo}[1]{\ifdraft\par\noindent{\color{gray}\itshape[Soạn thảo: #1]}\par\fi}
+\newcommand{\pending}{\textemdash}
+\newcommand{\evidencefigure}[3]{%
+\begin{figure}[H]\centering
+\IfFileExists{#1}{\includegraphics[width=.9\linewidth,height=.28\textheight,keepaspectratio]{#1}}{\ifdraft\fbox{\parbox[c][3cm][c]{.83\linewidth}{\centering\small Chưa có hình thực nghiệm\\\texttt{\detokenize{#1}}}}\fi}
+\caption{#2}\label{#3}\end{figure}}
+\newcommand{\makecover}[1]{%
+\thispagestyle{#1}%
+\begin{tikzpicture}[remember picture,overlay]
+\node[inner sep=0pt] at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight]{assets/cover-frame.png}};
+\node[anchor=north,text width=16cm,align=center,inner sep=0pt] at ([xshift=0.5cm,yshift=-3cm]current page.north) {\bfseries\fontsize{16}{21}\selectfont \University\\\Faculty\\[3pt]\rule{7cm}{0.7pt}};
+\node[anchor=north,inner sep=0pt] at ([xshift=0.5cm,yshift=-6.5cm]current page.north) {\includegraphics[height=3.5cm]{assets/logo-nttu.png}};
+\node[anchor=north,text width=15.6cm,align=center,inner sep=0pt] at ([xshift=0.5cm,yshift=-11cm]current page.north) {\bfseries\fontsize{15}{19}\selectfont \ReportType\\[3pt]\MakeUppercase{\Course}};
+\node[anchor=north,text width=15.5cm,align=center,inner sep=0pt] at ([xshift=0.5cm,yshift=-13.3cm]current page.north) {\bfseries\fontsize{16}{21}\selectfont\MakeUppercase{\Topic}};
+\node[anchor=north,inner sep=0pt] at ([xshift=0.5cm,yshift=-18.6cm]current page.north) {\bfseries\fontsize{13}{18}\selectfont\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}l@{\quad:\quad}l@{}}Giảng viên hướng dẫn & \Supervisor\\Sinh viên thực hiện & \Student\\MSSV & \StudentID\\Khoá & \Cohort\\Chuyên ngành & \Major\end{tabular}};
+\node[anchor=north,inner sep=0pt] at ([xshift=0.5cm,yshift=-25cm]current page.north) {\bfseries Tp HCM, tháng \ReportMonth\ năm \ReportYear};
+\end{tikzpicture}\null\clearpage}
+
+

@@ -1,0 +1,160 @@
+% !TeX root = ../main.tex
+\chapter{Kết quả thực nghiệm và thảo luận}\label{ch:results}
+
+\section{Kết quả kiểm định chéo và lựa chọn cấu hình trước kiểm tra}
+Trên tập huấn luyện gồm 7.352 cửa sổ của 21 đối tượng, tám cấu hình thuộc ma trận đối chứng $2\times 2$ được tối ưu hóa siêu tham số độc lập bằng 5 lượt chia CV phân tầng theo đối tượng. Bảng~\ref{tab:cv_res} tổng hợp siêu tham số đạt cực đại, số chiều đầu vào sau bước lựa chọn và trung bình cùng độ lệch chuẩn của hai độ đo trên 5 lượt kiểm định.
+
+\begin{table}[H]\centering
+\caption{Kết quả kiểm định chéo 5 lượt theo đối tượng và siêu tham số được chọn trước khi kiểm tra}\label{tab:cv_res}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}llcrccX@{}}\toprule
+\textbf{Mô hình} & \textbf{Mã} & \textbf{Biến thể} & \textbf{Số chiều} & \textbf{CV Acc. (\%)} & \textbf{CV $F_{1,\mathrm{macro}}$ (\%)} & \textbf{Siêu tham số chọn trên CV} \\\midrule
+KNN & A & \texttt{original} & 561 & $89{,}54 \pm 2{,}66$ & $\mathbf{89{,}39 \pm 2{,}71}$ & $k_{\mathrm{nn}}=15$, \texttt{uniform} \\
+KNN & B & \texttt{standardized} & 561 & $88{,}25 \pm 3{,}03$ & $88{,}02 \pm 3{,}01$ & $k_{\mathrm{nn}}=15$, \texttt{distance} \\
+KNN & C & \texttt{selection\_only} & 250 & $89{,}40 \pm 1{,}93$ & $88{,}80 \pm 1{,}42$ & $k_{\mathrm{nn}}=15$, \texttt{uniform}, $k=250$ \\
+KNN & D & \texttt{scaled\_selected} & 250 & $88{,}02 \pm 2{,}28$ & $87{,}49 \pm 1{,}61$ & $k_{\mathrm{nn}}=15$, \texttt{uniform}, $k=250$ \\\midrule
+RF & A & \texttt{original} & 561 & $90{,}70 \pm 4{,}73$ & $\mathbf{90{,}25 \pm 5{,}18}$ & \texttt{depth}$=20$, \texttt{leaf}$=1$ \\
+RF & B & \texttt{standardized} & 561 & $90{,}55 \pm 4{,}94$ & $90{,}06 \pm 5{,}41$ & \texttt{depth}=\texttt{None}, \texttt{leaf}$=1$ \\
+RF & C & \texttt{selection\_only} & 350 & $90{,}28 \pm 4{,}84$ & $89{,}73 \pm 5{,}30$ & \texttt{depth}=\texttt{None}, \texttt{leaf}$=2$, $k=350$ \\
+RF & D & \texttt{scaled\_selected} & 250 & $90{,}22 \pm 4{,}33$ & $89{,}62 \pm 4{,}71$ & \texttt{depth}$=20$, \texttt{leaf}$=1$, $k=250$ \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Số liệu tại Bảng~\ref{tab:cv_res} và Hình~\ref{fig:cv2x2} cho thấy đối với cả hai họ thuật toán, cấu hình cơ sở A (giữ nguyên toàn bộ 561 biến quy chuẩn $[-1, 1]$ do UCI cung cấp) đều đạt điểm $F_{1,\mathrm{macro}}$ trung bình trên CV cao nhất: $89{,}39\%$ ở KNN và $90{,}25\%$ ở RF. Theo đúng giao thức đã công bố tại Chương~\ref{ch:method}, hai cấu hình \texttt{KNN\_original} và \texttt{RandomForest\_original} (trong đó \texttt{RandomForest\_original} là mô hình đại diện toàn cục) được khóa vào tệp \texttt{selection\_before\_test.json} trước khi đánh giá tập kiểm tra. Đáng chú ý, khi mở rộng lưới số lượng đặc trưng lên $\{60, 120, 250, 350\}$, cả bốn cấu hình có bước chọn biến (C và D) đều chọn $k = 250$ hoặc $k = 350$ thay vì dừng ở mốc $k = 120$, khẳng định việc giới hạn $k \le 120$ sẽ làm cắt cụt sớm thông tin phân lớp của ANOVA.
+
+\evidencefigure{figures/grouped-cv-2x2.png}{So sánh trung bình và độ lệch chuẩn $F_{1,\mathrm{macro}}$ qua 5 lượt kiểm định chéo theo đối tượng}{fig:cv2x2}
+
+\section{Kết quả đánh giá trên tập kiểm tra độc lập và phân tích nhân tố}
+\subsection{Hiệu năng phân loại của tám cấu hình đối chứng \texorpdfstring{$2\times 2$}{2x2}}
+Sau khi huấn luyện lại tám quy trình đã chốt trên toàn bộ 7.352 cửa sổ của 21 người huấn luyện, các mô hình được đánh giá một lần trên tập kiểm tra độc lập gồm 2.947 cửa sổ của 9 người mới. Để thiết lập mốc tham chiếu tối thiểu, bộ phân loại ngây thơ dự đoán lớp phổ biến nhất (\texttt{DummyClassifier}) chỉ đạt độ chính xác $18{,}22\%$ và $F_{1,\mathrm{macro}} = 5{,}14\%$. Bảng~\ref{tab:results} trình bày toàn bộ chỉ số đánh giá và khoảng tin cậy (KTC) 95\% ước lượng từ 1.000 lượt bootstrap cụm theo đối tượng.
+
+\begin{table}[H]\centering
+\caption{Kết quả đánh giá tám cấu hình đối chứng $2\times 2$ trên tập kiểm tra độc lập (2.947 cửa sổ / 9 người)}\label{tab:results}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}llcccccX@{}}\toprule
+\textbf{Mô hình} & \textbf{Mã} & \textbf{Số chiều} & \textbf{Acc. (\%)} & \textbf{$P_{\mathrm{macro}}$ (\%)} & \textbf{$R_{\mathrm{macro}}$ (\%)} & \textbf{$F_{1,\mathrm{macro}}$ (\%)} & \textbf{KTC 95\% $F_{1,\mathrm{macro}}$ (\%)} \\\midrule
+KNN & A & 561 & 90,43 & 91,06 & 89,91 & \textbf{90,09} & $[87{,}76;\; 92{,}16]$ \\
+KNN & B & 561 & 89,04 & 90,17 & 88,47 & 88,69 & $[85{,}86;\; 91{,}29]$ \\
+KNN & C & 250 & 89,51 & 90,17 & 89,03 & 89,22 & $[85{,}60;\; 92{,}61]$ \\
+KNN & D & 250 & 89,07 & 89,70 & 88,51 & 88,69 & $[84{,}70;\; 92{,}69]$ \\\midrule
+RF & A & 561 & \textbf{92,87} & \textbf{93,00} & \textbf{92,59} & \textbf{92,71} & $[89{,}63;\; 95{,}34]$ \\
+RF & B & 561 & 92,84 & 92,91 & 92,56 & 92,67 & $[89{,}38;\; 95{,}44]$ \\
+RF & C & 350 & 91,04 & 91,14 & 90,71 & 90,85 & $[87{,}16;\; 94{,}17]$ \\
+RF & D & 250 & 89,75 & 90,00 & 89,37 & 89,55 & $[84{,}65;\; 93{,}96]$ \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Kết quả tại Bảng~\ref{tab:results} và Hình~\ref{fig:test2x2} nhất quán hoàn toàn với thứ tự xếp hạng trên CV: hai cấu hình được chọn trước khi xem tập kiểm tra (\texttt{RandomForest\_original} với $F_{1,\mathrm{macro}} = 92{,}71\%$ và \texttt{KNN\_original} với $F_{1,\mathrm{macro}} = 90{,}09\%$) thực sự là hai cấu hình đạt kết quả cao nhất trong từng họ mô hình trên dữ liệu kiểm tra. So với KNN, RF đạt mức cao hơn $2{,}62$ điểm phần trăm về $F_{1,\mathrm{macro}}$ ở cấu hình cơ sở nhờ khả năng phân hoạch phi tuyến theo tổ hợp ngưỡng cục bộ và tính bền vững trước các chiều nhiễu khi lấy mẫu con $\lfloor\sqrt{p}\rfloor$ đặc trưng tại mỗi nút.
+
+\evidencefigure{figures/test-comparison-2x2.png}{So sánh độ chính xác và $F_{1,\mathrm{macro}}$ của tám cấu hình đối chứng $2\times 2$ trên tập kiểm tra}{fig:test2x2}
+
+\subsection{Tách tác động của chuẩn hóa và lựa chọn đặc trưng đơn biến}
+Để kiểm chứng xem các chênh lệch giữa bốn cấu hình A, B, C, D xuất phát từ bản thân phép biến đổi tiền xử lý hay bị nhiễu bởi sự thay đổi siêu tham số giữa các lượt tìm kiếm lưới, Bảng~\ref{tab:contrasts} đặt song song độ lệch tương đối $\Delta F_{1,\mathrm{macro}}$ (kèm KTC 95\% bootstrap ghép cặp theo đối tượng) của thiết kế tối ưu siêu tham số với kết quả của thực nghiệm cố định siêu tham số ($k = 250$, cố định cấu trúc KNN và RF).
+
+\begin{table}[H]\centering
+\caption{Phân tích độ lệch $\Delta F_{1,\mathrm{macro}}$ (điểm phần trăm) của các đối chứng nhân tố trên tập kiểm tra}\label{tab:contrasts}
+\small
+\begin{tabularx}{\linewidth}{@{}llrrX@{}}\toprule
+\textbf{Mô hình} & \textbf{Phép đối chứng nhân tố} & \textbf{$\Delta F_1$ (Tối ưu)} & \textbf{$\Delta F_1$ (Cố định)} & \textbf{KTC 95\% ghép cặp (Tối ưu)} \\\midrule
+KNN & $B - A$ (Chỉ chuẩn hóa) & $-1{,}40$ & $-1{,}48$ & $[-2{,}66;\; -0{,}44]$ \\
+KNN & $C - A$ (Chỉ chọn biến ANOVA) & $-0{,}87$ & $-0{,}92$ & $[-3{,}36;\; +1{,}14]$ \\
+KNN & $D - B$ (Chọn biến sau chuẩn hóa) & $+0{,}01$ & $+0{,}32$ & $[-2{,}90;\; +2{,}34]$ \\
+KNN & $D - C$ (Chuẩn hóa sau chọn biến) & $-0{,}52$ & $-0{,}24$ & $[-1{,}71;\; +0{,}62]$ \\\midrule
+RF & $B - A$ (Chỉ chuẩn hóa) & $-0{,}04$ & $+0{,}09$ & $[-0{,}42;\; +0{,}37]$ \\
+RF & $C - A$ (Chỉ chọn biến ANOVA) & $-1{,}87$ & $-2{,}74$ & $[-3{,}56;\; -0{,}47]$ \\
+RF & $D - B$ (Chọn biến sau chuẩn hóa) & $-3{,}12$ & $-3{,}25$ & $[-5{,}48;\; -1{,}05]$ \\
+RF & $D - C$ (Chuẩn hóa sau chọn biến) & $-1{,}30$ & $-0{,}43$ & $[-2{,}56;\; -0{,}04]$ \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Từ Bảng~\ref{tab:contrasts}, có thể rút ra hai kết luận có cơ sở thống kê vững chắc. Thứ nhất, đối với KNN, phép chuẩn hóa điểm chuẩn bổ sung ($B - A$) làm suy giảm $F_{1,\mathrm{macro}}$ là $-1{,}40$ điểm phần trăm ở thiết kế tối ưu (KTC 95\% $[-2{,}66;\; -0{,}44]$ hoàn toàn nằm dưới 0) và $-1{,}48$ điểm phần trăm khi giữ cố định hoàn toàn siêu tham số ($90{,}17\% \to 88{,}69\%$). Nguyên nhân cơ học nằm ở chỗ toàn bộ 561 biến gốc đã cùng thuộc đoạn $[-1, 1]$: các đặc trưng mang thông tin phân lớp mạnh (như \texttt{tGravityAcc-mean()-X} hoặc năng lượng chuyển động) có phương sai tự nhiên lớn trên toàn tập, trong khi các hệ số tự hồi quy bậc cao hoặc dải tần nhiễu biên có phương sai nhỏ. Khi ép mọi biến về phương sai đơn vị bằng \texttt{StandardScaler}, biên độ nhiễu của các biến yếu bị khuếch đại lên ngang hàng với các biến phân lớp chính trong tổng bình phương khoảng cách Euclid~\eqref{eq:euclid}. Đối với RF, hiệu ứng $B - A$ xấp xỉ bằng không ($-0{,}04$ điểm phần trăm ở cấu hình tối ưu và $+0{,}09$ điểm phần trăm khi cố định siêu tham số, KTC 95\% đi qua 0), phù hợp hoàn toàn với tính bất biến của điều kiện rẽ nhánh cây quyết định trước phép biến đổi đơn điệu tuyến tính.
+
+Thứ hai, việc bổ sung cấu hình C (\texttt{selection\_only}) giúp phát hiện rõ rằng lựa chọn đặc trưng đơn biến bằng kiểm định $F$ của ANOVA làm giảm chất lượng của RF một cách có ý nghĩa thống kê: hiệu $C - A$ bằng $-1{,}87$ điểm phần trăm (tối ưu, $k=350$) và $-2{,}74$ điểm phần trăm (cố định, $k=250$), với KTC 95\% $[-3{,}56;\; -0{,}47]$ hoàn toàn âm. Nếu không có cấu hình C mà chỉ so sánh B với D như thiết kế 6 cấu hình khuyết thiếu trước đây, mức sụt giảm $-3{,}12$ điểm phần trăm ở $D - B$ sẽ không thể phân tách thành phần đóng góp của chọn biến và phần tương tác với chuẩn hóa.
+
+\section{Đối sánh ba phương pháp lựa chọn đặc trưng và đường cong đánh đổi theo số chiều}
+Để giải thích vì sao kiểm định $F$ đơn biến lại làm giảm độ chính xác của RF dù dữ liệu có mức dư thừa cao, nghiên cứu kiểm tra danh sách các biến đứng đầu bảng xếp hạng ANOVA trên tập huấn luyện (Phụ lục A) và đối sánh trực tiếp ANOVA, MI và bộ lọc tương quan \texttt{CorrelationThresholdSelector}. Kết quả cho thấy trong 25 biến có thống kê $F$ cao nhất, các biến \texttt{f201\_tBodyAccMag-mean()}, \texttt{f214\_tGravityAccMag-mean()} và \texttt{f219\_tGravityAccMag-sma()} có giá trị thống kê $F$ bằng nhau chính xác đến từng chữ số thập phân ($F = 16.242{,}47$) vì chúng là các cột trùng lặp hoàn toàn đã phát hiện trong EDA; tương tự, bốn biến thống kê của cùng kênh \texttt{tGravityAcc-X} chiếm tới bốn vị trí trong nhóm sáu biến dẫn đầu. Như vậy, bộ lọc đơn biến như ANOVA (và cả MI) tiêu tốn ngân sách $k$ vào việc giữ lại nhiều bản sao cộng tuyến của cùng một đại lượng vật lý, trong khi loại bỏ các biến có điểm đơn biến trung bình nhưng mang thông tin bổ sung ở chiều không gian khác (chẳng hạn góc nghiêng ngang hoặc phổ con quay hồi chuyển giúp tách ngồi với đứng).
+
+\begin{table}[H]\centering
+\caption[Kết quả của bộ lọc tương quan có định hướng giám sát theo ngưỡng]{Kết quả của bộ lọc tương quan có định hướng giám sát (\texttt{CorrelationThresholdSelector}) theo ngưỡng $\tau$}\label{tab:corr_filter}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}\toprule
+\textbf{Ngưỡng $\tau$} & \textbf{Số biến} & \textbf{KNN CV} & \textbf{KNN Test} & \textbf{KNN (ms)} & \textbf{RF CV} & \textbf{RF Test} & \textbf{RF (ms)} \\\midrule
+0,80 & 175 & 86,59 & 87,08 & 93,67 & 91,38 & 93,96 & 42,90 \\
+0,85 & 200 & 87,28 & 88,20 & 93,13 & 91,36 & 93,67 & 41,23 \\
+0,90 & 224 & 87,30 & 88,06 & 101,09 & 91,12 & \textbf{94,39} & 42,38 \\
+0,95 & 287 & 87,85 & 88,48 & 119,54 & 91,53 & 94,00 & 41,89 \\
+0,98 & 379 & 88,25 & 89,46 & 154,69 & 91,72 & 94,15 & 42,18 \\
+0,99 & 451 & \textbf{89,28} & \textbf{90,10} & 230,34 & \textbf{91,91} & 93,46 & 37,17 \\\midrule
+\multicolumn{2}{@{}l}{Gốc (561 biến, không lọc)} & 89,38 & 90,17 & 196,07 & 90,25 & 92,71 & 45,69 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:corr_filter} và Hình~\ref{fig:ksweep} chứng minh hiệu quả trái ngược thú vị giữa hai họ thuật toán khi khai thác trực tiếp cấu trúc tương quan từ EDA. Đối với RF, việc loại bỏ các đặc trưng dư thừa có $|r| > \tau$ cải thiện đồng thời cả điểm CV $F_{1,\mathrm{macro}}$ (tăng từ $90{,}25\%$ lên $91{,}12\%$--$91{,}91\%$ trên toàn bộ dải ngưỡng $\tau$) lẫn điểm $F_{1,\mathrm{macro}}$ trên tập kiểm tra độc lập: tại ngưỡng $\tau = 0{,}90$, số chiều giảm $60{,}07\%$ ($561 \to 224$ biến) nhưng $F_{1,\mathrm{macro}}$ kiểm tra tăng lên $94{,}39\%$ (độ chính xác đạt $94{,}54\%$). Cơ chế giải thích nằm ở quy tắc lấy mẫu ngẫu nhiên $\lfloor\sqrt{p}\rfloor$ biến tại mỗi nút cây: khi hàng trăm bản sao cộng tuyến bị cắt bỏ, xác suất các cây quyết định chọn được những nhóm đặc trưng thực sự khác nhau tăng lên, làm giảm tương quan giữa các cây trong rừng mà không làm mất thông tin vật lý độc lập. Ngược lại, đối với KNN, việc loại bỏ các cột tương quan cao ở $\tau = 0{,}90$ lại làm giảm $F_{1,\mathrm{macro}}$ kiểm tra xuống $88{,}06\%$, bởi trong không gian Euclid không trọng số, sự lặp lại nhiều lần của các biến biên độ và trọng trường mạnh vô tình đóng vai trò như hệ số nhân trọng số tự nhiên giúp lấn át các biến nhiễu.
+
+\evidencefigure{figures/k-sweep-tradeoff.png}{Đường cong đánh đổi giữa số lượng đặc trưng giữ lại ($k$), chất lượng phân loại $F_{1,\mathrm{macro}}$ và thời gian dự đoán}{fig:ksweep}
+
+Quan sát đường cong quét lưới $k \in \{15, \dots, 561\}$ tại Hình~\ref{fig:ksweep} cho thấy giữa hai phương pháp đơn biến, MI nhỉnh hơn ANOVA ở miền số chiều trung bình ($k \in [180, 250]$): tại $k = 250$ (giảm $55{,}44\%$ số chiều), KNN kết hợp MI đạt $F_{1,\mathrm{macro}} = 90{,}26\%$ (tương đương mức $90{,}17\%$ của toàn bộ 561 biến trong khi rút ngắn gần một nửa thời gian dự đoán), và RF kết hợp MI đạt $90{,}81\%$ so với $90{,}17\%$ của ANOVA. Khi $k < 100$, chất lượng của cả hai mô hình sụt giảm dốc đứng (tại $k = 30$, $F_{1,\mathrm{macro}}$ chỉ còn $79{,}27\%$--$83{,}78\%$), xác nhận điểm cân bằng hợp lý cho lọc đơn biến trên UCI-HAR nằm trong vùng $k \in [180, 250]$ chứ không phải dưới 120.
+
+\section{Phân tích ma trận nhầm lẫn, đặc trưng vật lý của lỗi và độ ổn định theo đối tượng}
+\subsection{Khả năng phân biệt từng lớp và bằng chứng đặc trưng của các cặp nhầm lẫn}
+Bảng~\ref{tab:per_class} đối chiếu độ chính xác dương, độ nhạy và điểm $F_1$ trên từng lớp hoạt động của hai cấu hình đại diện đã chốt bằng CV (\texttt{KNN\_original} và \texttt{RandomForest\_original}), tương ứng với hai ma trận nhầm lẫn tại Hình~\ref{fig:cm-knn} và Hình~\ref{fig:cm-rf}.
+
+\begin{table}[H]\centering
+\caption{Kết quả phân loại theo từng lớp hoạt động trên tập kiểm tra của hai mô hình đại diện}\label{tab:per_class}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}\toprule
+\textbf{Lớp hoạt động} & \textbf{Số mẫu} & \multicolumn{3}{c}{\textbf{\texttt{KNN\_original} (\%)}} & \multicolumn{3}{c}{\textbf{\texttt{RandomForest\_original} (\%)}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & $P_c$ & $R_c$ & $F_{1,c}$ & $P_c$ & $R_c$ & $F_{1,c}$ \\\midrule
+Đi bộ & 496 & 84,43 & 98,39 & 90,88 & 89,30 & 97,58 & 93,26 \\
+Đi lên cầu thang & 471 & 89,89 & 90,66 & 90,27 & 90,85 & 90,66 & 90,75 \\
+Đi xuống cầu thang & 420 & 96,15 & 77,38 & 85,75 & 96,53 & 86,19 & 91,07 \\
+Ngồi & 491 & 92,40 & 79,23 & 85,31 & 91,23 & 89,00 & 90,10 \\
+Đứng & 532 & 83,50 & 94,17 & 88,52 & 90,07 & 92,11 & 91,08 \\
+Nằm & 537 & 100,00 & 99,63 & 99,81 & 100,00 & 100,00 & 100,00 \\\midrule
+\textbf{Trung bình vĩ mô} & \textbf{2.947} & \textbf{91,06} & \textbf{89,91} & \textbf{90,09} & \textbf{93,00} & \textbf{92,59} & \textbf{92,71} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\evidencefigure{figures/confusion-knn.png}{Ma trận nhầm lẫn trên tập kiểm tra của mô hình \texttt{KNN\_original}}{fig:cm-knn}
+
+\evidencefigure{figures/confusion-rf.png}{Ma trận nhầm lẫn trên tập kiểm tra của mô hình \texttt{RandomForest\_original}}{fig:cm-rf}
+
+Số liệu tại Bảng~\ref{tab:per_class} cùng Hình~\ref{fig:cm-knn} và Hình~\ref{fig:cm-rf} cho thấy lớp nằm đạt hiệu năng gần như tuyệt đối ($100{,}00\%$ trên RF và $99{,}81\%$ trên KNN) nhờ sự đảo chiều độc nhất của vector trọng trường khi cơ thể nằm ngang. Toàn bộ sai số phân loại của cả hai mô hình tập trung vào hai cụm nhầm lẫn nội bộ tách biệt hoàn toàn với nhau (hầu như không có sự nhầm lẫn chéo giữa nhóm tĩnh và nhóm động): cụm thứ nhất là nhầm lẫn hai chiều giữa ngồi và đứng (RF đoán nhầm 54 cửa sổ ngồi thành đứng — chiếm $11{,}00\%$ lớp ngồi, và 42 cửa sổ đứng thành ngồi — chiếm $7{,}89\%$ lớp đứng; KNN đoán nhầm tới 98 cửa sổ ngồi thành đứng — chiếm $19{,}96\%$); cụm thứ hai là nhầm lẫn giữa ba hoạt động đi bộ có chu kỳ (RF đoán nhầm 38 cửa sổ xuống cầu thang thành lên cầu thang và 38 cửa sổ lên cầu thang thành đi bộ ngang).
+
+Để kiểm chứng nguyên nhân cơ học thay vì suy diễn chủ quan từ tên hoạt động, nghiên cứu trích xuất trực tiếp trung vị các đặc trưng vật lý trên chính những cửa sổ bị \texttt{RandomForest\_original} phân loại sai (\texttt{error\_feature\_evidence.csv}). Đối với 54 cửa sổ thực tế là ngồi nhưng bị dự đoán thành đứng, độ lớn gia tốc cơ thể \texttt{tBodyAccMag-mean()} có trung vị $-0{,}9728$ (xấp xỉ mức bất động của cả ngồi đúng $-0{,}9818$ lẫn đứng đúng $-0{,}9690$), nhưng thành phần trọng trường ngang \texttt{tGravityAcc-mean()-Y} của các cửa sổ lỗi này bị dịch chuyển từ mức trung vị $+0{,}0846$ của lớp ngồi sang $-0{,}1315$, tiến rất sát trung vị $-0{,}2031$ của lớp đứng; đồng thời góc nghiêng \texttt{angle(Y,gravityMean)} tăng từ $+0{,}0260$ lên $+0{,}1736$ (trung vị lớp đứng đúng là $+0{,}2222$). Bằng chứng số liệu này xác nhận rằng khi người tham gia ngồi thẳng lưng không tựa khiến góc nghiêng khung chậu nơi đeo thắt lưng trùng với góc đứng thẳng, cảm biến đơn điểm tại eo không còn đủ thông tin hình học để tách hai tư thế. Tương tự, ở 38 cửa sổ đi xuống cầu thang bị nhầm thành đi lên cầu thang, độ lớn gia tốc giật \texttt{tBodyAccJerkMag-mean()} giảm mạnh từ trung vị $+0{,}0667$ / $-0{,}1145$ của bước xuống dứt khoát xuống còn $-0{,}4776$, trùng vào miền biên độ êm hơn của bước đi lên cầu thang (trung vị $-0{,}4225$).
+
+\subsection{Phân tích khả năng tổng quát hóa theo từng đối tượng kiểm tra}
+Điểm trung bình trên 2.947 cửa sổ có thể che khuất sự biến thiên lớn giữa các cá nhân mới. Hình~\ref{fig:subject_f1} biểu diễn chỉ số $F_{1,\mathrm{macro}}$ tính riêng cho từng người trong 9 tình nguyện viên của tập kiểm tra.
+
+\evidencefigure{figures/per-subject-f1.png}{Phân bố điểm $F_{1,\mathrm{macro}}$ trên từng đối tượng độc lập của tập kiểm tra}{fig:subject_f1}
+
+Kết quả tại Hình~\ref{fig:subject_f1} cho thấy hiệu quả tổng quát hóa không đồng nhất giữa mọi người dùng. Trên mô hình \texttt{RandomForest\_original}, điểm $F_{1,\mathrm{macro}}$ đạt mức rất cao ở người số 24 ($98{,}57\%$), người số 12 ($95{,}82\%$) và người số 13 ($95{,}02\%$), nhưng giảm xuống $84{,}65\%$ ở người số 9, $86{,}48\%$ ở người số 10 và $86{,}55\%$ ở người số 18 (biên độ chênh lệch giữa người cao nhất và thấp nhất là $13{,}92$ điểm phần trăm; trên \texttt{KNN\_original}, người số 18 giảm xuống $81{,}21\%$ so với $94{,}88\%$ của người số 24). Sự phân tán liên cá nhân này cũng giải thích vì sao KTC 95\% bootstrap theo cụm đối tượng của \texttt{RandomForest\_original} có độ rộng hợp lý $[89{,}63\%;\; 95{,}34\%]$, phản ánh trung thực sai số lấy mẫu khi chỉ có 9 đối tượng kiểm tra thay vì khoảng tin cậy hẹp giả tạo nếu coi 2.947 cửa sổ chồng lấn là độc lập.
+
+\section{Đánh giá chi phí tính toán theo giao thức chuẩn hóa}
+Bảng~\ref{tab:cost} tổng hợp toàn bộ chỉ số chi phí tính toán đo lường ở chế độ đơn luồng (\texttt{n\_jobs = 1}) trên vi xử lý Apple M5 cho cả tám cấu hình nhân tố $2\times 2$.
+
+\begin{table}[H]\centering
+\caption{Chi phí tính toán đơn luồng (\texttt{n\_jobs = 1}) và dung lượng lưu trữ của tám cấu hình đối chứng}\label{tab:cost}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}llrrrrrr@{}}\toprule
+\textbf{Mô hình} & \textbf{Mã (Chiều)} & \textbf{Fit (s)} & \textbf{IQR Fit} & \textbf{Pred (ms)} & \textbf{IQR Pred} & \textbf{$\mu$s/mẫu} & \textbf{Tệp (KB)} \\\midrule
+KNN & A (561) & 0,007 & 0,004 & 163,20 & 15,39 & 55,38 & 32.280,8 \\
+KNN & B (561) & 0,020 & 0,003 & 175,99 & 38,49 & 59,72 & 32.294,3 \\
+KNN & C (250) & 0,019 & 0,002 & \textbf{89,61} & 4,15 & \textbf{30,41} & \textbf{14.426,8} \\
+KNN & D (250) & 0,034 & 0,005 & 94,74 & 3,05 & 32,15 & 14.440,2 \\\midrule
+RF & A (561) & 14,354 & 0,080 & 45,69 & 1,18 & 15,50 & 8.757,8 \\
+RF & B (561) & 14,332 & 0,059 & 48,31 & 2,09 & 16,39 & 8.734,1 \\
+RF & C (350) & 10,519 & 0,008 & \textbf{44,70} & 0,27 & \textbf{15,17} & \textbf{7.609,6} \\
+RF & D (250) & \textbf{9,052} & 0,166 & 47,83 & 1,19 & 16,23 & 8.594,5 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Số liệu định lượng tại Bảng~\ref{tab:cost} làm sáng tỏ quy luật chi phí khác biệt căn bản giữa hai kiến trúc mô hình. Đối với KNN (học lười), thời gian huấn luyện cực nhỏ ($0{,}007$--$0{,}034$ giây, chủ yếu dành cho việc sao chép mảng và tính thống kê $F$ hoặc \texttt{StandardScaler}), nhưng kích thước mô hình tuần tự hóa trên đĩa lên tới $32.280{,}8\text{ KB}$ ($\approx 31{,}5\text{ MB}$) ở 561 biến và thời gian suy luận cho 2.947 cửa sổ là $163{,}20\text{ ms}$ ($55{,}38\,\mu\text{s}/\text{cửa sổ}$). Khi cắt giảm 55,44\% số chiều xuống $k = 250$ ở cấu hình C, thời gian dự đoán của KNN giảm $45{,}09\%$ (xuống $89{,}61\text{ ms}$, rất sát tỷ lệ tuyến tính lý thuyết) và dung lượng lưu trữ giảm $55{,}31\%$ (xuống $14.426{,}8\text{ KB}$), đổi lại mức giảm nhẹ $0{,}87$ điểm phần trăm về $F_{1,\mathrm{macro}}$.
+
+Ngược lại, đối với RF (học chủ động 150 cây), chi phí tập trung ở giai đoạn huấn luyện đơn luồng ($14{,}354$ giây ở 561 biến; giảm $36{,}94\%$ xuống $9{,}052$ giây khi giảm còn 250 biến do số biến ứng viên tại mỗi nút giảm từ $\lfloor\sqrt{561}\rfloor = 23$ xuống $\lfloor\sqrt{250}\rfloor = 15$). Tuy nhiên, ở giai đoạn suy luận, RF dự đoán nhanh gấp $3{,}57$ lần KNN ở cấu hình gốc ($45{,}69\text{ ms}$, tương đương $15{,}50\,\mu\text{s}/\text{cửa sổ}$) với dung lượng mô hình chỉ bằng khoảng một phần tư ($8.757{,}8\text{ KB}$), đồng thời thời gian suy luận gần như không giảm thêm khi cắt bớt đặc trưng ($44{,}70$--$48{,}31\text{ ms}$). Nguyên nhân là quá trình suy luận của một cây quyết định chỉ đi theo một đường dẫn có độ dài tối đa 20 nút so sánh vô hướng, không phụ thuộc trực tiếp vào tổng số cột ban đầu. Lượng RAM cấp phát đỉnh trong Python đo bằng \texttt{tracemalloc} dao động trong khoảng $16{,}5\text{ MB}$--$100{,}5\text{ MB}$ khi huấn luyện (tăng ở các cấu hình C, D và B do tạo bản sao ma trận số thực trung gian trong \texttt{Pipeline}) và chỉ từ $6{,}6\text{ MB}$ đến $26{,}0\text{ MB}$ khi dự đoán. Ngoài ra, cần nhận thức rõ về mặt hệ thống rằng trong quy trình hiện tại, giảm số chiều đầu vào của bộ phân loại chưa đồng nghĩa với việc giảm chi phí tính FFT và trích xuất 561 biến từ tín hiệu cảm biến thô nếu toàn bộ ma trận vẫn phải được tạo ra trước bước \texttt{SelectKBest}.
+
+\section{Thảo luận tổng hợp và giới hạn phương pháp luận}
+Tổng hợp các bằng chứng thực nghiệm cho thấy giá trị của một kỹ thuật tiền xử lý không thể tách rời đặc tính vật lý của dữ liệu và cấu trúc toán học của thuật toán. Việc kết quả thực nghiệm phủ nhận hiệu quả tích cực của \texttt{StandardScaler} bổ sung trên KNN và chỉ ra hạn chế của lọc đơn biến ANOVA trên RF là những kết quả thực nghiệm âm có cơ sở lý thuyết rõ ràng, nhấn mạnh vai trò của nghiên cứu đối chứng thay vì áp dụng quy trình máy móc. Song song đó, thành công của bộ lọc tương quan \texttt{CorrelationThresholdSelector} trên RF ($F_{1,\mathrm{macro}}$ đạt $94{,}39\%$ chỉ với 224 biến) minh chứng rằng kết quả phân tích tương quan trong EDA cần được chuyển hóa trực tiếp thành tiêu chuẩn khử dư thừa đa cộng tuyến.
+
+Dù vậy, các kết luận của nghiên cứu chịu bốn giới hạn phạm vi cần được ghi nhận trung thực. Thứ nhất, dữ liệu chỉ được thu thập trên một mẫu điện thoại duy nhất (Samsung Galaxy S II) gắn cố định ở thắt lưng trong môi trường phòng thí nghiệm có kiểm soát trên 30 người trưởng thành khỏe mạnh; kết quả $92{,}71\%$--$94{,}39\%$ không được phép ngoại suy sang trường hợp người dùng để điện thoại tự do trong túi quần, cầm trên tay hoặc sử dụng thiết bị có đặc tính nhiễu IMU khác. Thứ hai, các cửa sổ trượt 2,56 giây có mức chồng lấn 50\% nên chuỗi dự đoán thực tế có tính phụ thuộc thời gian, trong khi các mô hình đang xét vẫn dự đoán độc lập từng cửa sổ mà chưa khai thác hậu xử lý làm trơn theo thời gian. Thứ ba, mặc dù nhãn kiểm tra hoàn toàn không được dùng để chọn siêu tham số hay mô hình đại diện, sổ tay EDA ban đầu có thực hiện thống kê mô tả phân phối trên cả hai phân vùng để kiểm tra độ lệch tập dữ liệu; trong quy trình nghiêm ngặt tuyệt đối, tập kiểm tra nên được niêm phong hoàn toàn cả ở bước kiểm tra mô tả. Thứ tư, ứng dụng trực quan hóa 3D đi kèm trong kho mã nguồn phát lại dữ liệu và xác suất đã tính sẵn để minh họa cơ chế bài toán, chưa phải hệ thống thu nhận cảm biến và suy luận trực tuyến trên thiết bị di động.

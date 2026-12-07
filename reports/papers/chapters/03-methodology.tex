@@ -1,80 +1,226 @@
+% !TeX root = ../main.tex
 \chapter{Xây dựng thuật giải/mô hình}\label{ch:method}
-% Phần trọng tâm: 50--53% dung lượng theo thông tin đề tài.
+
 \section{Quy trình nghiên cứu thực nghiệm có đối chứng}
+Nghiên cứu áp dụng phương pháp thực nghiệm có đối chứng nhằm đánh giá định lượng từng thành phần tiền xử lý trước khi đưa vào bộ phân loại. Để tránh thiên kiến xác nhận và hiện tượng tối ưu hóa gián tiếp trên dữ liệu đánh giá cuối, toàn bộ quy trình được tổ chức thành sáu giai đoạn tuần tự một chiều như minh họa tại Hình~\ref{fig:pipeline}. Mọi quyết định về thống kê mô tả, ngưỡng lọc tương quan, số lượng đặc trưng giữ lại và siêu tham số bộ phân loại đều được xác lập hoàn toàn trên tập huấn luyện gồm 21 đối tượng thông qua cơ chế CV phân tầng theo nhóm đối tượng.
+
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=5mm,box/.style={draw,rounded corners=2pt,align=center,text width=10.5cm,minimum height=8mm,font=\small},arr/.style={-{Stealth[length=2mm]},thick}]
-\node[box] (a) {Thu thập và kiểm tra nguồn UCI-HAR};
-\node[box,below=of a] (b) {Kiểm tra dữ liệu, khảo sát EDA trên tập train};
-\node[box,below=of b] (c) {Giữ test độc lập theo subject; CV theo nhóm trên train};
-\node[box,below=of c] (d) {Pipeline: chuẩn hóa / lựa chọn đặc trưng / mô hình};
-\node[box,below=of d] (e) {Chọn cấu hình bằng CV, huấn luyện lại trên train};
-\node[box,below=of e] (f) {Đánh giá trên test cố định và phân tích sai số};
+\begin{tikzpicture}[node distance=4.5mm,box/.style={draw,rounded corners=2pt,align=center,text width=11.8cm,minimum height=8.5mm,font=\small},arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (a) {1. Thu thập dữ liệu UCI-HAR, đối chiếu mã băm SHA-256 và lập từ điển 561 đặc trưng};
+\node[box,below=of a] (b) {2. Kiểm tra chất lượng dữ liệu, phân tích ngoại lệ IQR và thực hiện EDA trên tập huấn luyện};
+\node[box,below=of b] (c) {3. Thiết lập 5 lượt chia CV phân tầng theo đối tượng (\texttt{StratifiedGroupKFold})};
+\node[box,below=of c] (d) {4. Đóng gói \texttt{Pipeline} đối chứng $2\times 2$, cố định siêu tham số và đối sánh tiêu chuẩn chọn biến};
+\node[box,below=of d] (e) {5. Chốt cấu hình theo $F_{1,\mathrm{macro}}$ trên CV (\texttt{selection\_before\_test.json}) và huấn luyện lại};
+\node[box,below=of e] (f) {6. Đánh giá độc lập trên tập kiểm tra (9 người), bootstrap theo đối tượng và đo chi phí đơn luồng};
 \draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c)--(d);\draw[arr](d)--(e);\draw[arr](e)--(f);
 \end{tikzpicture}
-\caption{Quy trình thực nghiệm đề xuất}\label{fig:pipeline}
+\caption{Quy trình nghiên cứu thực nghiệm có đối chứng trên bộ dữ liệu UCI-HAR}\label{fig:pipeline}
 \end{figure}
-\section{Thu thập và khảo sát bộ dữ liệu}
-\subsection{Nguồn dữ liệu và cấu trúc tệp}
-Dữ liệu được lấy từ UCI Machine Learning Repository \cite{uci-har}. Bảng~\ref{tab:files} liệt kê các tệp cần đối chiếu với bản dữ liệu đã tải.
-\begin{table}[H]\centering\caption{Các tệp đầu vào dự kiến của UCI-HAR}\label{tab:files}
-\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
-\textbf{Tệp}&\textbf{Vai trò}\\\midrule
-\texttt{train/X\_train.txt}&Ma trận đặc trưng huấn luyện\\
-\texttt{train/y\_train.txt}&Nhãn huấn luyện\\
-\texttt{train/subject\_train.txt}&Định danh đối tượng huấn luyện\\
-\texttt{test/X\_test.txt}&Ma trận đặc trưng kiểm tra\\
-\texttt{test/y\_test.txt}&Nhãn kiểm tra\\
-\texttt{test/subject\_test.txt}&Định danh đối tượng kiểm tra\\
-\texttt{features.txt}&Danh sách 561 đặc trưng\\
-\texttt{activity\_labels.txt}&Ánh xạ mã lớp hoạt động\\\bottomrule
-\end{tabularx}\end{table}
-\subsection{Các lớp hoạt động và cấu trúc mẫu}
-\begin{table}[H]\centering\caption{Các lớp hoạt động}\label{tab:activities}
-\begin{tabularx}{\linewidth}{@{}clX@{}}\toprule Mã & Nhãn & Ý nghĩa\\\midrule
-1 & WALKING & Đi bộ\\
-2 & WALKING\_UPSTAIRS & Đi lên cầu thang\\
-3 & WALKING\_DOWNSTAIRS & Đi xuống cầu thang\\
-4 & SITTING & Ngồi\\
-5 & STANDING & Đứng\\
-6 & LAYING & Nằm\\\bottomrule\end{tabularx}\end{table}
-\todo{Kiểm chứng mã lớp, số mẫu từng tập, số subject, tần số lấy mẫu, cửa sổ và tỷ lệ chồng lấn bằng dữ liệu/README.}
-\subsection{Từ điển đặc trưng}
-\todo{Phân nhóm theo tín hiệu, miền thời gian/tần số, trục, phép thống kê; đối chiếu features\_info.txt. Bảo đảm tên cột duy nhất mà vẫn truy vết được chỉ số gốc.}
-\section{Kiểm tra chất lượng dữ liệu}
-\begin{table}[H]\centering\caption{Nhật ký kiểm tra chất lượng dữ liệu (chưa điền kết quả)}\label{tab:quality}
-\begin{tabularx}{\linewidth}{@{}Xcc@{}}\toprule Tiêu chí & Train & Test\\\midrule
-Số mẫu & \pending & \pending\\
-Số đặc trưng & \pending & \pending\\
-Số giá trị thiếu & \pending & \pending\\
-Số giá trị không hữu hạn & \pending & \pending\\
-Số hàng trùng đặc trưng & \pending & \pending\\
-Số cột phương sai bằng 0 & \pending & \pending\\\bottomrule\end{tabularx}\end{table}
-\subsection{Dữ liệu thiếu, trùng lặp và nhất quán}
-\todo{Kiểm tra kích thước X, y, subject; nhãn hợp lệ; số bản ghi trùng; phân biệt trùng vector đặc trưng với trùng quan sát vật lý. Báo cáo quyết định xử lý và lý do.}
-\subsection{Ngoại lệ và dữ liệu nhiễu}
-\todo{Tính IQR trên tập huấn luyện và phân tích theo nhóm hoạt động. Không xóa ngoại lệ hợp lệ chỉ vì vượt ngưỡng.}
-\section{Phân tích khám phá dữ liệu (EDA)}
-\subsection{Phân phối lớp và đối tượng}
-\evidencefigure{figures/class-distribution.png}{Phân phối lớp hoạt động trên tập huấn luyện}{fig:classes}
-\todo{Nhận xét mất cân bằng theo lớp và subject, so sánh số mẫu tuyệt đối/tỷ lệ.}
-\subsection{Phân phối đặc trưng và tương quan}
-\evidencefigure{figures/correlation.png}{Ma trận tương quan của nhóm đặc trưng khảo sát}{fig:corr}
-\todo{Chọn nhóm đại diện, nêu tiêu chí lựa chọn biểu đồ; bổ sung thống kê mô tả, histogram/boxplot và kết quả profiling nếu có.}
-\section{Tiền xử lý và lựa chọn đặc trưng}
-\subsection{Chuẩn hóa bằng StandardScaler}
-So sánh giữ nguyên giá trị đặc trưng do UCI cung cấp với chuẩn hóa Z-score bổ sung theo Công thức~\eqref{eq:zscore}. StandardScaler chỉ được fit trên phần train của từng fold.
-\subsection{Loại bỏ dư thừa và lựa chọn đặc trưng}
-\todo{Đề xuất bộ lọc tương quan tuyệt đối và ngưỡng được chọn qua CV; mô tả quy tắc chọn đại diện, thứ tự scaler/selector, số chiều trước và sau. Có thể so sánh SelectKBest nếu thực sự triển khai.}
-\section{Thiết kế thực nghiệm}
-\subsection{Phân chia dữ liệu và kiểm soát rò rỉ}
-Ưu tiên sử dụng phân chia train/test chính thức, kiểm tra giao hai tập định danh subject bằng rỗng. Trên train, dùng kiểm định chéo theo nhóm subject; mọi bước học tham số tiền xử lý hoặc lựa chọn đặc trưng phải nằm trong pipeline của từng fold. Test không được sử dụng để chọn ngưỡng hay siêu tham số.
-\subsection{Các cấu hình đối chứng}
-Thiết kế nhân tố $2\times 2$ được đề xuất cho từng mô hình, cố định quy trình chia tập và metric chính (macro-F1).
-\begin{table}[H]\centering\caption{Ma trận cấu hình đối chứng đề xuất}\label{tab:design}
-\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Cấu hình & StandardScaler bổ sung & Lựa chọn đặc trưng\\\midrule
-A & Không & Không\\ B & Có & Không\\ C & Không & Có\\ D & Có & Có\\\bottomrule\end{tabularx}\end{table}
-\todo{Nêu rõ lưới siêu tham số, số fold, seed, quy tắc chọn mô hình và giao thức đo thời gian. Cấu hình A là baseline dữ liệu đặc trưng UCI, không phải tín hiệu thô.}
-\subsection{Xây dựng KNN và Random Forest}
-\todo{Mô tả pipeline thực tế và mã nguồn tương ứng; giải thích k, weights, metric, n\_estimators, max\_depth và các tham số đã khảo sát.}
-\subsection{Kiểm tra tái lập và chi phí tính toán}
-\todo{Ghi phiên bản dữ liệu, mã commit, Python/thư viện, phần cứng, số luồng, số lần đo và quy tắc tính thời gian fit/predict. Không so sánh thời gian từ môi trường khác nhau.}
+
+Tính chặt chẽ của Hình~\ref{fig:pipeline} thể hiện ở hai chốt chặn kỹ thuật được kiểm tra tự động bằng mã nguồn. Chốt chặn thứ nhất kiểm tra giao của hai tập mã định danh người tham gia giữa tập huấn luyện và tập kiểm tra phải là tập rỗng trước khi thực hiện bất kỳ phép biến đổi nào. Chốt chặn thứ hai lưu trữ toàn bộ quyết định lựa chọn mô hình từ CV ra tệp \texttt{selection\_before\_test.json} trước khi nạp ma trận kiểm tra \texttt{X\_test.txt} để suy luận, qua đó tách biệt bước tìm kiếm mô hình khỏi bước kiểm định khả năng tổng quát hóa.
+
+\section{Thu thập và khảo sát cấu trúc bộ dữ liệu}
+\subsection{Nguồn dữ liệu, quy trình thu nhận tín hiệu gốc và cấu trúc tệp}
+Bộ dữ liệu sử dụng trong đề tài là phiên bản 1.0 của Human Activity Recognition Using Smartphones được công bố trên kho lưu trữ UCI \cite{anguita2013public,uci-har}. Trong thí nghiệm thu thập gốc của nhóm tác giả tại Đại học Genoa, 30 tình nguyện viên trong độ tuổi từ 19 đến 48 đeo điện thoại thông minh Samsung Galaxy S II cố định ở thắt lưng và thực hiện sáu hoạt động chuẩn dưới sự ghi hình giám sát để gán nhãn thủ công. Tín hiệu gia tốc tuyến tính ba trục và vận tốc góc ba trục từ IMU nội tại được thu nhận ở tần số lấy mẫu không đổi 50 Hz. Nhóm tác giả gốc đã áp dụng bộ lọc trung vị kết hợp bộ lọc thông thấp Butterworth bậc 3 ở tần số cắt 20 Hz để khử nhiễu cao tần, sau đó dùng một bộ lọc thông thấp Butterworth bậc 3 thứ hai có tần số cắt 0,3 Hz để tách gia tốc tổng hợp thành gia tốc chuyển động cơ thể (\texttt{tBodyAcc-XYZ}) và gia tốc trọng trường (\texttt{tGravityAcc-XYZ}) \cite{anguita2013public}. Chuỗi tín hiệu đã lọc được cắt thành các cửa sổ trượt độ dài cố định 2,56 giây (128 điểm đo) với mức chồng lấn 50\% (64 điểm đo, tương ứng bước trượt 1,28 giây).
+
+Tổng cộng 10.299 cửa sổ quan sát được nhóm tác giả bộ dữ liệu phân chia ngẫu nhiên theo người tham gia theo tỷ lệ xấp xỉ 70\%/30\%: 21 tình nguyện viên tạo thành tập huấn luyện (7.352 cửa sổ, chiếm 71,39\%) và 9 tình nguyện viên còn lại tạo thành tập kiểm tra độc lập (2.947 cửa sổ, chiếm 28,61\%). Bảng~\ref{tab:files} liệt kê các tệp dữ liệu đầu vào đã được xác minh tính toàn vẹn bằng mã băm SHA-256 trong kho mã nguồn thực nghiệm.
+
+\begin{table}[H]\centering
+\caption{Cấu trúc các tệp dữ liệu đầu vào của bộ dữ liệu UCI-HAR}\label{tab:files}
+\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Đường dẫn tệp} & \textbf{Kích thước / Cấu trúc} & \textbf{Vai trò trong thực nghiệm} \\\midrule
+\texttt{train/X\_train.txt} & $7.352 \times 561$ (số thực) & Ma trận đặc trưng của 21 đối tượng huấn luyện \\
+\texttt{train/y\_train.txt} & $7.352 \times 1$ (số nguyên) & Nhãn hoạt động từ 1 đến 6 của tập huấn luyện \\
+\texttt{train/subject\_train.txt} & $7.352 \times 1$ (mã người) & Mã đối tượng huấn luyện (21 mã thuộc $\{1,\dots,30\}$) \\
+\texttt{test/X\_test.txt} & $2.947 \times 561$ (số thực) & Ma trận đặc trưng của 9 đối tượng kiểm tra độc lập \\
+\texttt{test/y\_test.txt} & $2.947 \times 1$ (số nguyên) & Nhãn hoạt động từ 1 đến 6 của tập kiểm tra \\
+\texttt{test/subject\_test.txt} & $2.947 \times 1$ (mã người) & Mã đối tượng kiểm tra: $\{2, 4, 9, 10, 12, 13, 18, 20, 24\}$ \\
+\texttt{features.txt} & $561 \times 2$ (chỉ số, tên) & Danh mục thứ tự và tên gốc của 561 biến đặc trưng \\
+\texttt{activity\_labels.txt} & $6 \times 2$ (mã lớp, tên) & Bảng ánh xạ mã số nguyên sang tên sáu lớp hoạt động \\
+\texttt{Inertial Signals/*.txt} & $N \times 128$ (9 kênh/tập) & Chuỗi tín hiệu cửa sổ 128 mẫu phục vụ trực quan hóa \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Như thể hiện tại Bảng~\ref{tab:files}, chín tệp tín hiệu quán tính trong thư mục \texttt{Inertial Signals/} chỉ được nghiên cứu khai thác bằng kịch bản \texttt{uci\_har\_signal\_plots.py} để kiểm chứng trực quan đặc tính vật lý của cửa sổ 128 mẫu và độ chồng lấn 50\%. Toàn bộ quy trình huấn luyện và đánh giá mô hình phân loại chỉ sử dụng ma trận đặc trưng 561 chiều và tuyệt đối không đưa biến định danh \texttt{subject} vào không gian đầu vào nhằm ngăn ngừa mô hình học vẹt thói quen cá nhân của từng tình nguyện viên.
+
+\subsection{Khảo sát trực quan chín kênh tín hiệu quán tính và mật độ phổ tần số}
+Mặc dù thực nghiệm phân loại sử dụng trực tiếp ma trận 561 đặc trưng đã trích xuất, việc kiểm chứng trực quan trên dữ liệu chuỗi thời gian 128 mẫu giúp làm rõ cơ sở vật lý của các nhóm biến miền thời gian và miền tần số. Hình~\ref{fig:nine_channels} minh họa đồng thời chín kênh tín hiệu trên cùng một cửa sổ 2,56 giây: ba trục gia tốc tổng hợp (\texttt{total\_acc\_xyz}), ba trục gia tốc chuyển động cơ thể (\texttt{body\_acc\_xyz}) sau bộ lọc thông cao tương đương ở ngưỡng cắt 0,3 Hz, và ba trục vận tốc góc con quay hồi chuyển (\texttt{body\_gyro\_xyz}).
+
+\evidencefigure{figures/nine-sensor-channels.png}{Trực quan hóa chín kênh tín hiệu quán tính trên cửa sổ trượt 128 điểm mẫu (2,56 giây)}{fig:nine_channels}
+
+Quan sát Hình~\ref{fig:nine_channels} cho thấy thành phần một chiều (\textit{offset} tĩnh do trường trọng lực khoảng $\approx 1\,g$ phân bổ lên ba trục tùy theo tư thế điện thoại) hiện diện rõ trên kênh \texttt{total\_acc}, trong khi kênh \texttt{body\_acc} dao động quanh giá trị trung bình 0 và phản ánh thuần túy gia tốc quán tính do bước chân tạo ra. Khi biến đổi sang miền tần số bằng FFT và ước lượng mật độ phổ công suất (Power Spectral Density, PSD) như tại Hình~\ref{fig:fft_psd}, năng lượng dao động của các hoạt động đi bộ và di chuyển cầu thang tập trung chủ yếu ở dải tần cơ bản từ 1,5 Hz đến 5,0 Hz (tương ứng nhịp bước chân sinh lý khoảng 90--120 bước/phút và các họa tần bậc thấp), trong khi vùng tần số trên 15 Hz có mật độ năng lượng rất nhỏ. Đặc tính vật lý này lý giải vì sao các đặc trưng năng lượng dải tần cao như \texttt{bandsEnergy()-49,64} có độ lệch chuẩn rất thấp trên tập huấn luyện và dễ đóng vai trò nhiễu nền nếu được phóng đại phương sai.
+
+\evidencefigure{figures/fft-psd.png}{Biên độ biến đổi Fourier nhanh và mật độ phổ công suất trên cửa sổ tín hiệu cảm biến}{fig:fft_psd}
+
+\subsection{Phân loại sáu lớp hoạt động và quy mô mẫu}
+Sáu lớp hoạt động trong bộ dữ liệu chia thành hai nhóm động học rõ rệt: nhóm hoạt động động có chu kỳ gồm đi bộ (\texttt{WALKING}), đi lên cầu thang (\texttt{WALKING\_UPSTAIRS}) và đi xuống cầu thang (\texttt{WALKING\_DOWNSTAIRS}); nhóm tư thế tĩnh gồm ngồi (\texttt{SITTING}), đứng (\texttt{STANDING}) và nằm (\texttt{LAYING}). Bảng~\ref{tab:activities} tổng hợp số lượng cửa sổ và tỷ trọng phần trăm của từng lớp trên hai phân vùng dữ liệu.
+
+\begin{table}[H]\centering
+\caption{Thống kê số lượng cửa sổ và tỷ trọng của sáu lớp hoạt động}\label{tab:activities}
+\small
+\begin{tabularx}{\linewidth}{@{}cXrrrrr@{}}\toprule
+\textbf{Mã} & \textbf{Hoạt động (Nhãn gốc)} & \textbf{Huấn luyện} & \textbf{Tỷ lệ (\%)} & \textbf{Kiểm tra} & \textbf{Tỷ lệ (\%)} & \textbf{Tổng cộng} \\\midrule
+1 & Đi bộ (\texttt{WALKING}) & 1.226 & 16,68 & 496 & 16,83 & 1.722 \\
+2 & Đi lên cầu thang (\texttt{WALKING\_UPSTAIRS}) & 1.073 & 14,59 & 471 & 15,98 & 1.544 \\
+3 & Đi xuống cầu thang (\texttt{WALKING\_DOWNSTAIRS}) & 986 & 13,41 & 420 & 14,25 & 1.406 \\
+4 & Ngồi (\texttt{SITTING}) & 1.286 & 17,49 & 491 & 16,66 & 1.777 \\
+5 & Đứng (\texttt{STANDING}) & 1.374 & 18,69 & 532 & 18,05 & 1.906 \\
+6 & Nằm (\texttt{LAYING}) & 1.407 & 19,14 & 537 & 18,22 & 1.944 \\\midrule
+\multicolumn{2}{@{}l}{\textbf{Tổng số cửa sổ}} & \textbf{7.352} & \textbf{100,00} & \textbf{2.947} & \textbf{100,00} & \textbf{10.299} \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Số liệu tại Bảng~\ref{tab:activities} cho thấy sự phân bố giữa các lớp tương đối đồng đều nhưng vẫn tồn tại chênh lệch vừa phải giữa nhóm tư thế tĩnh (chiếm 55,32\% tập huấn luyện) và nhóm di chuyển cầu thang. Lớp có nhiều mẫu nhất trên tập huấn luyện là nằm (1.407 cửa sổ, 19,14\%), gấp 1,43 lần lớp có ít mẫu nhất là đi xuống cầu thang (986 cửa sổ, 13,41\%) do thời gian thực hiện một lượt đi cầu thang thực tế ngắn hơn thời gian duy trì tư thế tĩnh. Độ lệch tỷ trọng từng lớp giữa tập kiểm tra và tập huấn luyện đều nhỏ hơn 1,40 điểm phần trăm, xác nhận cách chia theo đối tượng không gây dịch chuyển mạnh phân phối tiên nghiệm của nhãn. Tuy vậy, tỷ lệ chênh lệch 1,43 lần giữa lớp lớn nhất và lớp nhỏ nhất là cơ sở thực tế để nghiên cứu ưu tiên độ đo $F_{1,\mathrm{macro}}$ thay vì chỉ dựa vào độ chính xác toàn cục.
+
+\subsection{Xây dựng từ điển đặc trưng và chuẩn hóa định danh cột}
+Qua đối chiếu tệp \texttt{features\_info.txt} và \texttt{features.txt}, nghiên cứu đã xây dựng bảng từ điển phân loại toàn bộ 561 đặc trưng theo miền biểu diễn và nguồn tín hiệu cảm biến như trình bày ở Bảng~\ref{tab:feat_dict}. Từ hai tín hiệu gốc ba trục, nhóm tác giả bộ dữ liệu dẫn xuất đạo hàm bậc nhất theo thời gian để thu nhận tín hiệu độ giật (\texttt{tBodyAccJerk-XYZ}, \texttt{tBodyGyroJerk-XYZ}), tính chuẩn Euclid ba chiều để thu nhận năm kênh độ lớn vô hướng (\texttt{Mag}), rồi áp dụng FFT lên các kênh chuyển động cơ thể để tạo các biến miền tần số (tiền tố \texttt{f}). Trên mỗi kênh tín hiệu, 17 nhóm hàm thống kê được ước lượng gồm trung bình (\texttt{mean}), độ lệch chuẩn (\texttt{std}), độ lệch tuyệt đối trung vị (\texttt{mad}), cực đại (\texttt{max}), cực tiểu (\texttt{min}), diện tích độ lớn tín hiệu (Signal Magnitude Area, SMA), năng lượng trung bình (\texttt{energy}), IQR, entropy phổ/tín hiệu (\texttt{entropy}), hệ số tự hồi quy bậc 4 theo phương pháp Burg (\texttt{arCoeff}), tương quan giữa các trục (\texttt{correlation}), chỉ số tần số cực đại (\texttt{maxInds}), tần số trung bình trọng số (\texttt{meanFreq}), độ lệch (\texttt{skewness}), độ nhọn (\texttt{kurtosis}), năng lượng trên các dải tần FFT 64 điểm (\texttt{bandsEnergy}) và góc giữa các vector trung bình cửa sổ (\texttt{angle}).
+
+\begin{table}[H]\centering
+\caption{Phân rã cấu trúc 561 đặc trưng theo miền biểu diễn và nguồn cảm biến}\label{tab:feat_dict}
+\small
+\begin{tabularx}{\linewidth}{@{}llrrX@{}}\toprule
+\textbf{Miền biểu diễn} & \textbf{Nhóm nguồn tín hiệu} & \textbf{Số biến} & \textbf{Tỷ lệ (\%)} & \textbf{Ký hiệu tiền tố đặc trưng tiêu biểu} \\\midrule
+Miền thời gian & Gia tốc cơ thể & 106 & 18,89 & \texttt{tBodyAcc-*}, \texttt{tBodyAccJerk-*}, \texttt{*Mag-*} \\
+Miền thời gian & Con quay hồi chuyển & 106 & 18,89 & \texttt{tBodyGyro-*}, \texttt{tBodyGyroJerk-*}, \texttt{*Mag-*} \\
+Miền thời gian & Gia tốc trọng trường & 53 & 9,45 & \texttt{tGravityAcc-XYZ}, \texttt{tGravityAccMag-*} \\\cmidrule{1-5}
+Miền tần số & Gia tốc cơ thể & 184 & 32,80 & \texttt{fBodyAcc-*}, \texttt{fBodyAccJerk-*}, \texttt{bandsEnergy} \\
+Miền tần số & Con quay hồi chuyển & 105 & 18,72 & \texttt{fBodyGyro-*}, \texttt{fBodyBodyGyroMag-*} \\\cmidrule{1-5}
+Hình học không gian & Góc nghiêng vector & 7 & 1,25 & \texttt{angle(X,gravityMean)}, \nolinkurl{angle(tBodyAccMean,gravity)} \\\midrule
+\multicolumn{2}{@{}l}{\textbf{Tổng cộng}} & \textbf{561} & \textbf{100,00} & Đã quy chuẩn tuyến tính vào đoạn $[-1, 1]$ \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Quá trình lập từ điển đặc trưng ở Bảng~\ref{tab:feat_dict} phát hiện một vấn đề kỹ thuật trực tiếp trong tệp \texttt{features.txt} gốc: chỉ có 477 chuỗi tên đặc trưng phân biệt trên tổng số 561 dòng, tức tồn tại 84 mục tên bị lặp lại sau lần xuất hiện đầu tiên. Hiện tượng này tập trung ở các biến năng lượng dải tần \texttt{bandsEnergy()} do tệp gốc không ghi kèm nhãn trục $(X, Y, Z)$ cho ba khối dải tần liên tiếp. Nếu nạp trực tiếp tên gốc làm chỉ mục cột trong \texttt{pandas}, các phép truy xuất theo tên sẽ trả về nhiều cột đồng thời hoặc gây lỗi trong bước đối chiếu đặc trưng được chọn. Để khắc phục triệt để mà vẫn giữ khả năng truy vết về tài liệu gốc, mã nguồn gắn tiền tố chỉ số thứ tự ba chữ số cho mọi cột theo định dạng \texttt{f\{id:03d\}\_\{name\}} (ví dụ: \texttt{f001\_tBodyAcc-mean()-X}), bảo đảm 561 định danh cột là duy nhất.
+
+\section{Kiểm tra chất lượng dữ liệu và chiến lược xử lý ngoại lệ}
+\subsection{Kiểm toán dữ liệu thiếu, trùng lặp và tính nhất quán miền giá trị}
+Toàn bộ ma trận huấn luyện và ma trận kiểm tra được đưa qua quy trình kiểm toán tự động trước khi phân tích thống kê. Bảng~\ref{tab:quality} trình bày kết quả kiểm tra tính toàn vẹn dữ liệu ghi nhận từ tệp \texttt{analysis\_receipt.json}.
+
+\begin{table}[H]\centering
+\caption{Nhật ký kiểm tra chất lượng dữ liệu trên hai phân vùng UCI-HAR}\label{tab:quality}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+\textbf{Tiêu chí kiểm tra chất lượng dữ liệu} & \textbf{Tập huấn luyện} & \textbf{Tập kiểm tra} \\\midrule
+Số lượng mẫu cửa sổ ($N$) & 7.352 & 2.947 \\
+Số lượng đối tượng tham gia độc lập & 21 & 9 \\
+Số lượng biến đặc trưng đầu vào ($p$) & 561 & 561 \\
+Số ô có giá trị thiếu (\texttt{NaN} / \texttt{null}) & 0 & 0 \\
+Số ô có giá trị không hữu hạn ($\pm\infty$) & 0 & 0 \\
+Số ô vượt ngoài miền quy chuẩn $[-1, 1]$ & 0 & 0 \\
+Số hàng trùng lặp hoàn toàn vector 561 chiều nội bộ tập & 0 & 0 \\
+Số hàng trùng lặp vector 561 chiều xuyên giữa hai tập & \multicolumn{2}{c}{0} \\
+Số cột hằng số hoặc có phương sai cực nhỏ ($\sigma^2 < 10^{-8}$) & 0 & 0 \\
+Số tên đặc trưng gốc bị lặp lại trong \texttt{features.txt} & \multicolumn{2}{c}{84} \\
+Số cột có toàn bộ giá trị trùng hệt một cột đứng trước (trên tập huấn luyện) & 21 & \textemdash \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Kết quả tại Bảng~\ref{tab:quality} xác nhận bộ dữ liệu UCI-HAR hoàn toàn sạch về mặt cấu trúc lưu trữ: không có giá trị thiếu, không có giá trị vô cực, không có quan sát nào nằm ngoài biên $[-1, 1]$ và không có cột hằng số. Do đó, các bước điền khuyết như thay thế bằng trung vị chỉ được thiết kế ở mức cơ chế phòng vệ trong sổ tay khảo sát ban đầu và không làm biến đổi dữ liệu thực tế. Về trùng lặp, mặc dù không có hai cửa sổ nào trùng khít cả 561 giá trị dấu phẩy động, cần lưu ý về mặt vật lý rằng hai cửa sổ trượt liên tiếp của cùng một người và cùng một hoạt động chia sẻ 64 mẫu đo chung (chồng lấn 50\%), dẫn đến tự tương quan chuỗi thời gian cao giữa các hàng kế cận.
+
+Một phát hiện có ý nghĩa trực tiếp đối với bài toán lựa chọn đặc trưng tại Bảng~\ref{tab:quality} là sự tồn tại của 21 cột trên tập huấn luyện có giá trị số trùng khớp hoàn toàn với một cột đứng trước đó. Nguyên nhân xuất phát từ công thức định nghĩa đặc trưng vô hướng một chiều: đối với tín hiệu độ lớn Euclid vốn chỉ có một thành phần duy nhất thay vì ba trục $(X, Y, Z)$, giá trị trung bình \texttt{mean()} và diện tích độ lớn tín hiệu \texttt{sma()} là đồng nhất về mặt toán học; tương tự, độ lớn gia tốc trọng trường \texttt{tGravityAccMag} và \texttt{tBodyAccMag} ở một số phép biến đổi tạo ra cột trùng hệt nhau. Việc tồn tại 21 cột dư thừa tuyệt đối ngay trong ma trận chuẩn là minh chứng cụ thể cho thấy không gian 561 chiều chứa thông tin lặp lại không cần thiết.
+
+\subsection{Phân tích ngoại lệ theo khoảng tứ phân vị và cơ sở giữ nguyên mẫu}
+Áp dụng quy tắc ngưỡng $[Q_{1,j} - 1{,}5\,\mathrm{IQR}_j,\; Q_{3,j} + 1{,}5\,\mathrm{IQR}_j]$ tính riêng trên tập huấn luyện cho từng biến trong 561 đặc trưng, kết quả kiểm tra cho thấy có 3,97\% tổng số ô dữ liệu ($163.749 / 4.124.472$ ô) nằm ngoài ranh giới IQR đơn biến. Tuy nhiên, khi xét ở cấp độ mẫu quan sát (một cửa sổ bị gắn cờ nếu có ít nhất một trong 561 đặc trưng vượt ngưỡng IQR), tỷ lệ cửa sổ bị gắn cờ lên tới 93,19\% trên tập huấn luyện (6.851/7.352 cửa sổ). Hình~\ref{fig:iqr} và thống kê phân tổ theo hoạt động giải thích rõ bản chất của hiện tượng này: 100,00\% số cửa sổ của bốn lớp đi bộ, đi lên cầu thang, đi xuống cầu thang và nằm đều vượt ngưỡng $1{,}5\,\mathrm{IQR}$ ở ít nhất một biến, trong khi tỷ lệ này ở lớp ngồi là 86,00\% và lớp đứng là 76,64\%.
+
+\evidencefigure{figures/iqr-outliers.png}{Phân bố tỷ lệ giá trị vượt ngưỡng $1{,}5\,\mathrm{IQR}$ trên tập huấn luyện}{fig:iqr}
+
+Phân tích cơ chế thống kê tại Hình~\ref{fig:iqr} cho thấy việc có tới 93,19\% cửa sổ bị gắn cờ bắt nguồn từ hai nguyên nhân. Thứ nhất, xác suất tích lũy khi kiểm tra đồng thời 561 biến làm tăng mạnh khả năng một vector nhiều chiều có ít nhất một tọa độ rơi vào phần đuôi phân phối. Thứ hai, các đặc trưng năng lượng và độ giật có giá trị tập trung rất sát $-1$ ở ba tư thế tĩnh (chiếm hơn một nửa mẫu), làm cho $\mathrm{IQR}_j$ chung trên toàn tập huấn luyện bị thu hẹp; hệ quả là các biên độ dao động hoàn toàn bình thường khi bước đi hoặc chạy cầu thang đều vượt xa ngưỡng $Q_{3,j} + 1{,}5\,\mathrm{IQR}_j$. Tương tự, tư thế nằm làm đảo chiều vector trọng trường theo trục $X$ từ vùng lân cận $+0{,}94$ sang vùng $-0{,}36$, khiến toàn bộ mẫu lớp nằm trở thành điểm cực trị so với năm lớp đứng thẳng thân người. Nếu áp dụng máy móc thao tác xóa hàng ngoại lệ hoặc cắt ngưỡng (\texttt{clipping}) theo IQR toàn cục, tập dữ liệu sẽ mất 93,19\% kích thước và xóa sổ hoàn toàn các lớp hoạt động động. Vì vậy, nghiên cứu quyết định giữ nguyên 100\% các cửa sổ quan sát do mọi giá trị đều đã bị chặn vật lý trong $[-1, 1]$ và mang tín hiệu phân lớp thực chất.
+
+\section{Phân tích khám phá dữ liệu trên tập huấn luyện}
+\subsection{Phân phối theo lớp, đối tượng và tính phân tách vật lý của đặc trưng}
+Khảo sát phân phối số lượng cửa sổ trên 21 đối tượng huấn luyện (Hình~\ref{fig:classes}) cho thấy số mẫu mỗi người dao động từ 281 cửa sổ (người số 8) đến 409 cửa sổ (người số 25), trung bình đạt 350,1 cửa sổ/người, và cả 21 tình nguyện viên đều thực hiện đầy đủ sáu lớp hoạt động. Điều này bảo đảm mỗi đối tượng đều cung cấp mẫu cho mọi trạng thái vận động khi tổ chức kiểm định chéo theo người.
+
+\evidencefigure{figures/class-distribution.png}{Phân phối số lượng cửa sổ theo sáu lớp hoạt động trên tập huấn luyện và kiểm tra}{fig:classes}
+
+Khảo sát trung vị đặc trưng đại diện theo từng lớp trên tập huấn luyện làm rõ cơ chế vật lý giúp mô hình phân biệt các nhóm hoạt động. Đối với độ lệch chuẩn gia tốc cơ thể trục dọc \texttt{f004\_tBodyAcc-std()-X}, trung vị ở ba tư thế tĩnh nằm rất thấp và sát nhau (ngồi: $-0{,}9935$; đứng: $-0{,}9942$; nằm: $-0{,}9828$), trong khi tăng vọt ở nhóm chuyển động (đi bộ: $-0{,}3253$; lên cầu thang: $-0{,}2345$; xuống cầu thang: $+0{,}1428$). Ngược lại, thành phần trọng trường trung bình theo trục dọc \texttt{f041\_tGravityAcc-mean()-X} tách biệt hoàn toàn lớp nằm (trung vị $-0{,}3583$) khỏi năm lớp có thân người thẳng đứng (trung vị từ $+0{,}8906$ đến $+0{,}9535$). Thách thức lớn nhất về mặt phân phối nằm giữa hai lớp ngồi và đứng: cả hai đều có biên độ động học tiến sát $-1$, chỉ khác biệt tinh tế ở thành phần nghiêng ngang \texttt{f042\_tGravityAcc-mean()-Y} (trung vị ngồi $+0{,}0920$ so với đứng $-0{,}1854$), nơi sự biến thiên tư thế tựa lưng hoặc dáng đứng giữa các cá nhân dễ tạo ra vùng giao thoa.
+
+\subsection{Phân tích dư thừa tương quan tuyến tính và cấu trúc phương sai PCA}
+Trên toàn bộ $\binom{561}{2} = 157.080$ cặp đặc trưng khác nhau của tập huấn luyện, ma trận tương quan Pearson ghi nhận mức độ đa cộng tuyến rất lớn (Hình~\ref{fig:corr}). Cụ thể, có 8.206 cặp đặc trưng có $|r| > 0{,}90$ (chiếm 5,22\% tổng số cặp), bao hàm 2.281 cặp có $|r| > 0{,}95$, 207 cặp có $|r| > 0{,}99$ và 42 cặp gần như trùng tuyến tính tuyệt đối với $|r| > 0{,}999$. Sự dư thừa này xuất hiện có hệ thống giữa các đại lượng đo cùng khía cạnh biên độ trên một kênh tín hiệu, chẳng hạn cặp độ lệch chuẩn \texttt{std()}, độ lệch tuyệt đối trung vị \texttt{mad()} và \texttt{iqr()}, hoặc giữa thống kê miền thời gian và thống kê phổ FFT tương ứng của nó.
+
+\evidencefigure{figures/correlation.png}{Cấu trúc tương quan tuyến tính Pearson của nhóm đặc trưng đại diện trên tập huấn luyện}{fig:corr}
+
+Kết quả khảo sát PCA trên tập huấn luyện (Hình~\ref{fig:pca}) củng cố thêm bằng chứng định lượng về chiều nội tại thấp của dữ liệu UCI-HAR. Thành phần chính thứ nhất giải thích tới 50,78\% tổng phương sai (chủ yếu phản ánh trục đối lập giữa hoạt động tĩnh và hoạt động động), hai thành phần đầu giải thích 57,36\% phương sai, chỉ cần 63 thành phần chính để giữ lại 90,00\% tổng phương sai và 102 thành phần chính (tương đương 18,18\% số chiều ban đầu) để bảo toàn 95,00\% phương sai. Kết quả này cho thấy hơn 80\% số chiều của không gian 561 biến đóng góp rất ít phương sai độc lập mới, đặt cơ sở thực nghiệm trực tiếp cho việc thiết kế các bộ lọc lựa chọn đặc trưng nhằm cắt giảm số chiều.
+
+\evidencefigure{figures/pca-variance.png}{Tỷ lệ phương sai giải thích tích lũy theo số lượng thành phần chính trên tập huấn luyện}{fig:pca}
+
+\section{Thiết kế quy trình tiền xử lý và lựa chọn đặc trưng không rò rỉ}
+\subsection{Đóng gói chuẩn hóa StandardScaler, phân tích phương sai thang đo và ba cơ chế chọn biến}
+Để bảo đảm không có thông tin thống kê nào từ tập kiểm định hoặc tập kiểm tra rò rỉ ngược vào bước ước lượng tham số, mọi phép biến đổi dữ liệu đều được cài đặt dưới dạng các bước trung gian bên trong đối tượng \texttt{sklearn.pipeline.Pipeline}. Khi thực thi kiểm định chéo, tại mỗi lượt chia $(k)$, \texttt{StandardScaler} chỉ tính vector trung bình $\boldsymbol{\mu}^{(k)}$ và độ lệch chuẩn $\boldsymbol{\sigma}^{(k)}$ trên các hàng huấn luyện của lượt chia đó rồi áp dụng phép biến đổi cố định lên phần kiểm định. Cần lưu ý rằng vì ma trận UCI-HAR đầu vào đã được quy chuẩn tuyến tính vào $[-1, 1]$, phép biến đổi \texttt{StandardScaler} trong nghiên cứu này đóng vai trò là bước chuẩn hóa điểm chuẩn bổ sung chứ không phải chuẩn hóa trực tiếp từ đơn vị vật lý thô ($g$ hay $\text{rad/s}$).
+
+Phân tích định lượng tệp thống kê \texttt{scaling\_statistics.csv} (Hình~\ref{fig:scaler_eda}) cho thấy mặc dù cả 561 biến đều nằm trong đoạn $[-1, 1]$, độ lệch chuẩn tự nhiên $\sigma_j$ trên tập huấn luyện chênh lệch hơn 18 lần giữa các nhóm biến: các biến trung bình gia tốc cơ thể hoặc năng lượng dải tần cao có độ lệch chuẩn rất hẹp (ví dụ \texttt{f002\_tBodyAcc-mean()-Y} có $\sigma_{\mathrm{tr}} = 0{,}0408$; \nolinkurl{f389_fBodyAccJerk-bandsEnergy()-57,64} có $\sigma_{\mathrm{tr}} = 0{,}0580$), trong khi các biến entropy độ giật và trọng trường có độ lệch chuẩn rộng (\nolinkurl{f367_fBodyAccJerk-entropy()-X} có $\sigma_{\mathrm{tr}} = 0{,}7517$; \texttt{f057\_tGravityAcc-energy()-X} có $\sigma_{\mathrm{tr}} = 0{,}6979$). Khi áp dụng \texttt{StandardScaler}, các biến có $\sigma_{\mathrm{tr}} \approx 0{,}04$ được nhân giãn biên độ lên gần 25 lần, trong khi các biến phân lớp mạnh có $\sigma_{\mathrm{tr}} \approx 0{,}75$ chỉ nhân khoảng 1,33 lần. Song song đó, kiểm tra độ lệch trung bình chuẩn hóa giữa hai phân vùng (\texttt{train\_test\_mean\_shift.csv}) xác nhận mức dịch chuyển hiệp biến giữa 21 người huấn luyện và 9 người kiểm tra nằm trong giới hạn nhỏ, với giá trị tuyệt đối lớn nhất là $0{,}2027\,\sigma_{\mathrm{tr}}$ tại biến \texttt{f200\_tBodyGyroJerk-correlation()-Y,Z}. Trong sổ tay khảo sát ban đầu, phép quy chuẩn cực trị \texttt{MinMaxScaler} cũng được kiểm tra đối chiếu; tuy nhiên, vì biên cực đại và cực tiểu trên toàn bộ dữ liệu gốc vốn đã xấp xỉ $-1$ và $+1$, \texttt{MinMaxScaler} gần như giữ nguyên cấu trúc hình học ban đầu nên không được tách thành nhân tố riêng trong ma trận đối chứng chính.
+
+\evidencefigure{figures/standard-scaler.png}{So sánh phân phối đặc trưng đại diện trước và sau khi áp dụng \texttt{StandardScaler} trên tập huấn luyện}{fig:scaler_eda}
+
+Đối với bước lựa chọn đặc trưng, nghiên cứu triển khai hai cấp độ thực nghiệm bổ trợ nhau. Ở cấp độ thiết kế nhân tố đối chứng chính ($2\times 2$), bộ chọn \texttt{SelectKBest(score\_func = f\_classif)} dựa trên kiểm định $F$ của ANOVA được sử dụng để đánh giá khả năng thu giảm chiều kết hợp với tối ưu siêu tham số trên miền ứng viên $k \in \{60, 120, 250, 350\}$ (mở rộng đáng kể so với giới hạn $k \le 120$ thường gặp nhằm tránh hiện tượng cực trị rơi vào biên phải của lưới tìm kiếm). Ở cấp độ thực nghiệm chuyên sâu làm rõ cơ chế chọn biến, ba phương pháp có bản chất toán học khác nhau được đặt lên cùng mặt bằng so sánh trên lưới rộng $k \in \{15, 30, 60, 100, 120, 180, 250, 350, 450, 561\}$ và dải ngưỡng tương quan $\tau \in \{0{,}80; 0{,}85; 0{,}90; 0{,}95; 0{,}98; 0{,}99\}$: (1) kiểm định $F$ đơn biến tuyến tính (ANOVA); (2) thông tin tương hỗ phi tham số (MI, cố định \texttt{random\_state = 42}); và (3) bộ lọc tương quan có định hướng giám sát \texttt{CorrelationThresholdSelector} được xây dựng tuân thủ chuẩn giao diện \texttt{BaseEstimator} và \texttt{TransformerMixin}, thực hiện xếp hạng đặc trưng theo điểm $F$ nội bộ lượt chia rồi loại bỏ tuần tự mọi biến có $|r| > \tau$ với các biến ưu tiên cao hơn.
+
+\section{Thiết kế thực nghiệm đối chứng và giao thức đo lường}
+\subsection{Chiến lược phân chia dữ liệu theo nhóm đối tượng}
+Nếu thực hiện chia ngẫu nhiên theo từng hàng cửa sổ (như \texttt{KFold} hay \texttt{StratifiedKFold} thông thường), hai cửa sổ liền kề chồng lấn 50\% của cùng một tình nguyện viên sẽ đồng thời nằm ở phần huấn luyện và phần kiểm định, làm phồng giả tạo điểm số CV do bộ phân loại nhận diện đặc trưng sinh trắc cá nhân thay vì quy luật chung của hoạt động. Để triệt tiêu nguy cơ rò rỉ này đồng thời duy trì tỷ lệ cân bằng giữa sáu lớp hoạt động ở mỗi lượt kiểm định, nghiên cứu sử dụng \texttt{StratifiedGroupKFold(n\_splits = 5)} theo mã định danh người tham gia trên tập huấn luyện 21 người. Bảng~\ref{tab:cv_splits} ghi nhận chi tiết phân bổ đối tượng và số lượng cửa sổ của năm lượt chia.
+
+\begin{table}[H]\centering
+\caption{Cấu trúc phân chia 5 lượt kiểm định chéo phân tầng theo đối tượng trên tập huấn luyện}\label{tab:cv_splits}
+\small
+\begin{tabularx}{\linewidth}{@{}cXrr@{}}\toprule
+\textbf{Lượt chia} & \textbf{Danh sách mã đối tượng kiểm định} & \textbf{Mẫu huấn luyện} & \textbf{Mẫu kiểm định} \\\midrule
+1 & Người $\{15, 21, 25, 30\}$ (4 đối tượng) & 5.824 & 1.528 \\
+2 & Người $\{1, 5, 16, 23\}$ (4 đối tượng) & 5.965 & 1.387 \\
+3 & Người $\{7, 8, 11, 17, 19\}$ (5 đối tượng) & 5.719 & 1.633 \\
+4 & Người $\{6, 14, 26, 28\}$ (4 đối tượng) & 5.930 & 1.422 \\
+5 & Người $\{3, 22, 27, 29\}$ (4 đối tượng) & 5.970 & 1.382 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Kiểm tra tự động trên Bảng~\ref{tab:cv_splits} xác nhận mỗi đối tượng trong 21 người huấn luyện xuất hiện ở tập kiểm định đúng một lần duy nhất, giao giữa tập đối tượng huấn luyện và tập đối tượng kiểm định ở cả năm lượt đều bằng rỗng, và cả sáu lớp hoạt động đều hiện diện đầy đủ trong từng lượt kiểm định.
+
+\subsection{Ma trận đối chứng nhân tố \texorpdfstring{$2\times 2$}{2x2} và thực nghiệm cố định siêu tham số}
+Để định lượng đầy đủ tác động biên của chuẩn hóa, tác động biên của lựa chọn đặc trưng và tương tác giữa hai nhân tố mà không bị khuyết phương án đối chứng, nghiên cứu thiết lập ma trận thực nghiệm nhân tố $2\times 2$ gồm bốn cấu hình A, B, C, D cho mỗi thuật toán phân loại như trình bày tại Bảng~\ref{tab:design}. Khi kết hợp với hai họ mô hình KNN và RF, ma trận tạo thành tám cấu hình thực nghiệm chính thức.
+
+\begin{table}[H]\centering
+\caption{Ma trận bốn cấu hình đối chứng nhân tố $2\times 2$ cho từng họ mô hình}\label{tab:design}
+\small
+\begin{tabularx}{\linewidth}{@{}clccX@{}}\toprule
+\textbf{Mã} & \textbf{Định danh biến thể} & \textbf{\texttt{StandardScaler}} & \textbf{\texttt{SelectKBest}} & \textbf{Mục đích đối chứng khoa học} \\\midrule
+A & \texttt{original} & Không & Không & Cấu hình cơ sở trên 561 biến UCI-HAR quy chuẩn $[-1, 1]$ \\
+B & \texttt{standardized} & Có & Không & Đo tác động thuần của chuẩn hóa bổ sung ($B - A$) \\
+C & \texttt{selection\_only} & Không & Có & Đo tác động của chọn đặc trưng khi giữ nguyên thang đo gốc ($C - A$) \\
+D & \texttt{scaled\_selected} & Có & Có & Đo tác động kết hợp của chuẩn hóa và chọn đặc trưng ($D - B$, $D - C$) \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên tám cấu hình thuộc Bảng~\ref{tab:design}, quá trình tìm kiếm lưới siêu tham số (\texttt{GridSearchCV}) được thực hiện trên cùng năm lượt chia của Bảng~\ref{tab:cv_splits} với tiêu chuẩn tối ưu là trung bình $F_{1,\mathrm{macro}}$. Đối với họ mô hình KNN (\texttt{KNeighborsClassifier}, khoảng cách Euclid, thuật toán vét cạn \texttt{brute}), không gian tìm kiếm gồm số láng giềng $k_{\mathrm{nn}} \in \{3, 7, 15\}$ và cơ chế gán trọng số $\texttt{weights} \in \{\texttt{uniform}, \texttt{distance}\}$. Đối với họ mô hình RF (\texttt{RandomForestClassifier}, cố định $B = 150$ cây, $\texttt{max\_features} = \texttt{sqrt}$, $\texttt{random\_state} = 42$), không gian tìm kiếm gồm độ sâu tối đa $\texttt{max\_depth} \in \{\texttt{None}, 20\}$ và số mẫu tối thiểu tại nút lá $\texttt{min\_samples\_leaf} \in \{1, 2\}$. Ở các cấu hình C và D, tham số số lượng đặc trưng $\texttt{selection\_\_k} \in \{60, 120, 250, 350\}$ được tối ưu đồng thời trong cùng lưới CV. Cấu hình đại diện cho mỗi họ mô hình được chốt tự động theo quy tắc ưu tiên điểm $F_{1,\mathrm{macro}}$ trung bình trên CV cao nhất (nếu bằng nhau ưu tiên số biến ít hơn) và ghi cố định vào tệp \texttt{selection\_before\_test.json} trước khi đánh giá tập kiểm tra.
+
+Bên cạnh thực nghiệm tối ưu siêu tham số, một hạn chế phương pháp luận thường gặp là khi hai cấu hình A và B chọn hai bộ siêu tham số khác nhau, sự thay đổi kết quả trên tập kiểm tra là tổng hợp của cả phép tiền xử lý lẫn sự dịch chuyển siêu tham số. Để giải quyết vấn đề nhiễu trộn này, nghiên cứu thực hiện thêm một thực nghiệm đối chứng cố định siêu tham số trên cả bốn cấu hình A, B, C, D: cố định $k = 250$ cho bước chọn biến, cố định $k_{\mathrm{nn}} = 15, \texttt{weights} = \texttt{distance}$ cho KNN và cố định $B = 150, \texttt{max\_depth} = 20, \texttt{min\_samples\_leaf} = 1$ cho RF. Thiết kế bổ sung này cô lập hoàn toàn hiệu ứng của \texttt{StandardScaler} và \texttt{SelectKBest}. Đoạn mã tại Chương trình~\ref{lst:pipeline_arch} trích xuất trực tiếp cấu trúc hàm khởi tạo quy trình khép kín và bộ lọc tương quan không rò rỉ trong kịch bản \texttt{scripts/run\_har\_experiments.py}.
+
+\begin{lstlisting}[caption={Cấu trúc cài đặt Pipeline đối chứng $2\times 2$ và bộ lọc tương quan không rò rỉ trong mã nguồn thực nghiệm},label={lst:pipeline_arch}]
+class CorrelationThresholdSelector(BaseEstimator, TransformerMixin):
+    def __init__(self, threshold: float = 0.95):
+        self.threshold = threshold
+
+    def fit(self, X, y=None):
+        X_arr = np.asarray(X, dtype=np.float64)
+        scores = np.nan_to_num(f_classif(X_arr, y)[0], nan=0.0)
+        order = np.argsort(-scores, kind="mergesort")
+        corr = np.nan_to_num(np.abs(np.corrcoef(X_arr, rowvar=False)), nan=0.0)
+        kept = []
+        for idx in order:
+            if not kept or np.all(corr[idx, kept] <= self.threshold):
+                kept.append(int(idx))
+        self.selected_indices_ = np.array(sorted(kept), dtype=int)
+        return self
+
+    def transform(self, X):
+        return X.iloc[:, self.selected_indices_] if hasattr(X, "iloc") else X[:, self.selected_indices_]
+
+def build_factorial_pipeline(use_scaler: bool, use_selection: bool, clf):
+    return Pipeline([
+        ("scaler", StandardScaler() if use_scaler else "passthrough"),
+        ("selection", SelectKBest(score_func=f_classif) if use_selection else "passthrough"),
+        ("classifier", clf),
+    ])
+\end{lstlisting}
+
+\subsection{Giao thức đo lường chi phí tính toán và kiểm chứng khả năng tái lập}
+Nhằm khắc phục sai số ngẫu nhiên của hệ điều hành khi chỉ đo thời gian một lần duy nhất, nghiên cứu xây dựng giao thức đo hiệu năng định lượng trong hàm \texttt{benchmark\_pipeline} của kịch bản \texttt{scripts/run\_har\_experiments.py}. Toàn bộ tám quy trình \texttt{Pipeline} sau khi chốt siêu tham số đều được ép chạy ở chế độ đơn luồng (\texttt{n\_jobs = 1}) trên cùng phần cứng Apple M5 (16 GB RAM) để loại bỏ nhiễu lập lịch đa luồng. Trước khi ghi nhận số liệu, mỗi mô hình thực hiện một lượt huấn luyện và dự đoán khởi động (\textit{warm-up}) để ổn định bộ nhớ đệm. Sau đó, phép huấn luyện cuối cùng trên 7.352 mẫu (\texttt{fit}) được lặp lại độc lập 5 lần và phép dự đoán trên toàn bộ 2.947 mẫu kiểm tra (\texttt{predict}) được lặp lại 15 lần bằng đồng hồ độ phân giải cao \texttt{time.perf\_counter()}, đồng thời theo dõi mức cấp phát bộ nhớ đỉnh qua \texttt{tracemalloc}. Kết quả được báo cáo bằng trung vị kèm theo IQR (cùng trung bình và độ lệch chuẩn), độ trễ suy luận trên một cửa sổ ($\text{ms}/\text{cửa sổ}$) và dung lượng tệp mô hình \texttt{.joblib} lưu trên ổ cứng.
+
+Tính tái lập của toàn bộ hệ thống được bảo đảm qua bốn lớp kiểm soát: khóa cứng phiên bản các thư viện phụ thuộc trong \texttt{requirements.txt}, kiểm tra đối khớp mã băm SHA-256 của bảy tệp dữ liệu gốc trong \texttt{training\_receipt.json}, xác nhận mô hình nạp lại từ tệp \texttt{.joblib} cho kết quả dự đoán trùng khít 100\% với mô hình trong bộ nhớ (\texttt{saved\_model\_reload\_matches = true}), và xây dựng bộ kiểm thử đơn vị tự động tại \texttt{tests/test\_ml\_pipeline.py} để kiểm chứng tính không rò rỉ đối tượng cũng như hành vi của bộ lọc tương quan.
