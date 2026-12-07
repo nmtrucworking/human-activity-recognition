@@ -29,8 +29,12 @@ Hình~\ref{fig:theory-sensors} mô tả vị trí điện thoại ở thắt lư
 \caption{Sơ đồ minh họa điện thoại gắn ở thắt lưng và đại lượng đo của hai cảm biến; tác giả tổng hợp theo \cite{uci-har}.}\label{fig:theory-sensors}
 \end{figure}
 
-\evidencefigure{figures/theory-accelerometer-xyz.png}{Ba trục gia tốc từ một cửa sổ tín hiệu UCI-HAR; nguồn: biểu đồ thực nghiệm của đề tài}{fig:theory-acc}
-\evidencefigure{figures/theory-gyroscope-xyz.png}{Ba trục vận tốc góc từ một cửa sổ tín hiệu UCI-HAR; nguồn: biểu đồ thực nghiệm của đề tài}{fig:theory-gyro}
+\evidencefigure{figures/theory-accelerometer-xyz.png}{Ba trục gia tốc từ một cửa sổ tín hiệu UCI-HAR; nguồn: tác giả dựng từ UCI-HAR \cite{uci-har}}{fig:theory-acc}
+\evidencefigure{figures/theory-gyroscope-xyz.png}{Ba trục vận tốc góc từ một cửa sổ tín hiệu UCI-HAR; nguồn: tác giả dựng từ UCI-HAR \cite{uci-har}}{fig:theory-gyro}
+
+Hình~\ref{fig:har-poses} minh họa sáu nhãn hoạt động. Sơ đồ chỉ biểu diễn ý nghĩa nhãn, không mô tả góc khớp hay tư thế chuẩn bắt buộc của người tham gia.
+
+\input{figures/har-activity-poses.tex}
 
 Ví dụ khi đi bộ, chuyển động lặp theo bước chân có thể tạo dao động trong các kênh gia tốc. Khi ngồi hoặc đứng yên, thành phần chuyển động thường nhỏ hơn, nhưng hướng của trọng lực vẫn cung cấp thông tin về tư thế thiết bị. Vì vậy, hai loại cảm biến bổ sung thông tin cho nhau; không thể dựa vào một trục riêng lẻ để xác định chắc chắn mọi hoạt động.
 
@@ -41,7 +45,7 @@ Ngược lại, lựa chọn đặc trưng không tạo ra biến toán học m�
 
 Hình~\ref{fig:theory-window} minh họa cách chia tín hiệu 50 Hz thành các cửa sổ 128 điểm, bước dịch 64 điểm (1,28 giây). Hai cửa sổ kế tiếp có thể dùng chung một nửa số điểm đo, là lý do phải đặc biệt chú ý khi chia tập theo người tham gia. Hình~\ref{fig:theory-representation} phân biệt các bước xử lý đã có từ nguồn UCI với các bước mà đề tài thực sự đánh giá.
 
-\evidencefigure{figures/theory-window-timing.png}{Sơ đồ thời gian của cửa sổ 128 mẫu và độ chồng lấn 50\%; nguồn: mã minh họa của đề tài}{fig:theory-window}
+\evidencefigure{figures/theory-window-timing.png}{Sơ đồ thời gian của cửa sổ 128 mẫu và độ chồng lấn 50\%; nguồn: tác giả dựng theo giao thức UCI-HAR \cite{uci-har}}{fig:theory-window}
 
 \begin{figure}[H]
 \centering
@@ -61,7 +65,7 @@ Hình~\ref{fig:theory-window} minh họa cách chia tín hiệu 50 Hz thành cá
 \node[font=\footnotesize,above=2mm of win] {Dataset authors};
 \node[font=\footnotesize,below=2mm of clf] {Experimental scope of this study};
 \end{tikzpicture}
-\caption{Phân biệt quy trình trích xuất đặc trưng của UCI với tiền xử lý và phân loại trong đề tài.}\label{fig:theory-representation}
+\caption{Phân biệt quy trình trích xuất đặc trưng của UCI với tiền xử lý và phân loại trong đề tài; tác giả tự dựng theo \cite{uci-har,anguita2013public}.}\label{fig:theory-representation}
 \end{figure}
 
 \section{Các kỹ thuật tiền xử lý và lựa chọn đặc trưng}
@@ -78,6 +82,10 @@ Phép chuẩn hóa điểm chuẩn (Z-score standardization) đưa từng đặc
 z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}, \label{eq:zscore}
 \end{equation}
 trong đó $x_{ij}$ là giá trị gốc của mẫu thứ $i$ ở đặc trưng $j$, $\mu_j = \frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} x_{ij}$ là trung bình mẫu và $\sigma_j = \sqrt{\frac{1}{N_{\mathrm{tr}}}\sum_{i=1}^{N_{\mathrm{tr}}} (x_{ij} - \mu_j)^2}$ là độ lệch chuẩn với mẫu số $N_{\mathrm{tr}}$, tính riêng trên phần dữ liệu huấn luyện (nếu $\sigma_j = 0$, thư viện \texttt{scikit-learn} đặt hệ số chia bằng 1 để tránh phép chia cho không). Khác với chuẩn hóa cực trị (\texttt{MinMaxScaler}) vốn ánh xạ tuyến tính miền giá trị vào đoạn cố định $[a, b]$ và nhạy với các điểm cực biên, \texttt{StandardScaler} cân bằng phương sai giữa tất cả các chiều. Tuy nhiên, nếu tập đặc trưng ban đầu đã nằm trên cùng thang đo $[-1, 1]$ nhưng một số biến nhiễu có phương sai rất nhỏ được phóng đại lên phương sai đơn vị ngang bằng với các biến mang tín hiệu phân lớp mạnh, phép chuẩn hóa điểm chuẩn có thể làm suy giảm tỷ số tín hiệu trên nhiễu trong phép tính khoảng cách hình học.
+
+Hình~\ref{fig:zscore-geometry} cho thấy phép chuẩn hóa thay đổi hình học của không gian đặc trưng. Với các chiều không hằng, bình phương khoảng cách sau chuẩn hóa là $\sum_j (x_{ij}-x_{\ell j})^2/\sigma_j^2$. Mỗi chiều được tái trọng số theo phương sai trên tập dùng để fit; không thể kết luận một chiều là nhiễu chỉ vì phương sai nhỏ. Tác động đến KNN cần được kiểm chứng thực nghiệm.
+
+\input{figures/zscore-geometry.tex}
 
 \subsection{Phân tích tương quan tuyến tính và các tiêu chuẩn lựa chọn đặc trưng}
 Để định lượng mức độ dư thừa tuyến tính giữa hai đặc trưng $x$ và $y$ trên $N_{\mathrm{tr}}$ mẫu huấn luyện, hệ số tương quan mẫu Pearson được xác định bởi:
@@ -100,6 +108,10 @@ Trong thực tế, thông tin tương hỗ được ước lượng phi tham s�
 
 Tiêu chuẩn thứ ba là bộ lọc tương quan có định hướng giám sát (\nolinkurl{CorrelationThresholdSelector}). Thay vì loại bỏ ngẫu nhiên một biến trong cặp có $|r_{xy}| > \tau$, các đặc trưng được sắp xếp giảm dần theo điểm $F_j$ tính trên tập huấn luyện, sau đó duyệt tuần tự và chỉ giữ lại đặc trưng mới nếu hệ số tương quan tuyệt đối của nó với mọi đặc trưng đã giữ đều không vượt quá ngưỡng $\tau$. Cách thiết kế này kết hợp trực tiếp phát hiện dư thừa trong EDA với mục tiêu bảo toàn biến đại diện có khả năng phân biệt lớp cao hơn.
 
+Hình~\ref{fig:selection-principles} phân biệt mức độ liên quan với nhãn và mức độ dư thừa giữa các biến. MI có thể phát hiện hai lớp có trung bình giống nhau nhưng phân phối khác nhau; bộ lọc Pearson của đề tài ưu tiên điểm ANOVA cao trước khi loại biến tương quan.
+
+\input{figures/selection-principles.tex}
+
 \section{Mô hình phân loại có giám sát}
 \subsection{Thuật toán K láng giềng gần nhất}
 KNN là thuật toán học dựa trên thực thể không tham số, thực hiện phân loại một điểm truy vấn $\mathbf{z} \in \mathbb{R}^p$ bằng cách tìm tập $\mathcal{N}_k(\mathbf{z})$ gồm $k_{\mathrm{nn}}$ mẫu huấn luyện gần nhất theo khoảng cách Euclid \cite{cover1967nearest}:
@@ -118,6 +130,10 @@ RF là phương pháp học kết hợp gồm $B$ cây quyết định phân lo�
 G(\mathcal{D}) = 1 - \sum_{c=1}^{C} \hat{p}_c^2, \label{eq:gini}
 \end{equation}
 với $\hat{p}_c$ là tỷ lệ mẫu thuộc lớp $c$ tại nút dữ liệu $\mathcal{D}$. Trong cài đặt của \texttt{scikit-learn}, xác suất lớp dự đoán của rừng là trung bình cộng xác suất dự đoán của $B$ cây thành phần \cite{pedregosa2011scikit}. Vì điều kiện phân nhánh trên cây quyết định dạng $x_{ij} \le t$ chỉ phụ thuộc vào thứ tự sắp xếp của từng biến đơn lẻ, mọi phép biến đổi tuyến tính đơn điệu dương như \texttt{StandardScaler} về mặt lý thuyết không làm thay đổi cấu trúc phân chia tối ưu tại nút (ngoại trừ sai số dấu phẩy động ở các điểm biên trùng nhau). Thời gian dự đoán của một cây bị chặn trên bởi độ sâu tối đa $D_{\max}$ thay vì tổng số chiều $p$, dẫn đến đặc tính chi phí suy luận khác biệt căn bản so với KNN.
+
+Hình~\ref{fig:classifier-principles} đối chiếu hai cơ chế dự đoán. KNN dựa trên vị trí tương đối của mẫu truy vấn; RF tổng hợp xác suất từ các cây. Các giá trị trong hình chỉ giải thích nguyên lý, không phải cấu hình hoặc xác suất dự đoán thực tế của đề tài.
+
+\input{figures/classifier-principles.tex}
 
 \section{Hệ thống độ đo đánh giá chất lượng và chi phí}
 Trong bài toán phân loại đa lớp gồm $C = 6$ hoạt động trên tập kiểm tra $N_{\mathrm{te}}$ mẫu, gọi $TP_c$, $FP_c$ và $FN_c$ lần lượt là số dương tính thật, dương tính giả và âm tính giả của lớp $c$ theo quy ước một đối tất cả (one-vs-rest). Độ chính xác toàn cục (\texttt{Accuracy}), độ chính xác dương theo lớp ($P_c$), độ nhạy theo lớp ($R_c$), điểm $F_{1,c}$ và điểm $F_1$ trung bình vĩ mô ($F_{1,\mathrm{macro}}$) được định nghĩa như sau:

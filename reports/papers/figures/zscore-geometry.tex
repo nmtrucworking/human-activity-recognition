@@ -1,0 +1,23 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,x=.63cm,y=.63cm]
+\node[font=\bfseries] at (0,2.65) {Before scaling};
+\draw[->] (-4.8,0)--(4.8,0) node[right] {$x_1$};
+\draw[->] (0,-2)--(0,2.1) node[above] {$x_2$};
+\foreach \x in {-4,4}{\foreach \y in {-1,1}{\fill[blue!70!black] (\x,\y) circle (2.6pt);}}
+\foreach \x in {-4,4}{\draw (\x,.1)--(\x,-.1) node[below,font=\footnotesize] {\x};}
+\foreach \y in {-1,1}{\draw (.1,\y)--(-.1,\y) node[left,font=\footnotesize] {\y};}
+\node[align=center] at (0,-2.65) {$\mu_1=\mu_2=0$\\$\sigma_1=4,\ \sigma_2=1$};
+\draw[->,thick] (5.7,0)--(7.3,0) node[midway,above,font=\footnotesize] {Z-score};
+\begin{scope}[shift={(11.1,0)}]
+\node[font=\bfseries] at (0,2.65) {After scaling};
+\draw[->] (-2.7,0)--(2.7,0) node[right] {$z_1$};
+\draw[->] (0,-2)--(0,2.1) node[above] {$z_2$};
+\foreach \x in {-1,1}{\foreach \y in {-1,1}{\fill[blue!70!black] (\x,\y) circle (2.6pt);}}
+\foreach \x in {-1,1}{\draw (\x,.1)--(\x,-.1) node[below,font=\footnotesize] {\x};}
+\foreach \y in {-1,1}{\draw (.1,\y)--(-.1,\y) node[left,font=\footnotesize] {\y};}
+\node[align=center] at (0,-2.65) {$\mu'_1=\mu'_2=0$\\$\sigma'_1=\sigma'_2=1$};
+\end{scope}
+\end{tikzpicture}
+\caption[Minh họa hình học của Z-score]{Bốn điểm giả lập trước và sau Z-score, cùng tỷ lệ đơn vị. Tác giả tự dựng theo định nghĩa \texttt{StandardScaler} \cite{sklearn-standardscaler}; không phải dữ liệu UCI-HAR.}\label{fig:zscore-geometry}
+\end{figure}

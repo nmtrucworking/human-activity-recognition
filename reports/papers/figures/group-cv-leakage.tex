@@ -1,0 +1,23 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+ stage/.style={draw,rounded corners=3pt,align=center,text width=4.25cm,minimum height=10mm,fill=blue!6},
+ hold/.style={stage,fill=orange!10}]
+\node[stage] (all) at (0,0) {UCI-HAR\\30 subjects / 10,299 windows};
+\node[stage] (train) at (-3.5,-1.65) {Official train split\\21 subjects / 7,352 windows};
+\node[hold] (test) at (3.5,-1.65) {Official holdout\\9 subjects / 2,947 windows};
+\draw[->,thick] (all)--(train);\draw[->,thick] (all)--(test);
+\node[stage] (fold) at (-3.5,-3.3) {StratifiedGroupKFold\\5 folds, disjoint subjects};
+\draw[->,thick] (train)--(fold);
+\node[stage,text width=4.5cm] (fit) at (-3.5,-5.05) {Fold train: fit scaler / selector\\and classifier};
+\node[stage,text width=4.5cm] (val) at (3.5,-5.05) {Fold validation: transform only\\predict and score Macro-F1};
+\draw[->,thick] (fold)--(fit);
+\draw[->,thick] (fit)--(val) node[midway,above,font=\footnotesize] {Fitted pipeline};
+\node[stage] (select) at (0,-6.8) {Select by CV Macro-F1\\Refit on all 21 train subjects};
+\draw[->,thick] (val)--(select);
+\node[hold] (eval) at (0,-8.45) {Final holdout evaluation\\No fit or selection on holdout};
+\draw[->,thick] (select)--(eval);
+\draw[->,thick,orange!80!black] (test.east)--(6.1,-1.65)--(6.1,-8.45)--(eval.east);
+\end{tikzpicture}
+\caption[Kiểm định theo đối tượng và phòng tránh rò rỉ]{Giao thức kiểm định theo đối tượng và phòng tránh rò rỉ trong tám cấu hình chính. Tác giả tự dựng từ \cite{uci-har,sklearn-groupcv,sklearn-pipeline} và \texttt{scripts/run\_har\_experiments.py}.}\label{fig:group-cv-leakage}
+\end{figure}

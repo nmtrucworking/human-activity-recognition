@@ -1,0 +1,24 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+\node[font=\bfseries] at (2.6,4.2) {K-nearest neighbors};
+\draw[->] (.25,.55)--(5.1,.55) node[right] {$x_1$};
+\draw[->] (.25,.55)--(.25,3.75) node[above] {$x_2$};
+\foreach \x/\y in {1.1/1.1,1.5/2.2,2.3/2.65,2.1/1.7}{\fill[blue!70!black] (\x,\y) circle (3pt);}
+\foreach \x/\y in {3.1/2.25,3.9/2.8,4.1/1.5,3.5/3.2}{\fill[orange!85!black] (\x,\y) circle (3pt);}
+\draw[dashed,thick] (2.5,2.15) circle (.69);
+\draw[thick] (2.4,2.05)--(2.6,2.25) (2.4,2.25)--(2.6,2.05);
+\node[align=center,font=\footnotesize] at (2.6,.05) {Query: 2 blue, 1 orange\\Uniform vote, $k_{\mathrm{nn}}=3$};
+\draw[gray!45] (5.85,-.4)--(5.85,4.4);
+\node[font=\bfseries] at (9.7,4.2) {Random forest};
+\node[draw,rounded corners,fill=gray!8] (q) at (9.7,3.5) {Input window};
+\foreach \x/\i/\prob in {7/1/0.8,9.7/2/0.6,12.4/3/0.4}{
+\node[draw,rounded corners,fill=blue!6,align=center,font=\footnotesize] (t\i) at (\x,2.5) {Tree \i};
+\draw[->] (q.south)--(t\i.north);
+\node[draw,rounded corners,font=\footnotesize] (p\i) at (\x,1.45) {$P(A)=\prob$};
+\draw[->] (t\i)--(p\i);}
+\node[draw,rounded corners,fill=green!9,align=center,font=\footnotesize] (avg) at (9.7,.25) {Mean probability $=0.6$\\Predict class A};
+\foreach \i in {1,2,3}{\draw[->] (p\i.south)--(avg.north);}
+\end{tikzpicture}
+\caption[Nguyên lý KNN và Random Forest]{KNN biểu quyết láng giềng, RF lấy trung bình xác suất của các cây. Ví dụ hai lớp, điểm và xác suất giả lập do tác giả tự dựng theo \cite{cover1967nearest,breiman2001random,pedregosa2011scikit}.}\label{fig:classifier-principles}
+\end{figure}

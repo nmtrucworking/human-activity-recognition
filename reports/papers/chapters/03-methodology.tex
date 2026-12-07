@@ -47,11 +47,19 @@ Như thể hiện tại Bảng~\ref{tab:files}, chín tệp tín hiệu quán t�
 \subsection{Khảo sát trực quan chín kênh tín hiệu quán tính và mật độ phổ tần số}
 Mặc dù thực nghiệm phân loại sử dụng trực tiếp ma trận 561 đặc trưng đã trích xuất, việc kiểm chứng trực quan trên dữ liệu chuỗi thời gian 128 mẫu giúp làm rõ cơ sở vật lý của các nhóm biến miền thời gian và miền tần số. Hình~\ref{fig:nine_channels} minh họa đồng thời chín kênh tín hiệu trên cùng một cửa sổ 2,56 giây: ba trục gia tốc tổng hợp (\texttt{total\_acc\_xyz}), ba trục gia tốc chuyển động cơ thể (\texttt{body\_acc\_xyz}) sau bộ lọc thông cao tương đương ở ngưỡng cắt 0,3 Hz, và ba trục vận tốc góc con quay hồi chuyển (\texttt{body\_gyro\_xyz}).
 
-\evidencefigure{figures/nine-sensor-channels.png}{Trực quan hóa chín kênh tín hiệu quán tính trên cửa sổ trượt 128 điểm mẫu (2,56 giây)}{fig:nine_channels}
+\evidencefigure{figures/nine-sensor-channels.png}{Trực quan hóa chín kênh tín hiệu quán tính trên cửa sổ trượt 128 điểm mẫu (2,56 giây); nguồn: tín hiệu UCI-HAR của đề tài \cite{uci-har}}{fig:nine_channels}
 
 Quan sát Hình~\ref{fig:nine_channels} cho thấy thành phần một chiều (\textit{offset} tĩnh do trường trọng lực khoảng $\approx 1\,g$ phân bổ lên ba trục tùy theo tư thế điện thoại) hiện diện rõ trên kênh \texttt{total\_acc}, trong khi kênh \texttt{body\_acc} dao động quanh giá trị trung bình 0 và phản ánh thuần túy gia tốc quán tính do bước chân tạo ra. Khi biến đổi sang miền tần số bằng FFT và ước lượng mật độ phổ công suất (Power Spectral Density, PSD) như tại Hình~\ref{fig:fft_psd}, năng lượng dao động của các hoạt động đi bộ và di chuyển cầu thang tập trung chủ yếu ở dải tần cơ bản từ 1,5 Hz đến 5,0 Hz (tương ứng nhịp bước chân sinh lý khoảng 90--120 bước/phút và các họa tần bậc thấp), trong khi vùng tần số trên 15 Hz có mật độ năng lượng rất nhỏ. Đặc tính vật lý này lý giải vì sao các đặc trưng năng lượng dải tần cao như \texttt{bandsEnergy()-49,64} có độ lệch chuẩn rất thấp trên tập huấn luyện và dễ đóng vai trò nhiễu nền nếu được phóng đại phương sai.
 
-\evidencefigure{figures/fft-psd.png}{Biên độ biến đổi Fourier nhanh và mật độ phổ công suất trên cửa sổ tín hiệu cảm biến}{fig:fft_psd}
+\evidencefigure{figures/fft-psd.png}{Biên độ biến đổi Fourier nhanh và mật độ phổ công suất trên cửa sổ tín hiệu cảm biến; nguồn: tín hiệu UCI-HAR của đề tài \cite{uci-har}}{fig:fft_psd}
+
+Hình~\ref{fig:six-activity-signals} trình bày một cửa sổ gia tốc cơ thể trục X cho mỗi lớp. Mã đối tượng và chỉ số cửa sổ được ghi trong từng ô. Các ô dùng cùng trục thời gian nhưng thang tung độ tự điều chỉnh; không nên so sánh biên độ chỉ dựa trên chiều cao đường vẽ. Đây là sáu ví dụ riêng lẻ, không phải tín hiệu trung bình của từng lớp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=.46\textheight,keepaspectratio]{figures/six-activity-signals.png}
+\caption[Tín hiệu thực tế của sáu hoạt động]{Một cửa sổ gia tốc cơ thể trục X cho mỗi hoạt động; tác giả dựng từ UCI-HAR \cite{uci-har} bằng \texttt{uci\_har\_signal\_plots.py}.}\label{fig:six-activity-signals}
+\end{figure}
 
 \subsection{Phân loại sáu lớp hoạt động và quy mô mẫu}
 Sáu lớp hoạt động trong bộ dữ liệu chia thành hai nhóm động học rõ rệt: nhóm hoạt động động có chu kỳ gồm đi bộ (\texttt{WALKING}), đi lên cầu thang (\texttt{WALKING\_UPSTAIRS}) và đi xuống cầu thang (\texttt{WALKING\_DOWNSTAIRS}); nhóm tư thế tĩnh gồm ngồi (\texttt{SITTING}), đứng (\texttt{STANDING}) và nằm (\texttt{LAYING}). Bảng~\ref{tab:activities} tổng hợp số lượng cửa sổ và tỷ trọng phần trăm của từng lớp trên hai phân vùng dữ liệu.
@@ -123,7 +131,7 @@ Một phát hiện có ý nghĩa trực tiếp đối với bài toán lựa ch�
 \subsection{Phân tích ngoại lệ theo khoảng tứ phân vị và cơ sở giữ nguyên mẫu}
 Áp dụng quy tắc ngưỡng $[Q_{1,j} - 1{,}5\,\mathrm{IQR}_j,\; Q_{3,j} + 1{,}5\,\mathrm{IQR}_j]$ tính riêng trên tập huấn luyện cho từng biến trong 561 đặc trưng, kết quả kiểm tra cho thấy có 3,97\% tổng số ô dữ liệu ($163.749 / 4.124.472$ ô) nằm ngoài ranh giới IQR đơn biến. Tuy nhiên, khi xét ở cấp độ mẫu quan sát (một cửa sổ bị gắn cờ nếu có ít nhất một trong 561 đặc trưng vượt ngưỡng IQR), tỷ lệ cửa sổ bị gắn cờ lên tới 93,19\% trên tập huấn luyện (6.851/7.352 cửa sổ). Hình~\ref{fig:iqr} và thống kê phân tổ theo hoạt động giải thích rõ bản chất của hiện tượng này: 100,00\% số cửa sổ của bốn lớp đi bộ, đi lên cầu thang, đi xuống cầu thang và nằm đều vượt ngưỡng $1{,}5\,\mathrm{IQR}$ ở ít nhất một biến, trong khi tỷ lệ này ở lớp ngồi là 86,00\% và lớp đứng là 76,64\%.
 
-\evidencefigure{figures/iqr-outliers.png}{Phân bố tỷ lệ giá trị vượt ngưỡng $1{,}5\,\mathrm{IQR}$ trên tập huấn luyện}{fig:iqr}
+\evidencefigure{figures/iqr-outliers.png}{Phân bố tỷ lệ giá trị vượt ngưỡng $1{,}5\,\mathrm{IQR}$ trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:iqr}
 
 Phân tích cơ chế thống kê tại Hình~\ref{fig:iqr} cho thấy việc có tới 93,19\% cửa sổ bị gắn cờ bắt nguồn từ hai nguyên nhân. Thứ nhất, xác suất tích lũy khi kiểm tra đồng thời 561 biến làm tăng mạnh khả năng một vector nhiều chiều có ít nhất một tọa độ rơi vào phần đuôi phân phối. Thứ hai, các đặc trưng năng lượng và độ giật có giá trị tập trung rất sát $-1$ ở ba tư thế tĩnh (chiếm hơn một nửa mẫu), làm cho $\mathrm{IQR}_j$ chung trên toàn tập huấn luyện bị thu hẹp; hệ quả là các biên độ dao động hoàn toàn bình thường khi bước đi hoặc chạy cầu thang đều vượt xa ngưỡng $Q_{3,j} + 1{,}5\,\mathrm{IQR}_j$. Tương tự, tư thế nằm làm đảo chiều vector trọng trường theo trục $X$ từ vùng lân cận $+0{,}94$ sang vùng $-0{,}36$, khiến toàn bộ mẫu lớp nằm trở thành điểm cực trị so với năm lớp đứng thẳng thân người. Nếu áp dụng máy móc thao tác xóa hàng ngoại lệ hoặc cắt ngưỡng (\texttt{clipping}) theo IQR toàn cục, tập dữ liệu sẽ mất 93,19\% kích thước và xóa sổ hoàn toàn các lớp hoạt động động. Vì vậy, nghiên cứu quyết định giữ nguyên 100\% các cửa sổ quan sát do mọi giá trị đều đã bị chặn vật lý trong $[-1, 1]$ và mang tín hiệu phân lớp thực chất.
 
@@ -131,18 +139,34 @@ Phân tích cơ chế thống kê tại Hình~\ref{fig:iqr} cho thấy việc c�
 \subsection{Phân phối theo lớp, đối tượng và tính phân tách vật lý của đặc trưng}
 Khảo sát phân phối số lượng cửa sổ trên 21 đối tượng huấn luyện (Hình~\ref{fig:classes}) cho thấy số mẫu mỗi người dao động từ 281 cửa sổ (người số 8) đến 409 cửa sổ (người số 25), trung bình đạt 350,1 cửa sổ/người, và cả 21 tình nguyện viên đều thực hiện đầy đủ sáu lớp hoạt động. Điều này bảo đảm mỗi đối tượng đều cung cấp mẫu cho mọi trạng thái vận động khi tổ chức kiểm định chéo theo người.
 
-\evidencefigure{figures/class-distribution.png}{Phân phối số lượng cửa sổ theo sáu lớp hoạt động trên tập huấn luyện và kiểm tra}{fig:classes}
+\evidencefigure{figures/class-distribution.png}{Phân phối số lượng cửa sổ theo sáu lớp hoạt động trên tập huấn luyện và kiểm tra; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:classes}
 
 Khảo sát trung vị đặc trưng đại diện theo từng lớp trên tập huấn luyện làm rõ cơ chế vật lý giúp mô hình phân biệt các nhóm hoạt động. Đối với độ lệch chuẩn gia tốc cơ thể trục dọc \texttt{f004\_tBodyAcc-std()-X}, trung vị ở ba tư thế tĩnh nằm rất thấp và sát nhau (ngồi: $-0{,}9935$; đứng: $-0{,}9942$; nằm: $-0{,}9828$), trong khi tăng vọt ở nhóm chuyển động (đi bộ: $-0{,}3253$; lên cầu thang: $-0{,}2345$; xuống cầu thang: $+0{,}1428$). Ngược lại, thành phần trọng trường trung bình theo trục dọc \texttt{f041\_tGravityAcc-mean()-X} tách biệt hoàn toàn lớp nằm (trung vị $-0{,}3583$) khỏi năm lớp có thân người thẳng đứng (trung vị từ $+0{,}8906$ đến $+0{,}9535$). Thách thức lớn nhất về mặt phân phối nằm giữa hai lớp ngồi và đứng: cả hai đều có biên độ động học tiến sát $-1$, chỉ khác biệt tinh tế ở thành phần nghiêng ngang \texttt{f042\_tGravityAcc-mean()-Y} (trung vị ngồi $+0{,}0920$ so với đứng $-0{,}1854$), nơi sự biến thiên tư thế tựa lưng hoặc dáng đứng giữa các cá nhân dễ tạo ra vùng giao thoa.
+
+Hình~\ref{fig:subject-coverage} bổ sung phân bố cửa sổ theo từng đối tượng, giúp phân biệt sự cân bằng theo lớp với sự cân bằng theo người tham gia.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=.42\textheight,keepaspectratio]{figures/subject-coverage.png}
+\caption[Phân bố cửa sổ theo đối tượng]{Phân bố mẫu theo đối tượng và hoạt động; nguồn: notebook EDA của đề tài trên UCI-HAR \cite{uci-har}.}\label{fig:subject-coverage}
+\end{figure}
 
 \subsection{Phân tích dư thừa tương quan tuyến tính và cấu trúc phương sai PCA}
 Trên toàn bộ $\binom{561}{2} = 157.080$ cặp đặc trưng khác nhau của tập huấn luyện, ma trận tương quan Pearson ghi nhận mức độ đa cộng tuyến rất lớn (Hình~\ref{fig:corr}). Cụ thể, có 8.206 cặp đặc trưng có $|r| > 0{,}90$ (chiếm 5,22\% tổng số cặp), bao hàm 2.281 cặp có $|r| > 0{,}95$, 207 cặp có $|r| > 0{,}99$ và 42 cặp gần như trùng tuyến tính tuyệt đối với $|r| > 0{,}999$. Sự dư thừa này xuất hiện có hệ thống giữa các đại lượng đo cùng khía cạnh biên độ trên một kênh tín hiệu, chẳng hạn cặp độ lệch chuẩn \texttt{std()}, độ lệch tuyệt đối trung vị \texttt{mad()} và \texttt{iqr()}, hoặc giữa thống kê miền thời gian và thống kê phổ FFT tương ứng của nó.
 
-\evidencefigure{figures/correlation.png}{Cấu trúc tương quan tuyến tính Pearson của nhóm đặc trưng đại diện trên tập huấn luyện}{fig:corr}
+\evidencefigure{figures/correlation.png}{Cấu trúc tương quan tuyến tính Pearson của nhóm đặc trưng đại diện trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:corr}
 
 Kết quả khảo sát PCA trên tập huấn luyện (Hình~\ref{fig:pca}) củng cố thêm bằng chứng định lượng về chiều nội tại thấp của dữ liệu UCI-HAR. Thành phần chính thứ nhất giải thích tới 50,78\% tổng phương sai (chủ yếu phản ánh trục đối lập giữa hoạt động tĩnh và hoạt động động), hai thành phần đầu giải thích 57,36\% phương sai, chỉ cần 63 thành phần chính để giữ lại 90,00\% tổng phương sai và 102 thành phần chính (tương đương 18,18\% số chiều ban đầu) để bảo toàn 95,00\% phương sai. Kết quả này cho thấy hơn 80\% số chiều của không gian 561 biến đóng góp rất ít phương sai độc lập mới, đặt cơ sở thực nghiệm trực tiếp cho việc thiết kế các bộ lọc lựa chọn đặc trưng nhằm cắt giảm số chiều.
 
-\evidencefigure{figures/pca-variance.png}{Tỷ lệ phương sai giải thích tích lũy theo số lượng thành phần chính trên tập huấn luyện}{fig:pca}
+\evidencefigure{figures/pca-variance.png}{Tỷ lệ phương sai giải thích tích lũy theo số lượng thành phần chính trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:pca}
+
+Hình~\ref{fig:pca-activities} biểu diễn hai thành phần chính đầu tiên theo nhãn hoạt động. Hai chiều chỉ giữ 57,36\% phương sai; vùng giao nhau trên hình không chứng minh các lớp không thể phân tách trong không gian 561 chiều. PCA chỉ dùng để khảo sát, không làm đầu vào của tám cấu hình chính.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth,height=.39\textheight,keepaspectratio]{figures/pca-activities.png}
+\caption[Phép chiếu PCA hai chiều theo hoạt động]{Phép chiếu PCA hai chiều trên tập huấn luyện UCI-HAR, tô màu theo lớp; nguồn: notebook EDA của đề tài \cite{uci-har}.}\label{fig:pca-activities}
+\end{figure}
 
 \section{Thiết kế quy trình tiền xử lý và lựa chọn đặc trưng không rò rỉ}
 \subsection{Đóng gói chuẩn hóa StandardScaler, phân tích phương sai thang đo và ba cơ chế chọn biến}
@@ -150,7 +174,7 @@ Kết quả khảo sát PCA trên tập huấn luyện (Hình~\ref{fig:pca}) c�
 
 Phân tích định lượng tệp thống kê \texttt{scaling\_statistics.csv} (Hình~\ref{fig:scaler_eda}) cho thấy mặc dù cả 561 biến đều nằm trong đoạn $[-1, 1]$, độ lệch chuẩn tự nhiên $\sigma_j$ trên tập huấn luyện chênh lệch hơn 18 lần giữa các nhóm biến: các biến trung bình gia tốc cơ thể hoặc năng lượng dải tần cao có độ lệch chuẩn rất hẹp (ví dụ \texttt{f002\_tBodyAcc-mean()-Y} có $\sigma_{\mathrm{tr}} = 0{,}0408$; \nolinkurl{f389_fBodyAccJerk-bandsEnergy()-57,64} có $\sigma_{\mathrm{tr}} = 0{,}0580$), trong khi các biến entropy độ giật và trọng trường có độ lệch chuẩn rộng (\nolinkurl{f367_fBodyAccJerk-entropy()-X} có $\sigma_{\mathrm{tr}} = 0{,}7517$; \texttt{f057\_tGravityAcc-energy()-X} có $\sigma_{\mathrm{tr}} = 0{,}6979$). Khi áp dụng \texttt{StandardScaler}, các biến có $\sigma_{\mathrm{tr}} \approx 0{,}04$ được nhân giãn biên độ lên gần 25 lần, trong khi các biến phân lớp mạnh có $\sigma_{\mathrm{tr}} \approx 0{,}75$ chỉ nhân khoảng 1,33 lần. Song song đó, kiểm tra độ lệch trung bình chuẩn hóa giữa hai phân vùng (\texttt{train\_test\_mean\_shift.csv}) xác nhận mức dịch chuyển hiệp biến giữa 21 người huấn luyện và 9 người kiểm tra nằm trong giới hạn nhỏ, với giá trị tuyệt đối lớn nhất là $0{,}2027\,\sigma_{\mathrm{tr}}$ tại biến \texttt{f200\_tBodyGyroJerk-correlation()-Y,Z}. Trong sổ tay khảo sát ban đầu, phép quy chuẩn cực trị \texttt{MinMaxScaler} cũng được kiểm tra đối chiếu; tuy nhiên, vì biên cực đại và cực tiểu trên toàn bộ dữ liệu gốc vốn đã xấp xỉ $-1$ và $+1$, \texttt{MinMaxScaler} gần như giữ nguyên cấu trúc hình học ban đầu nên không được tách thành nhân tố riêng trong ma trận đối chứng chính.
 
-\evidencefigure{figures/standard-scaler.png}{So sánh phân phối đặc trưng đại diện trước và sau khi áp dụng \texttt{StandardScaler} trên tập huấn luyện}{fig:scaler_eda}
+\evidencefigure{figures/standard-scaler.png}{So sánh phân phối đặc trưng đại diện trước và sau khi áp dụng \texttt{StandardScaler} trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:scaler_eda}
 
 Đối với bước lựa chọn đặc trưng, nghiên cứu triển khai hai cấp độ thực nghiệm bổ trợ nhau. Ở cấp độ thiết kế nhân tố đối chứng chính ($2\times 2$), bộ chọn \texttt{SelectKBest(score\_func = f\_classif)} dựa trên kiểm định $F$ của ANOVA được sử dụng để đánh giá khả năng thu giảm chiều kết hợp với tối ưu siêu tham số trên miền ứng viên $k \in \{60, 120, 250, 350\}$ (mở rộng đáng kể so với giới hạn $k \le 120$ thường gặp nhằm tránh hiện tượng cực trị rơi vào biên phải của lưới tìm kiếm). Ở cấp độ thực nghiệm chuyên sâu làm rõ cơ chế chọn biến, ba phương pháp có bản chất toán học khác nhau được đặt lên cùng mặt bằng so sánh trên lưới rộng $k \in \{15, 30, 60, 100, 120, 180, 250, 350, 450, 561\}$ và dải ngưỡng tương quan $\tau \in \{0{,}80; 0{,}85; 0{,}90; 0{,}95; 0{,}98; 0{,}99\}$: (1) kiểm định $F$ đơn biến tuyến tính (ANOVA); (2) thông tin tương hỗ phi tham số (MI, cố định \texttt{random\_state = 42}); và (3) bộ lọc tương quan có định hướng giám sát \texttt{CorrelationThresholdSelector} được xây dựng tuân thủ chuẩn giao diện \texttt{BaseEstimator} và \texttt{TransformerMixin}, thực hiện xếp hạng đặc trưng theo điểm $F$ nội bộ lượt chia rồi loại bỏ tuần tự mọi biến có $|r| > \tau$ với các biến ưu tiên cao hơn.
 
@@ -172,6 +196,10 @@ Nếu thực hiện chia ngẫu nhiên theo từng hàng cửa sổ (như \textt
 \end{table}
 
 Kiểm tra tự động trên Bảng~\ref{tab:cv_splits} xác nhận mỗi đối tượng trong 21 người huấn luyện xuất hiện ở tập kiểm định đúng một lần duy nhất, giao giữa tập đối tượng huấn luyện và tập đối tượng kiểm định ở cả năm lượt đều bằng rỗng, và cả sáu lớp hoạt động đều hiện diện đầy đủ trong từng lượt kiểm định.
+
+Hình~\ref{fig:group-cv-leakage} tóm tắt hai lớp bảo vệ: tách người tham gia giữa các phân vùng và chỉ fit phép biến đổi trong phần huấn luyện từng fold. Sau khi chọn bằng CV, pipeline được fit lại trên toàn bộ train trước khi đánh giá holdout. Sơ đồ mô tả giao thức chính, không bao gồm việc so sánh hậu nghiệm các ngưỡng tương quan trên test.
+
+\input{figures/group-cv-leakage.tex}
 
 \subsection{Ma trận đối chứng nhân tố \texorpdfstring{$2\times 2$}{2x2} và thực nghiệm cố định siêu tham số}
 Để định lượng đầy đủ tác động biên của chuẩn hóa, tác động biên của lựa chọn đặc trưng và tương tác giữa hai nhân tố mà không bị khuyết phương án đối chứng, nghiên cứu thiết lập ma trận thực nghiệm nhân tố $2\times 2$ gồm bốn cấu hình A, B, C, D cho mỗi thuật toán phân loại như trình bày tại Bảng~\ref{tab:design}. Khi kết hợp với hai họ mô hình KNN và RF, ma trận tạo thành tám cấu hình thực nghiệm chính thức.
