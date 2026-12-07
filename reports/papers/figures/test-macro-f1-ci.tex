@@ -1,0 +1,54 @@
+\begin{figure}[htbp]
+\centering
+% Data: outputs/training/test_results.csv at 513f3f8656b82af96ce6036500382569217daa7c
+\begin{tikzpicture}[font=\small,y=.57cm]
+\foreach \tick in {84,86,88,90,92,94,96}{
+\pgfmathsetmacro{\pos}{(\tick-84)*.72}
+\draw[gray!25] (\pos,-.9)--(\pos,7.5);
+\node[font=\footnotesize,anchor=north] at (\pos,-.95) {\tick};}
+\draw[gray!60] (0,-.9)--(8.64,-.9);
+\draw[gray!40,dashed] (-1.25,3.33)--(10.25,3.33);
+\node[anchor=east] at (-.2,7) {KNN A};
+\draw[orange!85!black,thick] (2.708,7)--(5.875,7);
+\draw[orange!85!black] (2.708,6.87)--(2.708,7.13) (5.875,6.87)--(5.875,7.13);
+\fill[orange!85!black] (4.385,7) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,7) {90.09\%};
+\node[anchor=east] at (-.2,6) {KNN B};
+\draw[orange!85!black,thick] (1.341,6)--(5.248,6);
+\draw[orange!85!black] (1.341,5.87)--(1.341,6.13) (5.248,5.87)--(5.248,6.13);
+\fill[orange!85!black] (3.373,6) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,6) {88.69\%};
+\node[anchor=east] at (-.2,5) {KNN C};
+\draw[orange!85!black,thick] (1.155,5)--(6.198,5);
+\draw[orange!85!black] (1.155,4.87)--(1.155,5.13) (6.198,4.87)--(6.198,5.13);
+\fill[orange!85!black] (3.755,5) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,5) {89.22\%};
+\node[anchor=east] at (-.2,4) {KNN D};
+\draw[orange!85!black,thick] (0.507,4)--(6.254,4);
+\draw[orange!85!black] (0.507,3.87)--(0.507,4.13) (6.254,3.87)--(6.254,4.13);
+\fill[orange!85!black] (3.378,4) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,4) {88.69\%};
+\node[anchor=east] at (-.2,2.65) {RF A};
+\draw[blue!70!black,thick] (4.054,2.65)--(8.164,2.65);
+\draw[blue!70!black] (4.054,2.52)--(4.054,2.78) (8.164,2.52)--(8.164,2.78);
+\fill[blue!70!black] (6.271,2.65) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,2.65) {92.71\%};
+\node[anchor=east] at (-.2,1.65) {RF B};
+\draw[blue!70!black,thick] (3.875,1.65)--(8.237,1.65);
+\draw[blue!70!black] (3.875,1.52)--(3.875,1.7799999999999998) (8.237,1.52)--(8.237,1.7799999999999998);
+\fill[blue!70!black] (6.241,1.65) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,1.65) {92.67\%};
+\node[anchor=east] at (-.2,0.65) {RF C};
+\draw[blue!70!black,thick] (2.274,0.65)--(7.323,0.65);
+\draw[blue!70!black] (2.274,0.52)--(2.274,0.78) (7.323,0.52)--(7.323,0.78);
+\fill[blue!70!black] (4.928,0.65) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,0.65) {90.85\%};
+\node[anchor=east] at (-.2,-0.35) {RF D};
+\draw[blue!70!black,thick] (0.469,-0.35)--(7.171,-0.35);
+\draw[blue!70!black] (0.469,-0.48)--(0.469,-0.21999999999999997) (7.171,-0.48)--(7.171,-0.21999999999999997);
+\fill[blue!70!black] (3.994,-0.35) circle (2.8pt);
+\node[anchor=west,font=\footnotesize] at (9.05,-0.35) {89.55\%};
+\node[font=\footnotesize] at (4.32,-1.75) {Test Macro-F1 (\%)};
+\end{tikzpicture}
+\caption[Macro-F1 và khoảng tin cậy bootstrap]{Macro-F1 trên tập kiểm tra của tám cấu hình chính và khoảng tin cậy bootstrap 95\% theo đối tượng. Tác giả dựng từ \texttt{test\_results.csv}; đoạn ngang là khoảng tin cậy, không phải độ lệch chuẩn CV.}\label{fig:test2x2}
+\end{figure}

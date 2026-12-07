@@ -1,0 +1,52 @@
+% Data: outputs/training/correlation_filter_results.csv at 513f3f8656b82af96ce6036500382569217daa7c
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+\foreach \tick in {86,88,90,92,94,96}{
+\pgfmathsetmacro{\pos}{(\tick-86)*.48}
+\draw[gray!25] (0,\pos)--(9.69,\pos);
+\node[anchor=east,font=\footnotesize] at (-.1,\pos) {\tick};}
+\foreach \tick in {0.80,0.85,0.90,0.95,0.98,0.99}{
+\pgfmathsetmacro{\pos}{(\tick-.8)*51}
+\draw[gray!25] (\pos,0)--(\pos,4.8);
+\node[anchor=north,font=\footnotesize,rotate=45] at (\pos,-.12) {\tick};}
+\draw[->] (0,0)--(10.1,0);
+\draw[->] (0,0)--(0,5.05);
+\node[font=\footnotesize,rotate=90] at (-.95,2.4) {Macro-F1 (\%)};
+\node[font=\footnotesize] at (4.85,-.95) {Pearson threshold $\tau$};
+\draw[orange!85!black,dashed,thick] (0.000,0.282)--(2.550,0.614)--(5.100,0.624)--(7.650,0.890)--(9.180,1.080)--(9.690,1.574);
+\draw[orange!85!black,fill=white,thick] (0.000,0.282) circle (2pt);
+\draw[orange!85!black,fill=white,thick] (2.550,0.614) circle (2pt);
+\draw[orange!85!black,fill=white,thick] (5.100,0.624) circle (2pt);
+\draw[orange!85!black,fill=white,thick] (7.650,0.890) circle (2pt);
+\draw[orange!85!black,fill=white,thick] (9.180,1.080) circle (2pt);
+\draw[orange!85!black,fill=white,thick] (9.690,1.574) circle (2pt);
+\draw[orange!85!black,solid,thick] (0.000,0.520)--(2.550,1.056)--(5.100,0.987)--(7.650,1.190)--(9.180,1.663)--(9.690,1.969);
+\fill[orange!85!black] (0.000,0.520) circle (2pt);
+\fill[orange!85!black] (2.550,1.056) circle (2pt);
+\fill[orange!85!black] (5.100,0.987) circle (2pt);
+\fill[orange!85!black] (7.650,1.190) circle (2pt);
+\fill[orange!85!black] (9.180,1.663) circle (2pt);
+\fill[orange!85!black] (9.690,1.969) circle (2pt);
+\draw[blue!70!black,dashed,thick] (0.000,2.583)--(2.550,2.575)--(5.100,2.459)--(7.650,2.654)--(9.180,2.747)--(9.690,2.836);
+\draw[blue!70!black,fill=white,thick] (0.000,2.583) circle (2pt);
+\draw[blue!70!black,fill=white,thick] (2.550,2.575) circle (2pt);
+\draw[blue!70!black,fill=white,thick] (5.100,2.459) circle (2pt);
+\draw[blue!70!black,fill=white,thick] (7.650,2.654) circle (2pt);
+\draw[blue!70!black,fill=white,thick] (9.180,2.747) circle (2pt);
+\draw[blue!70!black,fill=white,thick] (9.690,2.836) circle (2pt);
+\draw[blue!70!black,solid,thick] (0.000,3.822)--(2.550,3.684)--(5.100,4.030)--(7.650,3.842)--(9.180,3.911)--(9.690,3.583);
+\fill[blue!70!black] (0.000,3.822) circle (2pt);
+\fill[blue!70!black] (2.550,3.684) circle (2pt);
+\fill[blue!70!black] (5.100,4.030) circle (2pt);
+\fill[blue!70!black] (7.650,3.842) circle (2pt);
+\fill[blue!70!black] (9.180,3.911) circle (2pt);
+\fill[blue!70!black] (9.690,3.583) circle (2pt);
+
+\draw[blue!70!black,thick] (0,5.6)--(.65,5.6) node[right,font=\footnotesize] {RF};
+\draw[orange!85!black,thick] (2,5.6)--(2.65,5.6) node[right,font=\footnotesize] {KNN};
+\draw[black,thick,dashed] (4.4,5.6)--(5.05,5.6) node[right,font=\footnotesize] {CV mean};
+\draw[black,thick] (7.1,5.6)--(7.75,5.6) node[right,font=\footnotesize] {Test};
+\end{tikzpicture}
+\caption[Khảo sát ngưỡng lọc tương quan]{Khảo sát mở rộng theo ngưỡng tương quan: Macro-F1 trung bình CV (nét đứt) và Macro-F1 test (nét liền). Tác giả dựng từ \texttt{correlation\_filter\_results.csv}. Các điểm test mang tính khám phá; không dùng để chọn cấu hình chính.}\label{fig:corr-threshold-sweep}
+\end{figure}

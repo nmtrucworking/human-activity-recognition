@@ -1,0 +1,29 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex]
+\foreach \x/\lab in {0/ANOVA,4.65/Mutual information,9.3/Pearson filter}{
+\draw[rounded corners=3pt,draw=gray!50,fill=gray!3] (\x,0) rectangle (\x+4.25,4.2);
+\node[font=\small\bfseries] at (\x+2.125,3.9) {\lab};}
+\begin{scope}[shift={(.55,1.45)}]
+\draw[->] (0,0)--(3.2,0) node[right] {$x_j$};
+\draw[->] (0,0)--(0,1.95) node[above] {$Y$};
+\foreach \x in {.35,.6,.9,1.1}{\fill[blue!70!black] (\x,.55) circle (2pt);}
+\foreach \x in {2.05,2.3,2.6,2.85}{\fill[orange!85!black] (\x,1.35) circle (2pt);}
+\end{scope}
+\node[align=center,text width=3.9cm] at (2.125,.65) {Different class means\\Rank by $F_j$};
+\begin{scope}[shift={(5.2,1.45)}]
+\draw[->] (0,0)--(3.2,0) node[right] {$x_j$};
+\draw[->] (0,0)--(0,1.95) node[above] {$Y$};
+\foreach \x in {.35,.6,2.6,2.85}{\fill[blue!70!black] (\x,.55) circle (2pt);}
+\foreach \x in {1.25,1.45,1.75,1.95}{\fill[orange!85!black] (\x,1.35) circle (2pt);}
+\end{scope}
+\node[align=center,text width=3.9cm] at (6.775,.65) {Nonlinear dependence\\Rank by $I(X_j;Y)$};
+\begin{scope}[shift={(9.85,1.45)}]
+\draw[->] (0,0)--(3.2,0) node[right] {$x_a$};
+\draw[->] (0,0)--(0,1.95) node[above] {$x_b$};
+\foreach \x/\y in {.3/.25,.7/.43,1.1/.62,1.5/.92,1.9/1.04,2.3/1.36,2.7/1.55}{\fill[black!65] (\x,\y) circle (2pt);}
+\end{scope}
+\node[align=center,text width=3.9cm] at (11.425,.65) {Redundancy between features\\Keep higher-ranked feature};
+\end{tikzpicture}
+\caption[ANOVA, MI và bộ lọc tương quan]{Ba nguyên lý chọn đặc trưng bằng điểm giả lập: ANOVA và MI đánh giá liên hệ với nhãn, Pearson đánh giá dư thừa giữa hai biến. Tác giả tự dựng theo \cite{guyon2003feature,sklearn-feature-selection} và thiết kế bộ lọc của đề tài.}\label{fig:selection-principles}
+\end{figure}

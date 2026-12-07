@@ -38,3 +38,8 @@
 - Đối chiếu nội dung với commit `b3dbc6921620d50262b6d1a0c05d578681a0f79c`, các bảng CSV/receipt và mã kiểm thử.
 - Chương 1: văn phong báo cáo sinh viên và nguồn học thuật có DOI; Chương 2: hình tín hiệu UCI-HAR và sơ đồ TikZ; Chương 3–5: làm rõ giao thức, giới hạn và diễn giải kết quả.
 - PDF đã theo dõi trong Git và thư mục `build/` chưa được tái biên dịch ở lần sửa nguồn này. Chạy `latexmk -xelatex main.tex` từ thư mục papers để tạo PDF mới và kiểm tra danh mục, hình, trích dẫn.
+
+## Bổ sung hình ảnh 07/12/2026
+- Thêm sơ đồ TikZ và hình thực nghiệm có sẵn; xem [hồ sơ nguồn hình](figures/README.md) để truy vết từng asset, CSV, notebook và commit.
+- Hình giả lập ghi rõ trong caption; biểu đồ Macro-F1 và khoảng tin cậy thay biểu đồ cột cũ trong Chương 4.
+- Chỉ cập nhật nguồn LaTeX và hình; không chạy lại huấn luyện, không cập nhật PDF/build. Cần biên dịch và kiểm tra bố cục trước khi nộp.
