@@ -148,24 +148,24 @@ Hình~\ref{fig:subject-coverage} bổ sung phân bố cửa sổ theo từng đ�
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.96\linewidth,height=.42\textheight,keepaspectratio]{figures/subject-coverage.png}
-\caption[Phân bố cửa sổ theo đối tượng]{Phân bố mẫu theo đối tượng và hoạt động; nguồn: notebook EDA của đề tài trên UCI-HAR \cite{uci-har}.}\label{fig:subject-coverage}
+\caption[Phân bố cửa sổ theo đối tượng]{Phân bố mẫu theo đối tượng và hoạt động trên train và test; nguồn: notebook EDA của đề tài trên UCI-HAR \cite{uci-har}.}\label{fig:subject-coverage}
 \end{figure}
 
 \subsection{Phân tích dư thừa tương quan tuyến tính và cấu trúc phương sai PCA}
 Trên toàn bộ $\binom{561}{2} = 157.080$ cặp đặc trưng khác nhau của tập huấn luyện, ma trận tương quan Pearson ghi nhận mức độ đa cộng tuyến rất lớn (Hình~\ref{fig:corr}). Cụ thể, có 8.206 cặp đặc trưng có $|r| > 0{,}90$ (chiếm 5,22\% tổng số cặp), bao hàm 2.281 cặp có $|r| > 0{,}95$, 207 cặp có $|r| > 0{,}99$ và 42 cặp gần như trùng tuyến tính tuyệt đối với $|r| > 0{,}999$. Sự dư thừa này xuất hiện có hệ thống giữa các đại lượng đo cùng khía cạnh biên độ trên một kênh tín hiệu, chẳng hạn cặp độ lệch chuẩn \texttt{std()}, độ lệch tuyệt đối trung vị \texttt{mad()} và \texttt{iqr()}, hoặc giữa thống kê miền thời gian và thống kê phổ FFT tương ứng của nó.
 
-\evidencefigure{figures/correlation.png}{Cấu trúc tương quan tuyến tính Pearson của nhóm đặc trưng đại diện trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:corr}
+\evidencefigure{figures/correlation.png}{Ma trận tương quan Pearson của 561 đặc trưng và sáu đặc trưng đại diện trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:corr}
 
 Kết quả khảo sát PCA trên tập huấn luyện (Hình~\ref{fig:pca}) củng cố thêm bằng chứng định lượng về chiều nội tại thấp của dữ liệu UCI-HAR. Thành phần chính thứ nhất giải thích tới 50,78\% tổng phương sai (chủ yếu phản ánh trục đối lập giữa hoạt động tĩnh và hoạt động động), hai thành phần đầu giải thích 57,36\% phương sai, chỉ cần 63 thành phần chính để giữ lại 90,00\% tổng phương sai và 102 thành phần chính (tương đương 18,18\% số chiều ban đầu) để bảo toàn 95,00\% phương sai. Kết quả này cho thấy hơn 80\% số chiều của không gian 561 biến đóng góp rất ít phương sai độc lập mới, đặt cơ sở thực nghiệm trực tiếp cho việc thiết kế các bộ lọc lựa chọn đặc trưng nhằm cắt giảm số chiều.
 
 \evidencefigure{figures/pca-variance.png}{Tỷ lệ phương sai giải thích tích lũy theo số lượng thành phần chính trên tập huấn luyện; nguồn: notebook EDA của đề tài \cite{uci-har}}{fig:pca}
 
-Hình~\ref{fig:pca-activities} biểu diễn hai thành phần chính đầu tiên theo nhãn hoạt động. Hai chiều chỉ giữ 57,36\% phương sai; vùng giao nhau trên hình không chứng minh các lớp không thể phân tách trong không gian 561 chiều. PCA chỉ dùng để khảo sát, không làm đầu vào của tám cấu hình chính.
+Hình~\ref{fig:pca-activities} biểu diễn hai thành phần chính đầu tiên của train và test theo nhãn hoạt động, trong đó scaler và PCA chỉ được fit trên train. Hai chiều chỉ giữ 57,36\% phương sai; vùng giao nhau trên hình không chứng minh các lớp không thể phân tách trong không gian 561 chiều. PCA chỉ dùng để khảo sát, không làm đầu vào của tám cấu hình chính.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.96\linewidth,height=.39\textheight,keepaspectratio]{figures/pca-activities.png}
-\caption[Phép chiếu PCA hai chiều theo hoạt động]{Phép chiếu PCA hai chiều trên tập huấn luyện UCI-HAR, tô màu theo lớp; nguồn: notebook EDA của đề tài \cite{uci-har}.}\label{fig:pca-activities}
+\caption[Phép chiếu PCA hai chiều theo hoạt động]{Phép chiếu PCA hai chiều của train và test UCI-HAR sau StandardScaler; scaler và PCA chỉ fit trên train, tô màu theo lớp; nguồn: notebook EDA của đề tài \cite{uci-har}.}\label{fig:pca-activities}
 \end{figure}
 
 \section{Thiết kế quy trình tiền xử lý và lựa chọn đặc trưng không rò rỉ}

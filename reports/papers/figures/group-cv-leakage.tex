@@ -12,6 +12,7 @@
 \node[stage,text width=4.5cm] (fit) at (-3.5,-5.05) {Fold train: fit scaler / selector\\and classifier};
 \node[stage,text width=4.5cm] (val) at (3.5,-5.05) {Fold validation: transform only\\predict and score Macro-F1};
 \draw[->,thick] (fold)--(fit);
+\draw[->,thick] (fold.east)--(val.north) node[midway,above,sloped,font=\footnotesize] {Validation subjects};
 \draw[->,thick] (fit)--(val) node[midway,above,font=\footnotesize] {Fitted pipeline};
 \node[stage] (select) at (0,-6.8) {Select by CV Macro-F1\\Refit on all 21 train subjects};
 \draw[->,thick] (val)--(select);
