@@ -33,3 +33,8 @@
 
 ## Biên dịch máy cá nhân
 `latexmk -xelatex main.tex`
+
+## Ghi chú chỉnh sửa 07/12/2026
+- Đối chiếu nội dung với commit `b3dbc6921620d50262b6d1a0c05d578681a0f79c`, các bảng CSV/receipt và mã kiểm thử.
+- Chương 1: văn phong báo cáo sinh viên và nguồn học thuật có DOI; Chương 2: hình tín hiệu UCI-HAR và sơ đồ TikZ; Chương 3–5: làm rõ giao thức, giới hạn và diễn giải kết quả.
+- PDF đã theo dõi trong Git và thư mục `build/` chưa được tái biên dịch ở lần sửa nguồn này. Chạy `latexmk -xelatex main.tex` từ thư mục papers để tạo PDF mới và kiểm tra danh mục, hình, trích dẫn.
